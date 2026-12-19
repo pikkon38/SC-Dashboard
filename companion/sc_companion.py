@@ -1,12 +1,16 @@
 """Star Citizen Dashboard companion.
 
 Run this on the Windows PC that plays Star Citizen. It serves the touch
-dashboard to your iPad over the local network and turns button presses into
-keyboard input for the game (DirectInput scan codes via SendInput).
+dashboard to your iPad over the local network. Button presses go to the game
+through its telemetry service when that is on (no keybinds needed), and as
+keyboard input otherwise (DirectInput scan codes via SendInput). The game's
+live telemetry (ship, power, flight, shields, vitals...) is passed on to the
+dashboard as a stream of server-sent events.
 
-Usage:  python sc_companion.py [--port 8770] [--dry-run]
+Usage:  python sc_companion.py [--port 8770] [--dry-run] [--telemetry-pass WORDS]
 
-Only the Python standard library is used.
+The standard library is enough for keyboard input; live telemetry needs
+grpcio and protobuf (see telemetry.py).
 """
 
 import argparse
@@ -25,6 +29,8 @@ import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+import telemetry
+
 VERSION = "0.0.0-dev"  # set from the release tag when the installer is built
 IS_WINDOWS = sys.platform == "win32"
 # App files ship with the program (read only once installed); your settings live in DATA_DIR
@@ -37,6 +43,7 @@ DATA_DIR = os.environ.get("SC_DASH_DATA") or (
     os.path.join(os.path.expanduser("~"), ".sc-dashboard"))
 BINDS_PATH = os.path.join(DATA_DIR, "keybinds.json")
 SHIP_CACHE_PATH = os.path.join(DATA_DIR, "ship_cache_v2.json")
+TELEMETRY_PATH = os.path.join(DATA_DIR, "telemetry.json")
 LOG_CANDIDATES = [
     r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log",
     r"D:\Roberts Space Industries\StarCitizen\LIVE\Game.log",
@@ -529,6 +536,96 @@ GAME_ACTIONS = {
     "eject": "v_eject",
     "self_destruct": "v_self_destruct",
 }
+# Dashboard action -> the game action it triggers through the telemetry service (names from the
+# game's allowlist, see ListTriggerableActions). A dict gives explicit on/off actions, used when
+# the dashboard knows the state it wants, plus a plain toggle for when it doesn't.
+GAME_API = {
+    "flight_ready": "v_flightready",
+    "pwr_all": {"on": "v_power_set_on", "off": "v_power_set_off", "toggle": "v_power_toggle"},
+    "pwr_weapons_toggle": {"on": "v_power_set_weapons_on", "off": "v_power_set_weapons_off", "toggle": "v_power_toggle_weapons"},
+    "pwr_shields_toggle": {"on": "v_power_set_shields_on", "off": "v_power_set_shields_off", "toggle": "v_power_toggle_shields"},
+    "pwr_thrusters_toggle": {"on": "v_power_set_thrusters_on", "off": "v_power_set_thrusters_off", "toggle": "v_power_toggle_thrusters"},
+    "lights": {"on": "v_lights_on", "off": "v_lights_off", "toggle": "v_lights"},
+    "landing_gear": {"on": "v_deploy_landing_system", "off": "v_retract_landing_system", "toggle": "v_toggle_landing_system"},
+    "vtol": {"on": "v_vtol_on", "off": "v_vtol_off", "toggle": "v_vtol_toggle"},
+    "gsafe": {"on": "v_ifcs_gsafe_on", "off": "v_ifcs_gsafe_off", "toggle": "v_ifcs_toggle_gforce_safety"},
+    "esp": "v_ifcs_toggle_esp",
+    "decoupled": {"on": "v_ifcs_vector_decoupling_on", "off": "v_ifcs_vector_decoupling_off", "toggle": "v_ifcs_vector_decoupling_toggle"},
+    "speed_limiter": {"on": "v_ifcs_speed_limiter_on", "off": "v_ifcs_speed_limiter_off", "toggle": "v_ifcs_speed_limiter_toggle"},
+    "speed_limit_up": "v_ifcs_speed_limiter_up",
+    "speed_limit_down": "v_ifcs_speed_limiter_down",
+    "lamp": {"on": "v_light_amplification_on", "off": "v_light_amplification_off", "toggle": "v_light_amplification_toggle"},
+    "doors": {"on": "v_open_all_doors", "off": "v_close_all_doors", "toggle": "v_toggle_all_doors"},
+    "lock_doors": {"on": "v_lock_all_doors", "off": "v_unlock_all_doors", "toggle": "v_toggle_all_doorlocks"},
+    "port_lock_all": {"on": "v_lock_all_ports", "off": "v_unlock_all_ports", "toggle": "v_toggle_all_portlocks"},
+    "request_landing": "v_atc_request",
+    "request_docking": "v_toggle_docking_request",
+    "request_cargo": "v_atc_loading_area_request",
+    "quantum_mode": {"on": "v_set_quantum_mode", "off": "v_set_flight_mode"},
+    "scan_mode": {"on": "v_set_scan_mode", "off": "v_set_flight_mode"},
+    "mining_mode": {"on": "v_set_mining_mode", "off": "v_set_flight_mode"},
+    "salvage_mode": {"on": "v_set_salvage_mode", "off": "v_set_flight_mode"},
+    "guns_mode": {"on": "v_set_guns_mode", "off": "v_set_flight_mode"},
+    "master_nav": "v_master_mode_set_nav",
+    "master_scm": "v_master_mode_set_scm",
+    "qt_engage": "v_toggle_qdrive_engagement",
+    "gmeter_reset": "v_ifcs_reset_gmeter_max",
+    "ping": "v_invoke_ping",
+    "hail": "v_target_hail",
+    "gimbal_toggle": {"on": "v_weapon_gimbals_state_set_locked", "off": "v_weapon_gimbals_state_set_unlocked", "toggle": "v_weapon_gimbals_state_toggle"},
+    "staggered_fire": {"on": "v_weapon_staggered_fire_on", "off": "v_weapon_staggered_fire_off", "toggle": "v_weapon_staggered_fire_toggle"},
+    "mining_module_1": "v_mining_use_consumable1",
+    "mining_module_2": "v_mining_use_consumable2",
+    "mining_module_3": "v_mining_use_consumable3",
+    "salvage_gimbal": "v_salvage_toggle_gimbal_mode",
+    "salvage_gimbal_reset": "v_salvage_reset_gimbal",
+    "salvage_spacing_up": "v_salvage_increase_beam_spacing",
+    "salvage_spacing_down": "v_salvage_decrease_beam_spacing",
+    "salvage_beam_axis": "v_salvage_toggle_beam_spacing_axis",
+    "salvage_focus_all": "v_salvage_focus_all_heads",
+    "salvage_focus_left": "v_salvage_focus_left",
+    "salvage_focus_right": "v_salvage_focus_right",
+    "salvage_focus_fracture": "v_salvage_focus_fracture",
+    "eject": "v_eject",
+    "emergency_exit": "v_emergency_exit",
+    "self_destruct": "v_self_destruct",
+    "mobiglas": "mobiglas",
+    "starmap": "v_starmap",
+    "wipe_visor": "visor_wipe",
+    "helmet": "toggleEquipHelmet",
+    "flashlight": "toggle_flashlight",
+    "headtrack_toggle": "headtrack_enabled",
+    "headtrack_recenter": "headtrack_recenter_device",
+}
+
+
+def game_action_for(name, on=None, tel=None):
+    """The game action a dashboard press maps to, if the game accepts it right now."""
+    entry = GAME_API.get(name)
+    if not entry or tel is None:
+        return None
+    if isinstance(entry, str):
+        return entry if tel.can(entry) else None
+    if on is not None:
+        pick = entry.get("on" if on else "off")
+        if pick and tel.can(pick):
+            return pick
+    pick = entry.get("toggle")
+    return pick if pick and tel.can(pick) else None
+
+
+def api_actions(tel):
+    """Dashboard actions the game would take through telemetry now (toggle or on/off)."""
+    if tel is None or not tel.live:
+        return []
+    out = []
+    for name, entry in GAME_API.items():
+        names = [entry] if isinstance(entry, str) else list(entry.values())
+        if any(tel.can(n) for n in names):
+            out.append(name)
+    return out
+
+
 SC_KEY_NAMES = {"escape": "esc", "np_add": "np+", "np_subtract": "np-", "np_multiply": "np*", "np_divide": "np/",
                 "np_enter": "npenter", "np_period": "np.", "pageup": "pgup", "pagedown": "pgdn"}
 
@@ -634,10 +731,37 @@ def save_binds(data):
     os.replace(tmp, BINDS_PATH)
 
 
+TRIGGER_ERRORS = {
+    "map_inactive": "The game can't do that from where you are.",
+    "filtered": "The game is blocking that right now.",
+    "rate_limited": "Too fast. Try again in a moment.",
+    "hold_not_allowed": "The game refused the hold.",
+    "failed": "The game couldn't do that.",
+}
+
+
+def trigger_game(tel, game, count, hold_ms):
+    """Trigger a game action count times, waiting out the game's rate limit. Returns the last status."""
+    res = "failed"
+    for i in range(count):
+        for attempt in range(6):
+            res = tel.trigger(game, hold_ms)
+            if res != "rate_limited":
+                break
+            time.sleep(0.12)
+        if res != "ok":
+            return res
+        if i + 1 < count:
+            time.sleep(0.06)
+    return res
+
+
 class Handler(SimpleHTTPRequestHandler):
     sender = None
     watcher = None
+    telemetry = None
     pin = ""
+    _tel_ship = None
 
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=WEB_DIR, **kw)
@@ -660,14 +784,82 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _authorized(self):
-        return not self.pin or self.headers.get("X-Pin", "") == self.pin
+        if not self.pin:
+            return True
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        return self.headers.get("X-Pin", "") == self.pin or q.get("pin", [""])[0] == self.pin
+
+    @classmethod
+    def current_ship(cls):
+        """The ship you're flying: from live telemetry when the game sends it, else from Game.log."""
+        tel, w = cls.telemetry, cls.watcher
+        if tel is None or not tel.live:
+            return w.ship
+        v = ((tel.frame or {}).get("vehicle") or {}).get("state") or {}
+        c = v.get("class_name")
+        if not c:
+            return None
+        s = cls._tel_ship
+        if not s or s["class"] != c or s["life"] != w.lives:
+            code, name, model = class_to_name(c)
+            s = w._info(c, code.upper(), model, v.get("name") or name)
+            s["src"] = "telemetry"
+            cls._tel_ship = s
+        if s["power"] is None and c in w.cache:
+            s["power"] = w.cache[c]
+        return s
+
+    def _live(self):
+        """Server-sent events: the newest telemetry frame, about 10 times a second."""
+        tel = self.telemetry
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+        seen_ver, seen_ev, last_status, last_acts, last_send = -1, None, None, None, 0.0
+        try:
+            while True:
+                if tel is not None:
+                    with tel.cond:
+                        tel.cond.wait_for(lambda: tel.version != seen_ver, timeout=1.0)
+                        seen_ver = tel.version
+                wait = 0.1 - (time.time() - last_send)
+                if wait > 0:
+                    time.sleep(wait)
+                status = tel.current_status() if tel else "unavailable"
+                frame, evs, ev_id = tel.snapshot(seen_ev or 0) if tel else (None, [], 0)
+                if seen_ev is None:
+                    evs = []  # only events from now on
+                seen_ev = ev_id
+                msg = {"st": status, "ship": self.current_ship()}
+                if status in ("live", "stale"):
+                    msg["f"] = frame
+                if evs:
+                    msg["ev"] = evs
+                acts = api_actions(tel)
+                if acts != last_acts:
+                    msg["act"] = acts
+                    last_acts = acts
+                if status == last_status and status not in ("live",) and not evs and "act" not in msg \
+                        and time.time() - last_send < 10:
+                    continue  # nothing new: a heartbeat every 10 s keeps the connection alive
+                last_status = status
+                self.wfile.write(b"data: " + json.dumps(msg, separators=(",", ":")).encode() + b"\n\n")
+                self.wfile.flush()
+                last_send = time.time()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
 
     def do_GET(self):
         if self.path.startswith("/api/"):
             if not self._authorized():
                 return self._json(401, {"error": "pin"})
+            if self.path.startswith("/api/live"):
+                return self._live()
             if self.path == "/api/status":
                 title = foreground_title()
+                tel = self.telemetry
                 return self._json(200, {
                     "ok": True,
                     "version": VERSION,
@@ -675,11 +867,17 @@ class Handler(SimpleHTTPRequestHandler):
                     "dryRun": self.sender.dry_run,
                     "gameFocused": "star citizen" in title.lower(),
                     "foreground": title[:80],
-                    "detect": self.watcher.active,
-                    "ship": self.watcher.ship,
+                    "detect": self.watcher.active or bool(tel and tel.live),
+                    "ship": self.current_ship(),
+                    "telemetry": tel.info() if tel else {"status": "unavailable"},
+                    "apiActions": api_actions(tel),
                 })
             if self.path == "/api/binds":
-                return self._json(200, load_binds())
+                data = load_binds()
+                for name, act in data.get("actions", {}).items():
+                    if name in GAME_API:
+                        act["game"] = True  # can go through the game's telemetry service, no key needed
+                return self._json(200, data)
             return self._json(404, {"error": "not found"})
         return super().do_GET()
 
@@ -693,20 +891,44 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"error": "bad json"})
 
         if self.path == "/api/press":
+            name = data.get("action", "")
             actions = load_binds().get("actions", {})
-            act = actions.get(data.get("action", ""))
-            if not act:
+            act = actions.get(name)
+            if not act and name not in GAME_API:
                 return self._json(404, {"error": "unknown action"})
+            act = act or {"label": name}
+            count = max(1, min(int(data.get("count", 1)), 60))
+            st = data.get("state") if data.get("state") in ("down", "up") else None
+            on = data.get("on") if isinstance(data.get("on"), bool) else None
+            game = None if st else game_action_for(name, on, self.telemetry)
+            if game:
+                hold = int(act.get("holdMs", 800)) if act.get("mode") == "hold" else None
+                res = trigger_game(self.telemetry, game, count, hold)
+                if res == "ok":
+                    print(f"  game {act.get('label', name)}: {game}" + (f" x{count}" if count > 1 else ""))
+                    return self._json(200, {"ok": True, "via": "game"})
+                if res in TRIGGER_ERRORS:
+                    print(f"  game said {res} to {game}")
+                    return self._json(409, {"error": "game", "reason": res, "message": TRIGGER_ERRORS[res]})
+                # unknown action, connection lost: fall back to the keyboard
             if not act.get("keys"):
                 return self._json(409, {"error": "unbound"})
             try:
                 combo = parse_combo(act["keys"])
             except ValueError as e:
                 return self._json(400, {"error": str(e)})
-            count = max(1, min(int(data.get("count", 1)), 60))
-            mode = data.get("state") if data.get("state") in ("down", "up") else act.get("mode", "tap")
+            mode = st or act.get("mode", "tap")
             self.sender.submit(combo, mode,
                                int(act.get("holdMs", 800)), count, act.get("label", ""))
+            return self._json(200, {"ok": True, "via": "keys"})
+
+        if self.path == "/api/telemetry":
+            if self.telemetry is None:
+                return self._json(503, {"error": "telemetry is not available"})
+            try:
+                self.telemetry.set_passphrase(str(data.get("passphrase", "")))
+            except ValueError as e:
+                return self._json(400, {"error": str(e)})
             return self._json(200, {"ok": True})
 
         if self.path == "/api/sound":
@@ -743,7 +965,7 @@ def lan_ip():
         s.close()
 
 
-def start(port=8770, pin="", dry_run=False, log=""):
+def start(port=8770, pin="", dry_run=False, log="", telemetry_pass="", telemetry_addr=""):
     """Start the companion. Returns (server, url); call server.serve_forever() to run it."""
     os.makedirs(DATA_DIR, exist_ok=True)
     migrate_binds()
@@ -753,6 +975,14 @@ def start(port=8770, pin="", dry_run=False, log=""):
     Handler.watcher = ShipWatcher(log)
     global GAME_BINDS
     GAME_BINDS = GameBinds(Handler.watcher.path)
+    game_dir = os.path.dirname(Handler.watcher.path) if Handler.watcher.path else next(
+        (os.path.dirname(p) for p in LOG_CANDIDATES if os.path.isdir(os.path.dirname(p))), None)
+
+    def on_event(kind):
+        if kind == "actor_dead":
+            Handler.watcher.lives += 1  # a respawned ship starts from its default pips
+    Handler.telemetry = telemetry.Telemetry(game_dir, TELEMETRY_PATH, telemetry_addr or None, on_event,
+                                            telemetry_pass or None)
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     url = f"http://{lan_ip()}:{port}"
     print(f"Star Citizen Dashboard companion  (version {VERSION})")
@@ -764,8 +994,12 @@ def start(port=8770, pin="", dry_run=False, log=""):
         print(f"  Ship detection: watching {Handler.watcher.path}")
     else:
         print("  Ship detection: Game.log not found. Start with --log \"<path to Game.log>\" to enable it.")
+    if telemetry.grpc is None:
+        print(f"  Live telemetry: off (grpcio/protobuf not installed: {telemetry.IMPORT_ERROR})")
+    else:
+        print(f"  Live telemetry: connecting to the game at {Handler.telemetry.addr}")
     if dry_run:
-        print("  Dry run: presses are logged, no keys are sent.")
+        print("  Dry run: key presses are logged, no keys are sent.")
     return server, url
 
 
@@ -775,13 +1009,16 @@ def main():
     ap.add_argument("--pin", default="", help="optional PIN the dashboard must send")
     ap.add_argument("--dry-run", action="store_true", help="log presses without sending keys")
     ap.add_argument("--log", default="", help="path to Star Citizen's Game.log (found automatically if installed in a usual place)")
+    ap.add_argument("--telemetry-pass", default="", help="telemetry passphrase (read from your game profile when left out)")
+    ap.add_argument("--telemetry-addr", default="", help="telemetry service address (default 127.0.0.1:2942)")
     args = ap.parse_args()
-    server, _ = start(args.port, args.pin, args.dry_run, args.log)
+    server, _ = start(args.port, args.pin, args.dry_run, args.log, args.telemetry_pass, args.telemetry_addr)
     print("  Keep Star Citizen as the focused window. Ctrl+C to stop.\n")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    os._exit(0)  # the telemetry connection's threads would otherwise hold the window open
 
 
 if __name__ == "__main__":

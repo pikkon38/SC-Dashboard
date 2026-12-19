@@ -4,3 +4,5 @@ build/
 dist/
 *.spec
 companion/ship_cache*.json
+.test-data/
+companion/.test-data/

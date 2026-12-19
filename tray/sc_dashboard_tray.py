@@ -243,6 +243,7 @@ def main():
         message("SC Dashboard is already running. Look for its icon in the system tray.")
         return
     TrayApp(args).run()
+    os._exit(0)  # don't let the telemetry connection's threads keep a quit app (or an update) waiting
 
 
 if __name__ == "__main__":
