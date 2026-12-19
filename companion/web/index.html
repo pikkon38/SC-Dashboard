@@ -1226,10 +1226,8 @@ body.downed .deadtxt b{color:var(--warn)}
         <h3>Live telemetry</h3>
         <p class="note" id="telState">Checking…</p>
         <p class="note">With telemetry on, the dashboard shows what the game really reports (power on/off, flight assists, gear, shields, fuel, quantum, vitals, location, contract) and most buttons work without keybinds or the game being focused. Power pip levels aren't in the telemetry, so those are still tracked here.</p>
-        <p class="note">To turn it on, add these two lines to <b>user.cfg</b> in your Star Citizen folder (for example <b>C:\Program Files\Roberts Space Industries\StarCitizen\LIVE</b>), then restart the game:</p>
-        <pre class="cfg">server.game.telemetry.enabled = 1
-server.game.telemetry.trigger.actions.enabled = 1</pre>
-        <p class="note">The PC app reads the telemetry passphrase from your game profile. If that doesn't work, copy it from <b>Options › Comms</b> in the game and paste it here.</p>
+        <p class="note">To turn it on, open <b>Options › Comms, FOIP, VR &amp; Head Tracking</b> in Star Citizen and set <b>Local Services Access</b> to <b>Local Only</b>, <b>Game Telemetry</b> to <b>Yes</b> and <b>Game Telemetry Actions</b> to <b>Yes</b> (actions let buttons work without keybinds). <b>Game Telemetry Debug Info</b> adds frame rate and ping to the Pilot screen.</p>
+        <p class="note">The PC app reads the <b>Game Telemetry Passphrase</b> from your game profile. If it says the passphrase is missing or wrong, type the one shown on that options page here. If you press Regenerate in game, update it here too.</p>
         <div class="field"><label>Telemetry passphrase (blank = read from the game)</label><input id="telPass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="from your game profile"></div>
         <div class="row"><button class="btn" id="saveTelPass">Save passphrase<small>Stored on your PC</small></button></div>
         <h3>Automatic screens</h3>
@@ -1452,7 +1450,7 @@ function paintLink(){
 }
 const TEL_TEXT = {
   unavailable: "The PC app can't use telemetry (it's missing its gRPC library). Update the PC app.",
-  offline: "Not connected. Start Star Citizen with telemetry turned on (see below).",
+  offline: "Not connected. Start Star Citizen and turn on Game Telemetry in its options (see below).",
   nopass: "Star Citizen is answering, but no passphrase was found in your game profile. Paste it below.",
   badpass: "Star Citizen rejected the passphrase. Copy the current one from Options › Comms and paste it below.",
   waiting: "Star Citizen is answering but has no passphrase yet. Open Options › Comms in the game to make one.",
@@ -1464,8 +1462,7 @@ function paintTelSetup(){
   if(!el || !t) return;
   let txt = TEL_TEXT[t.status] || t.status;
   if(t.status === "live") txt += ` ${t.actions} game actions work without keybinds.` + (t.passSource === "game" ? " Passphrase read from your game profile." : "");
-  if(t.cfg && !t.cfg.enabled && t.status !== "live") txt += " Your user.cfg doesn't turn telemetry on yet.";
-  else if(t.cfg && t.cfg.enabled && !t.cfg.actions) txt += " Your user.cfg turns telemetry on but not actions, so buttons still use keybinds.";
+  if(t.status === "live" && !t.actions) txt += " Game Telemetry Actions looks off in the game's options, so buttons still use keybinds.";
   el.textContent = txt;
   el.style.color = t.status === "live" ? "var(--ok)" : t.status === "stale" ? "var(--warn)" : "";
 }

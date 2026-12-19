@@ -13,14 +13,9 @@ Star Citizen can now report its live state to tools on your own PC (the same tel
 
 Power pip levels aren't in the telemetry, so those are still tracked by the dashboard (SYNC and MATCH work as before).
 
-To turn it on, add these lines to `user.cfg` in your game folder (for example `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\user.cfg`) and restart the game:
+To turn it on, open **Options › Comms, FOIP, VR & Head Tracking** in the game and set **Local Services Access** to **Local Only**, **Game Telemetry** to **Yes** and **Game Telemetry Actions** to **Yes** (**Debug Info** adds frame rate and ping). The same switches can also go in `user.cfg` (`server.game.telemetry.enabled = 1`, `server.game.telemetry.trigger.actions.enabled = 1`).
 
-```
-server.game.telemetry.enabled = 1
-server.game.telemetry.trigger.actions.enabled = 1
-```
-
-The PC app reads the telemetry passphrase from your game profile. If it can't, copy it from **Options › Comms** in the game and paste it in **Setup › Connection**. That page also shows whether the dashboard is connected.
+The PC app reads the **Game Telemetry Passphrase** from your game profile. If it can't (Setup › Connection says the passphrase is missing or wrong), type the one shown on that options page into **Setup › Connection**. If you press Regenerate in game, update it there too.
 To try it without the game, run `python companion/mock_game.py` and start the companion with `--dry-run --telemetry-pass demo`.
 
 This is an independent community project, not made or supported by Cloud Imperium Games or RSI. The telemetry protocol files in `third_party/sc-telemetry` come from CIG's [sc-stardeck-plugin](https://github.com/cig-oss/sc-stardeck-plugin) under the Star Citizen Developer Terms (see the LICENSE there). Telemetry stays on your PC and your local network; nothing is sent anywhere else, and a telemetry update never presses anything in game by itself.
