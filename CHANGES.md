@@ -1,9 +1,4 @@
-Live telemetry: real game state, two new screens, and buttons that work without keybinds.
+Setup › Connection now explains the in-game telemetry options.
 
-- Connects to Star Citizen's new telemetry service (the one StarDeck uses). Turn it on with two lines in user.cfg; Setup › Connection shows how and whether it's connected. The passphrase is read from your game profile, or you can paste it there.
-- Power, Flight, Combat, Mining and Salvage now show what the game reports: which systems are powered, flight assists, gear (animated while it moves), lights, LAMP, doors and locks, master mode, operator mode, weapon preset, weapons ready, and decoy and noise counts. A toggle pulses until the game confirms it.
-- Most buttons go straight to the game through telemetry, so they work without a keybind and without the game focused. Power pips, fire, decoys and targeting still use keys.
-- New HUD screen: speed ring with boost reserve, heading tape, altitude, vertical speed, atmosphere, G-meter with peak, shield faces, hull, fuel, quantum fuel, boost, the ship's ten warning lamps, quantum spool, calibration, destination and ETA. Keys for NAV, SCM, QT mode, QT engage and G-meter reset.
-- New Pilot screen: heart rate (the heart beats at your pulse), health, oxygen, food, water, body temperature, gravity, outside temperature, location, jurisdiction, armistice, CrimeStat, balance, tracked contract with objective and countdown, shard, ping and frame rate. Keys for mobiGlas, starmap, helmet, flashlight and wipe visor.
-- Missile warnings flash the screen red with a MISSILE banner, hits flash the edges, and the screen tints red while you're dead. The dashboard can also switch to Mining, Salvage or Combat when the seat changes mode. Both can be turned off in Setup › Connection.
-- Pip levels still come from the dashboard, since the game doesn't report them.
+- Star Citizen turns telemetry on from Options › Comms, FOIP, VR & Head Tracking (Local Services Access, Game Telemetry, Game Telemetry Actions), so the setup help points there instead of user.cfg.
+- The connection status no longer warns about user.cfg when telemetry is turned on in the game menu.
