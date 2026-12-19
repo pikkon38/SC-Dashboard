@@ -1490,9 +1490,23 @@ function connectLive(){
 function onGameEvent(kind){
   if(kind === "actor_dead"){ setDead("dead"); if(sd) setSD(false, true); }
   else if(kind === "actor_downed") setDead("downed");
-  else if(kind === "actor_respawn" || kind === "actor_spawn") setDead(null);
+  else if(kind === "actor_respawn" || kind === "actor_spawn" || kind === "actor_enter_seat") setDead(null);
+}
+// Not every mode sends a respawn event (Arena Commander puts you straight back in a ship), so the tint also
+// clears when the frames show you alive again: health back above zero, or a seat or ship again after dying.
+let deadSt = null, deadAt = 0, deadSeen = null;
+function aliveAgain(){
+  if(!deadSt || !tlive()) return;
+  const hp = tv("actor.vitals.health.current"), seated = tv("actor.state.locomotion") === "seated", ship = !!tv("vehicle.state.class_name");
+  const now = {hp: hp ?? null, seated, ship};
+  if(!deadSeen){ deadSeen = now; return; }
+  const back = (deadSeen.hp != null && deadSeen.hp <= 0 && hp > 0) || (!deadSeen.seated && seated) || (!deadSeen.ship && ship);
+  if(back || (deadSt === "dead" && Date.now() - deadAt > 4000 && (deadSeen.hp == null || deadSeen.hp <= 0) && hp > 0)){ setDead(null); return; }
+  // remember the lowest point (dead, out of the seat, no ship) so the next change back counts
+  deadSeen = {hp: hp == null ? deadSeen.hp : Math.min(deadSeen.hp ?? hp, hp), seated: deadSeen.seated && seated, ship: deadSeen.ship && ship};
 }
 function setDead(st){
+  deadSt = st; deadAt = Date.now(); deadSeen = null;
   const fx = store.get("alerts", true);
   document.body.classList.toggle("dead", fx && st === "dead");
   document.body.classList.toggle("downed", fx && st === "downed");
@@ -1529,6 +1543,7 @@ function flags(el, list){ el.innerHTML = list.map(([t, on, c]) => `<span class="
 
 function paintLive(){
   settlePending();
+  aliveAgain();
   const v = tv("vehicle.state"), actor = tv("actor");
   // live-only screens: show why they're empty
   $$(".live-screen").forEach(sc => {
