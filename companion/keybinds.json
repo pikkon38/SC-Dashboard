@@ -681,6 +681,36 @@
       "label": "Starmap",
       "keys": "f2",
       "mode": "tap"
+    },
+    "master_nav": {
+      "label": "Master mode NAV",
+      "keys": "",
+      "mode": "tap"
+    },
+    "master_scm": {
+      "label": "Master mode SCM",
+      "keys": "",
+      "mode": "tap"
+    },
+    "qt_engage": {
+      "label": "Quantum drive engage",
+      "keys": "",
+      "mode": "tap"
+    },
+    "gmeter_reset": {
+      "label": "Reset G-meter peak",
+      "keys": "",
+      "mode": "tap"
+    },
+    "helmet": {
+      "label": "Helmet on/off",
+      "keys": "",
+      "mode": "tap"
+    },
+    "flashlight": {
+      "label": "Flashlight",
+      "keys": "",
+      "mode": "tap"
     }
   }
 }

@@ -48,8 +48,8 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .top::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-200px;bottom:calc(var(--gap)*-.5);background:var(--bg)}
 .brand{font-weight:700;letter-spacing:.25em;color:var(--accent);font-size:calc(var(--u)*1.3);white-space:nowrap}
 .tabs{display:flex;gap:calc(var(--u)*.5);margin-left:auto;margin-right:auto}
-.tab{padding:calc(var(--u)*.7) calc(var(--u)*2);border:1px solid var(--line);border-radius:var(--r);color:var(--dim);
-  text-transform:uppercase;letter-spacing:.2em;font-weight:700;min-height:calc(var(--u)*3.4)}
+.tab{padding:calc(var(--u)*.7) calc(var(--u)*1.25);border:1px solid var(--line);border-radius:var(--r);color:var(--dim);
+  text-transform:uppercase;letter-spacing:.14em;font-weight:700;min-height:calc(var(--u)*3.4)}
 .tab.on{color:var(--bg);background:var(--accent);border-color:var(--accent)}
 .link{display:flex;align-items:center;gap:.5em;min-width:0;font-size:calc(var(--u)*1.1);color:var(--dim);white-space:nowrap;text-transform:uppercase}
 .dot{flex:none;width:.75em;height:.75em;border-radius:50%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
@@ -483,6 +483,186 @@ h3:first-child{margin-top:0}
   .trigger{min-height:calc(var(--u)*10)}
   .col .ico{display:none}
 }
+
+/* ================= live telemetry ================= */
+.sbody.hd,.sbody.pl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.live-screen.noship .empty{display:flex}
+.live-screen.stale .sbody,.mfd.stale .screen .sbody{filter:grayscale(.85) brightness(.7)}
+.screen .stalebadge{display:none}
+body.tstale .shead::after{content:"STALE";margin-left:calc(var(--u)*.6);color:var(--warn);border:1px solid var(--warn);padding:.05em .5em;border-radius:3px}
+/* readouts */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6)}
+.rd{display:flex;flex-direction:column;gap:.15em;padding:calc(var(--u)*.5) calc(var(--u)*.7);border:1px solid var(--m3);border-radius:3px;background:rgba(0,0,0,.25);min-width:0}
+.rd small,.br small,.gm small,.crime small,.uec small,.ctclock small{color:var(--m2);font-size:calc(var(--u)*.78);letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.rd b u{text-decoration:none;font-size:.62em;color:var(--m2);margin-left:.25em;letter-spacing:.06em}
+.rd b{font-size:calc(var(--u)*1.45);font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 0 8px var(--m2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* speed ring */
+.spd{position:relative;width:min(100%,calc(var(--u)*19));aspect-ratio:1;margin:0 auto;flex:none}
+.spdring{width:100%;height:100%;transform:rotate(135deg)}
+.spdring circle{fill:none;stroke-linecap:round}
+.spdring .trk{stroke:var(--m3);stroke-width:6;stroke-dasharray:75 100}
+.spdring .val{stroke:var(--m);stroke-width:6;stroke-dasharray:0 100;filter:drop-shadow(0 0 4px var(--m2));transition:stroke-dasharray .12s linear}
+.spdring .bst{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:0 100;opacity:.85;transition:stroke-dasharray .2s linear}
+.spd.boost .spdring .val{stroke:var(--warn)}
+.spd.inqt .spdring .val{stroke:#c79bff;animation:qtglow 1.2s ease-in-out infinite}
+@keyframes qtglow{50%{filter:drop-shadow(0 0 10px #c79bff)}}
+.spdtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spdtxt b{font-size:calc(var(--u)*3.6);font-weight:600;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 12px var(--m2)}
+.spdtxt small{color:var(--m2);letter-spacing:.24em;text-transform:uppercase;font-size:calc(var(--u)*.9)}
+/* heading tape */
+.tape{position:relative;height:calc(var(--u)*3.6);overflow:hidden;border:1px solid var(--m3);border-radius:3px;background:rgba(0,0,0,.35);flex:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.tapein{position:absolute;top:0;bottom:0;left:50%;display:flex;will-change:transform}
+.tapein span{flex:none;width:calc(var(--u)*2.4);position:relative;text-align:center;font-size:calc(var(--u)*.8);color:var(--m2)}
+.tapein span::before{content:"";position:absolute;left:50%;top:0;width:1px;height:28%;background:var(--m2)}
+.tapein span.mj::before{height:42%;background:var(--m)}
+.tapein span em{position:absolute;left:0;right:0;bottom:12%;font-style:normal;font-weight:700}
+.tapein span.card em{color:var(--m);font-size:1.25em}
+.tape .hdg{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 .5em;background:#020406;border:1px solid var(--m);border-top:0;font-size:calc(var(--u)*1.05);font-variant-numeric:tabular-nums;z-index:1}
+/* G meter */
+.gm{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:calc(var(--u)*.7)}
+.gbar{position:relative;height:calc(var(--u)*1.2);border:1px solid var(--m3);border-radius:2px;background:rgba(0,0,0,.35)}
+.gbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--m3),var(--m));transition:width .12s linear}
+.gbar u{position:absolute;top:-3px;bottom:-3px;width:2px;left:0;background:var(--warn);box-shadow:0 0 6px var(--warn)}
+.gm b{font-variant-numeric:tabular-nums;min-width:3.4em;text-align:right}
+.gm.hi .gbar i{background:linear-gradient(90deg,var(--warn),var(--bad))}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}
+.br{display:grid;grid-template-columns:calc(var(--u)*6.4) 1fr calc(var(--u)*4.2);align-items:center;gap:calc(var(--u)*.6)}
+.bt{position:relative;height:calc(var(--u)*1.2);border:1px solid var(--m3);border-radius:2px;background:rgba(0,0,0,.35);overflow:hidden}
+.bt i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--m3),var(--m));box-shadow:0 0 8px var(--m3);transition:width .2s linear}
+.br b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.br.low .bt i{background:linear-gradient(90deg,#5a3a00,var(--warn))} .br.low b{color:var(--warn)}
+.br.crit .bt i{background:linear-gradient(90deg,#4a0d0d,var(--bad));animation:blink .7s steps(1) infinite} .br.crit b{color:var(--bad)}
+.br.on .bt i{background:linear-gradient(90deg,#5a3a00,var(--warn));box-shadow:0 0 10px var(--warn)}
+.br.na{opacity:.35}
+@keyframes blink{50%{opacity:.35}}
+/* shield diagram */
+.shd{position:relative;width:min(100%,calc(var(--u)*21));margin:0 auto;flex:none;display:flex;flex-direction:column;align-items:center}
+.shdsvg{width:100%;aspect-ratio:1;display:block}
+.shdsvg .hull{fill:var(--m4);stroke:var(--m);stroke-width:1.5;filter:drop-shadow(0 0 4px var(--m2))}
+.shdsvg .hullline{stroke:var(--m3);stroke-width:1;fill:none}
+.shdsvg .face{fill:none;stroke-width:9;stroke-linecap:butt;transition:stroke .2s,opacity .2s}
+.shdsvg .face.bg{stroke:var(--m3);opacity:.45}
+.shd.hit .face:not(.bg){animation:shdhit .35s ease-out}
+@keyframes shdhit{0%{stroke:#fff;filter:drop-shadow(0 0 10px #fff)}}
+.shdtxt{display:flex;flex-direction:column;align-items:center;margin-top:calc(var(--u)*-.6)}
+.shdtxt b{font-size:calc(var(--u)*1.8);font-variant-numeric:tabular-nums;text-shadow:0 0 8px var(--m2)}
+.shdtxt small{color:var(--m2);font-size:calc(var(--u)*.75);letter-spacing:.24em;text-transform:uppercase}
+.shd.down .shdsvg .hull{stroke:var(--bad)}
+/* annunciator panel */
+.ann{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*.4)}
+.lamp{display:flex;align-items:center;justify-content:center;min-height:calc(var(--u)*3.2);border-radius:3px;border:1px solid #1d2329;
+  background:linear-gradient(180deg,#14191e,#0b0e11);color:#3b4650;font-weight:700;font-size:calc(var(--u)*.85);letter-spacing:.12em;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.lamp.nominal{color:var(--ok);text-shadow:0 0 6px rgba(75,227,155,.45);border-color:rgba(75,227,155,.25)}
+.lamp.off{color:#55606a}
+.lamp.minor_on,.lamp.minor_flashing{color:#1a1000;background:var(--warn);border-color:var(--warn);box-shadow:0 0 calc(var(--u)*1.2) rgba(245,181,69,.55)}
+.lamp.major_on,.lamp.major_flashing{color:#fff;background:var(--bad);border-color:var(--bad);box-shadow:0 0 calc(var(--u)*1.4) rgba(255,90,82,.7)}
+.lamp.minor_flashing,.lamp.major_flashing{animation:lampflash .5s steps(1) infinite}
+@keyframes lampflash{50%{background:#14191e;color:#3b4650;box-shadow:none}}
+/* quantum */
+.qt{display:grid;grid-template-columns:calc(var(--u)*6.4) 1fr;gap:calc(var(--u)*.9);align-items:center;padding:calc(var(--u)*.6);border:1px solid var(--m3);border-radius:3px;background:rgba(0,0,0,.25)}
+.qtring{width:100%;transform:rotate(-90deg)}
+.qtring circle{fill:none}
+.qtring .trk{stroke:var(--m3);stroke-width:4}
+.qtring .sp{stroke:#c79bff;stroke-width:4;stroke-dasharray:0 100;transition:stroke-dasharray .2s linear}
+.qtring .cal{stroke:var(--m);stroke-width:3;stroke-dasharray:0 100;transition:stroke-dasharray .2s linear}
+.qtinfo{display:flex;flex-direction:column;gap:.15em;min-width:0}
+.qtinfo b{letter-spacing:.2em;text-transform:uppercase}
+.qtinfo span{color:var(--m2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qtinfo small{font-variant-numeric:tabular-nums;color:var(--m);font-size:calc(var(--u)*1.1)}
+.qt.traveling{border-color:#c79bff;box-shadow:inset 0 0 calc(var(--u)*2) rgba(199,155,255,.18)}
+.qt.traveling .qtring{animation:spin 1.6s linear infinite}
+.qt.aligning .qtinfo b{animation:blink .8s steps(1) infinite}
+.qt.off{opacity:.45}
+/* status flags */
+.flags{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.4)}
+.flag{padding:.3em .7em;border:1px solid var(--m3);border-radius:99px;font-size:calc(var(--u)*.78);letter-spacing:.16em;text-transform:uppercase;color:var(--m3);font-weight:700}
+.flag.on{color:var(--m);border-color:var(--m);background:var(--m4);box-shadow:0 0 8px var(--m3)}
+.flag.warn{color:var(--warn);border-color:var(--warn)} .flag.bad{color:var(--bad);border-color:var(--bad)}
+/* pilot */
+.heart{display:flex;align-items:center;gap:calc(var(--u)*1);justify-content:center}
+.heart svg{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);fill:var(--bad);filter:drop-shadow(0 0 8px rgba(255,90,82,.6));animation:beat var(--beat,1s) ease-out infinite}
+.heart b{font-size:calc(var(--u)*3);font-variant-numeric:tabular-nums}
+.heart small{display:block;color:var(--m2);letter-spacing:.24em;text-transform:uppercase;font-size:calc(var(--u)*.8)}
+@keyframes beat{0%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(.98)}36%{transform:scale(1.08)}60%,100%{transform:scale(1)}}
+.crumbs{list-style:none;margin:0;padding:0 0 0 calc(var(--u)*1.2);position:relative;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.crumbs::before{content:"";position:absolute;left:calc(var(--u)*.35);top:.6em;bottom:.6em;width:1px;background:var(--m3)}
+.crumbs li{position:relative;color:var(--m2);font-size:calc(var(--u)*1.1);letter-spacing:.1em}
+.crumbs li::before{content:"";position:absolute;left:calc(var(--u)*-1.05);top:.45em;width:calc(var(--u)*.55);height:calc(var(--u)*.55);border-radius:50%;border:1px solid var(--m2);background:#020406}
+.crumbs li:last-child{color:var(--m);font-size:calc(var(--u)*1.5);font-weight:700;text-shadow:0 0 8px var(--m2)}
+.crumbs li:last-child::before{background:var(--m);box-shadow:0 0 8px var(--m);animation:blink 1.4s ease-in-out infinite}
+.law{display:flex;align-items:center;gap:calc(var(--u)*.8);flex-wrap:wrap;color:var(--m2);letter-spacing:.1em}
+.arm{display:none;padding:.2em .7em;border:1px solid var(--ok);color:var(--ok);border-radius:3px;font-weight:700;letter-spacing:.2em;font-size:calc(var(--u)*.85);box-shadow:0 0 10px rgba(75,227,155,.3)}
+.arm.on{display:inline-block}
+.crime{display:flex;align-items:center;gap:calc(var(--u)*.8)}
+#crimePips{display:flex;gap:calc(var(--u)*.35)}
+#crimePips i{width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border:1px solid var(--m3);transform:rotate(45deg);border-radius:2px}
+#crimePips i.on{background:var(--bad);border-color:var(--bad);box-shadow:0 0 8px var(--bad)}
+.uec{display:flex;align-items:baseline;flex-wrap:wrap;gap:calc(var(--u)*.6);margin-top:auto}
+.uec b{font-size:calc(var(--u)*2.2);font-variant-numeric:tabular-nums;text-shadow:0 0 10px var(--m2)}
+.ctr{display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.ctr > b{font-size:calc(var(--u)*1.35);letter-spacing:.06em}
+.ctr > small{color:var(--m2);letter-spacing:.12em}
+.ctr p{margin:0;padding:calc(var(--u)*.6);border-left:2px solid var(--m);background:var(--m4);font-size:calc(var(--u)*1.05);letter-spacing:.04em}
+.ctr p:empty{display:none}
+.ctprog{display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*.6);align-items:center}
+.ctprog .bt i{width:0}
+.ctclock{display:flex;align-items:baseline;justify-content:space-between}
+.ctclock b{font-size:calc(var(--u)*2.2);font-variant-numeric:tabular-nums}
+.ctr.none > :not(b){display:none}
+.ctr.late .ctclock b{color:var(--bad);animation:blink 1s steps(1) infinite}
+/* combat extras */
+.cmn{position:absolute;top:calc(var(--u)*.5);right:calc(var(--u)*.6);font-style:normal;font-size:calc(var(--u)*1.1);letter-spacing:.05em;color:var(--m);font-variant-numeric:tabular-nums}
+.cmn:empty{display:none}
+.cmn.low{color:var(--bad);animation:blink 1s steps(1) infinite}
+.wpnrow{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.4)}
+.wpnrow:empty{display:none}
+.wpn{flex:1 1 calc(var(--u)*5);display:flex;flex-direction:column;align-items:center;gap:.25em;padding:calc(var(--u)*.4);border:1px solid var(--m3);border-radius:3px;font-size:calc(var(--u)*.72);letter-spacing:.06em;color:var(--m2);text-align:center;min-width:0}
+.wpn i{width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;border:1px solid var(--m2)}
+.wpn span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
+.wpn.pw i{background:var(--m3)}
+.wpn.rdy i{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px var(--ok)}
+.wpn.out{opacity:.4;border-style:dashed}
+/* toggles waiting for the game to confirm */
+.pend{animation:pend .5s ease-in-out infinite alternate}
+@keyframes pend{to{box-shadow:0 0 calc(var(--u)*1.2) var(--m2);filter:brightness(1.35)}}
+.mfd .k.live i{background:var(--m);box-shadow:0 0 6px var(--m)}
+.mfd .k.spool i{animation:blink .4s steps(1) infinite}
+/* gear in transit */
+.lever .transit{display:none;position:absolute;right:calc(var(--u)*1);top:50%;transform:translateY(-50%);color:var(--warn);font-size:calc(var(--u)*.8);letter-spacing:.2em;animation:blink .6s steps(1) infinite}
+.lever.moving .transit{display:block}
+.lever.moving .knob{transition:top 2.4s linear;border-color:var(--warn);box-shadow:0 0 12px var(--warn)}
+.cfg{background:#07101a;border:1px solid var(--line2);border-radius:calc(var(--r)*.7);padding:calc(var(--u)*.8);font-size:calc(var(--u)*1);color:var(--text);white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+/* warning effects: never take taps */
+#alertFx,#deadFx{position:fixed;inset:0;pointer-events:none;z-index:30;display:none}
+body.fx #alertFx{display:block}
+.mslbar{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + var(--u)*6.5);transform:translateX(-50%);display:none;padding:.3em 1.4em;
+  background:rgba(40,4,4,.9);border:2px solid var(--bad);color:#fff;font-weight:700;letter-spacing:.5em;font-size:calc(var(--u)*1.6);border-radius:var(--r);box-shadow:0 0 calc(var(--u)*3) rgba(255,40,40,.7);animation:sdblink .45s steps(1) infinite}
+body.al-misl .mslbar{display:block}
+body.al-misl #alertFx::before{content:"";position:absolute;inset:0;border:calc(var(--u)*.35) solid var(--bad);animation:sdpulse .45s ease-in-out infinite}
+body.al-prox #alertFx::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 calc(var(--u)*5) rgba(245,181,69,.45);animation:sdpulse 1s ease-in-out infinite}
+.hitfx{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(255,50,40,.55) 100%)}
+.hitfx.go{animation:hitflash .45s ease-out}
+@keyframes hitflash{0%{opacity:1}100%{opacity:0}}
+body.dead #deadFx{display:flex;align-items:center;justify-content:center}
+#deadFx{background:rgba(120,0,0,.32);mix-blend-mode:normal;backdrop-filter:grayscale(.9);-webkit-backdrop-filter:grayscale(.9)}
+.deadtxt{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:calc(var(--u)*1.2) calc(var(--u)*3);background:rgba(20,0,0,.8);border:1px solid var(--bad);border-radius:var(--r)}
+.deadtxt b{color:var(--bad);letter-spacing:.5em;font-size:calc(var(--u)*2);padding-left:.5em}
+.deadtxt small{color:#ffd7d4;letter-spacing:.2em;text-transform:uppercase}
+body.downed #deadFx{display:flex;align-items:flex-start;justify-content:center;background:rgba(120,60,0,.18);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.downed .deadtxt{margin-top:calc(env(safe-area-inset-top) + var(--u)*6.5);border-color:var(--warn);animation:sdblink 1s steps(1) infinite}
+body.downed .deadtxt b{color:var(--warn)}
+@media (orientation:portrait), (max-width:900px){
+  .sbody.hd,.sbody.pl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sbody.hd > :last-child,.sbody.pl > :last-child{grid-column:1/-1}
+}
+@media (max-width:560px){ .sbody.hd,.sbody.pl{grid-template-columns:minmax(0,1fr)} }
+@media (orientation:landscape) and (max-height:520px){
+  .sbody.hd,.sbody.pl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sbody.hd > :last-child,.sbody.pl > :last-child{grid-column:auto}
+  .spd{width:min(100%,calc(var(--u)*13))} .shd{width:min(100%,calc(var(--u)*13))}
+}
 </style>
 </head>
 <body>
@@ -494,15 +674,19 @@ h3:first-child{margin-top:0}
     <button class="sdcancel hold" data-a="self_destruct" data-k="confirm">HOLD TO CANCEL<i></i></button>
   </div>
 </div>
+<div id="alertFx" aria-hidden="true"><div class="mslbar">MISSILE</div><div class="hitfx"></div></div>
+<div id="deadFx" aria-live="assertive"><div class="deadtxt"><b id="deadTitle">DECEASED</b><small id="deadSub">waiting to respawn</small></div></div>
 <div class="app" id="app">
   <header class="top">
     <div class="brand">SC // DASH <span class="bld" id="appVer"></span></div>
     <nav class="tabs">
       <button class="tab on" data-view="power"><span class="tl">Power</span><span class="ts">Pwr</span></button>
+      <button class="tab" data-view="hud"><span class="tl">HUD</span><span class="ts">HUD</span></button>
       <button class="tab" data-view="flight"><span class="tl">Flight</span><span class="ts">Flt</span></button>
       <button class="tab" data-view="combat"><span class="tl">Combat</span><span class="ts">Cmbt</span></button>
       <button class="tab" data-view="mining"><span class="tl">Mining</span><span class="ts">Mine</span></button>
       <button class="tab" data-view="salvage"><span class="tl">Salvage</span><span class="ts">Salv</span></button>
+      <button class="tab" data-view="pilot"><span class="tl">Pilot</span><span class="ts">Plt</span></button>
       <button class="tab" data-view="setup"><span class="tl">Setup</span><span class="ts">Set</span></button>
     </nav>
     <div class="link"><span class="dot" id="dot"></span><span id="linktext">Offline</span></div>
@@ -524,7 +708,7 @@ h3:first-child{margin-top:0}
         <button class="k" data-a="chat_toggle" data-k="toggle">CHAT<i></i></button>
       </div>
       <div class="screen" id="colsPanel">
-        <div class="shead"><span class="ttl">Power</span><span class="chip">SCM</span><span class="sync">Match · no keys</span><span class="ship" id="shipName">Ship: not set</span><span class="src" id="shipSrc"></span></div>
+        <div class="shead"><span class="ttl">Power</span><span class="chip" id="modeChip">SCM</span><span class="sync">Match · no keys</span><span class="ship" id="shipName">Ship: not set</span><span class="src" id="shipSrc"></span></div>
         <div class="empty" id="empty">
           <div class="ring"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg></div>
           <h2 id="emptyTitle">NO SHIP</h2>
@@ -560,6 +744,84 @@ h3:first-child{margin-top:0}
     </div>
   </main>
 
+  <!-- HUD: live instruments from the game's telemetry -->
+  <main class="view" id="hud">
+    <div class="mfd frame">
+      <div></div>
+      <div class="keyrow">
+        <button class="k" data-a="master_nav" data-k="mode" data-mode="navigation">NAV<i></i></button>
+        <button class="k" data-a="master_scm" data-k="mode" data-mode="scm">SCM<i></i></button>
+        <button class="k" data-a="quantum_mode" data-k="toggle">QT MODE<i></i></button>
+        <button class="k" data-a="qt_engage">QT ENGAGE<i></i></button>
+        <button class="k" data-a="gmeter_reset">G RESET<i></i></button>
+      </div>
+      <div></div>
+      <div class="keycol">
+        <button class="k ok" data-a="social_accept">ACCEPT<i></i></button>
+        <button class="k no" data-a="social_decline">DECLINE<i></i></button>
+        <button class="k" data-a="chat_toggle" data-k="toggle">CHAT<i></i></button>
+      </div>
+      <div class="screen live-screen" data-need="vehicle">
+        <div class="shead"><span class="ttl">HUD</span><span class="chip" data-livechip="mode">—</span><span class="ship shipName"></span></div>
+        <div class="empty">
+          <div class="ring"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg></div>
+          <h2 class="etitle">NO TELEMETRY</h2>
+          <p class="etext">Turn on the game's telemetry in Setup › Connection</p>
+          <div class="bar"></div>
+        </div>
+        <div class="sbody hd">
+          <section class="pnl">
+            <h4>Flight</h4>
+            <div class="spd">
+              <svg viewBox="0 0 120 120" class="spdring"><circle class="trk" cx="60" cy="60" r="50" pathLength="100"/><circle class="val" id="spdArc" cx="60" cy="60" r="50" pathLength="100"/><circle class="bst" id="bstArc" cx="60" cy="60" r="56" pathLength="100"/></svg>
+              <div class="spdtxt"><b id="hSpeed">0</b><small id="hSpeedU">m/s</small></div>
+            </div>
+            <div class="tape"><div class="tapein" id="hdgTape"></div><b class="hdg" id="hHdg">000</b></div>
+            <div class="grid2">
+              <div class="rd"><small>Altitude</small><b id="hAlt">—</b></div>
+              <div class="rd"><small>Radar alt</small><b id="hRalt">—</b></div>
+              <div class="rd"><small>Vert speed</small><b id="hVsi">—</b></div>
+              <div class="rd"><small>Atmosphere</small><b id="hAtm">—</b></div>
+            </div>
+            <div class="gm"><small>G</small><div class="gbar"><i id="gNow"></i><u id="gPeak"></u></div><b id="hG">1.0</b></div>
+          </section>
+          <section class="pnl">
+            <h4>Ship</h4>
+            <div class="shd" id="shdBox">
+              <svg viewBox="0 0 200 200" class="shdsvg">
+                <g class="faces" id="shdFaces"></g>
+                <path class="hull" d="M100 34 L112 70 L140 92 L146 128 L120 136 L114 160 L86 160 L80 136 L54 128 L60 92 L88 70 Z"/>
+                <path class="hullline" d="M100 46 L100 150 M74 112 L126 112"/>
+              </svg>
+              <div class="shdtxt"><b id="hShd">—</b><small>shields</small></div>
+            </div>
+            <div class="bars">
+              <div class="br" data-bar="hull"><small>Hull</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="h2"><small>Fuel</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="qt"><small>QT fuel</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="boost"><small>Boost</small><div class="bt"><i></i></div><b>—</b></div>
+            </div>
+          </section>
+          <section class="pnl">
+            <h4>Systems</h4>
+            <div class="ann" id="ann"></div>
+            <div class="qt" id="qtBox">
+              <svg viewBox="0 0 60 60" class="qtring"><circle class="trk" cx="30" cy="30" r="25" pathLength="100"/><circle class="sp" id="qtSpool" cx="30" cy="30" r="25" pathLength="100"/><circle class="cal" id="qtCal" cx="30" cy="30" r="19" pathLength="100"/></svg>
+              <div class="qtinfo"><b id="qtState">Quantum</b><span id="qtDest">—</span><small id="qtEta"></small></div>
+            </div>
+            <div class="flags" id="flags"></div>
+          </section>
+        </div>
+      </div>
+      <div class="keycol">
+        <button class="k" data-a="headtrack_toggle" data-k="toggle">HEAD TRK<i></i></button>
+        <button class="k" data-a="headtrack_recenter">RECENTER<i></i></button>
+        <button class="k no hold" data-a="exit_seat" data-k="confirm">EXIT SEAT<i></i></button>
+      </div>
+      <div></div><div class="keyrow"></div><div></div>
+    </div>
+  </main>
+
   <!-- FLIGHT -->
   <main class="view" id="flight">
     <div class="mfd frame">
@@ -578,7 +840,7 @@ h3:first-child{margin-top:0}
         <button class="k" data-a="chat_toggle" data-k="toggle">CHAT<i></i></button>
       </div>
       <div class="screen">
-        <div class="shead"><span class="ttl">Flight</span><span class="chip">IFCS</span><span class="ship shipName"></span></div>
+        <div class="shead"><span class="ttl">Flight</span><span class="chip" data-livechip="mode">IFCS</span><span class="ship shipName"></span></div>
         <div class="sbody fl">
           <section class="pnl">
             <h4>Flight control</h4>
@@ -593,7 +855,7 @@ h3:first-child{margin-top:0}
           </section>
           <section class="pnl land">
             <h4>Landing</h4>
-            <button class="lever" data-a="landing_gear" data-k="toggle" data-init="1"><span class="slot"><span class="knob"></span></span><b class="up">GEAR UP</b><b class="dn">GEAR DOWN</b></button>
+            <button class="lever" data-a="landing_gear" data-k="toggle" data-init="1"><span class="slot"><span class="knob"></span></span><b class="up">GEAR UP</b><b class="dn">GEAR DOWN</b><small class="transit">IN TRANSIT</small></button>
             <div class="tiles2">
               <button class="tile" data-a="vtol" data-k="toggle">VTOL</button>
               <button class="tile" data-a="request_landing">Request<br>landing</button>
@@ -657,13 +919,13 @@ h3:first-child{margin-top:0}
         <button class="k" data-a="chat_toggle" data-k="toggle">CHAT<i></i></button>
       </div>
       <div class="screen">
-        <div class="shead"><span class="ttl">Combat</span><span class="chip">TGT</span><span class="ship shipName"></span></div>
+        <div class="shead"><span class="ttl">Combat</span><span class="chip" data-livechip="mode">TGT</span><span class="ship shipName"></span></div>
         <div class="sbody cb">
           <section class="pnl cm">
             <h4>Countermeasures</h4>
-            <button class="tile big warn" data-a="decoy">DECOY<small>launch burst</small></button>
+            <button class="tile big warn" data-a="decoy">DECOY<small>launch burst</small><em class="cmn" id="cmDecoy"></em></button>
             <div class="stepper"><button class="k" data-a="decoy_burst_down" data-count="decoy:-1"><b>−</b></button><div class="readout"><b id="cnt-decoy">1</b><small>burst</small></div><button class="k" data-a="decoy_burst_up" data-count="decoy:1"><b>+</b></button></div>
-            <button class="tile big warn" data-a="noise">NOISE<small>deploy field</small></button>
+            <button class="tile big warn" data-a="noise">NOISE<small>deploy field</small><em class="cmn" id="cmNoise"></em></button>
             <button class="tile warn" data-a="decoy_panic">Decoy panic<small>dump all</small></button>
           </section>
           <section class="pnl">
@@ -690,7 +952,8 @@ h3:first-child{margin-top:0}
           </section>
           <section class="pnl">
             <h4>Weapons</h4>
-            <div class="stepper preset"><button class="k" data-a="weapon_preset_prev"><b>◀</b></button><div class="readout"><small>weapon</small><small>preset</small></div><button class="k" data-a="weapon_preset_next"><b>▶</b></button></div>
+            <div class="stepper preset"><button class="k" data-a="weapon_preset_prev"><b>◀</b></button><div class="readout" id="presetBox"><small>weapon</small><small>preset</small></div><button class="k" data-a="weapon_preset_next"><b>▶</b></button></div>
+            <div class="wpnrow" id="wpnRow"></div>
             <button class="sw" data-a="gimbal_toggle" data-k="toggle"><span>Gimbal locked</span><em></em></button>
             <button class="sw" data-a="precision_target" data-k="toggle"><span>Precision targeting</span><em></em></button>
             <button class="sw" data-a="staggered_fire" data-k="toggle"><span>Staggered fire</span><em></em></button>
@@ -828,6 +1091,79 @@ h3:first-child{margin-top:0}
     </div>
   </main>
 
+  <!-- PILOT: your character, where you are, your contract -->
+  <main class="view" id="pilot">
+    <div class="mfd frame">
+      <div></div>
+      <div class="keyrow">
+        <button class="k" data-a="mobiglas">MOBIGLAS<i></i></button>
+        <button class="k" data-a="starmap">STARMAP<i></i></button>
+        <button class="k" data-a="helmet">HELMET<i></i></button>
+        <button class="k" data-a="flashlight">FLASHLIGHT<i></i></button>
+        <button class="k" data-a="wipe_visor">WIPE VISOR<i></i></button>
+      </div>
+      <div></div>
+      <div class="keycol">
+        <button class="k ok" data-a="social_accept">ACCEPT<i></i></button>
+        <button class="k no" data-a="social_decline">DECLINE<i></i></button>
+        <button class="k" data-a="chat_toggle" data-k="toggle">CHAT<i></i></button>
+      </div>
+      <div class="screen live-screen" data-need="actor">
+        <div class="shead"><span class="ttl">Pilot</span><span class="chip" id="plRole">—</span><span class="ship" id="plName"></span></div>
+        <div class="empty">
+          <div class="ring"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg></div>
+          <h2 class="etitle">NO TELEMETRY</h2>
+          <p class="etext">Turn on the game's telemetry in Setup › Connection</p>
+          <div class="bar"></div>
+        </div>
+        <div class="sbody pl">
+          <section class="pnl">
+            <h4>Vitals</h4>
+            <div class="heart"><svg viewBox="0 0 24 24" id="heartIco"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg><div><b id="pBpm">—</b><small>bpm</small></div></div>
+            <div class="bars">
+              <div class="br" data-bar="health"><small>Health</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="oxygen"><small>Oxygen</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="hunger"><small>Food</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="thirst"><small>Water</small><div class="bt"><i></i></div><b>—</b></div>
+              <div class="br" data-bar="temp"><small>Body temp</small><div class="bt"><i></i></div><b>—</b></div>
+            </div>
+            <div class="flags" id="envFlags"></div>
+          </section>
+          <section class="pnl">
+            <h4>Location</h4>
+            <ol class="crumbs" id="crumbs"></ol>
+            <div class="law"><span id="juris">—</span><span class="arm" id="armistice">ARMISTICE</span></div>
+            <div class="crime"><small>CrimeStat</small><div id="crimePips"></div></div>
+            <div class="uec"><small>Balance</small><b id="uec">—</b><small>aUEC</small></div>
+          </section>
+          <section class="pnl">
+            <h4>Contract</h4>
+            <div class="ctr" id="ctrBox">
+              <b id="ctTitle">No tracked contract</b>
+              <small id="ctGiver"></small>
+              <p id="ctObj"></p>
+              <div class="ctprog"><div class="bt"><i id="ctBar"></i></div><small id="ctCount"></small></div>
+              <div class="ctclock"><small>Time left</small><b id="ctLeft">—</b></div>
+            </div>
+            <h4 class="sub">Session</h4>
+            <div class="grid2" id="sess">
+              <div class="rd"><small>Shard</small><b id="sShard">—</b></div>
+              <div class="rd"><small>Ping</small><b id="sPing">—</b></div>
+              <div class="rd"><small>Frame rate</small><b id="sFps">—</b></div>
+              <div class="rd"><small>Mode</small><b id="sMode">—</b></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="keycol">
+        <button class="k" data-a="headtrack_toggle" data-k="toggle">HEAD TRK<i></i></button>
+        <button class="k" data-a="headtrack_recenter">RECENTER<i></i></button>
+        <button class="k no hold" data-a="exit_seat" data-k="confirm">EXIT SEAT<i></i></button>
+      </div>
+      <div></div><div class="keyrow"></div><div></div>
+    </div>
+  </main>
+
   <!-- SETUP -->
   <main class="view" id="setup">
     <nav class="panel snav">
@@ -887,10 +1223,22 @@ h3:first-child{margin-top:0}
       <div class="spage" id="pg-conn">
         <h3>Connection</h3>
         <div class="field"><label>PIN (if you started the PC app with one)</label><input id="pin" autocomplete="off"></div>
+        <h3>Live telemetry</h3>
+        <p class="note" id="telState">Checking…</p>
+        <p class="note">With telemetry on, the dashboard shows what the game really reports (power on/off, flight assists, gear, shields, fuel, quantum, vitals, location, contract) and most buttons work without keybinds or the game being focused. Power pip levels aren't in the telemetry, so those are still tracked here.</p>
+        <p class="note">To turn it on, add these two lines to <b>user.cfg</b> in your Star Citizen folder (for example <b>C:\Program Files\Roberts Space Industries\StarCitizen\LIVE</b>), then restart the game:</p>
+        <pre class="cfg">server.game.telemetry.enabled = 1
+server.game.telemetry.trigger.actions.enabled = 1</pre>
+        <p class="note">The PC app reads the telemetry passphrase from your game profile. If that doesn't work, copy it from <b>Options › Comms</b> in the game and paste it here.</p>
+        <div class="field"><label>Telemetry passphrase (blank = read from the game)</label><input id="telPass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="from your game profile"></div>
+        <div class="row"><button class="btn" id="saveTelPass">Save passphrase<small>Stored on your PC</small></button></div>
+        <h3>Automatic screens</h3>
+        <div class="field"><label>Switch screens with the seat's mode (mining, salvage, combat)</label><select id="autoView"><option value="1">On</option><option value="0">Off</option></select></div>
+        <div class="field"><label>Warning flashes (missile, hit, proximity, death)</label><select id="alertsOn"><option value="1">On</option><option value="0">Off</option></select></div>
       </div>
       <div class="spage" id="pg-help">
         <h3>About the pips</h3>
-        <p class="note">Star Citizen doesn't send its power state to outside apps, so the dashboard keeps its own copy. It stays accurate as long as you change power from here. If they drift apart, either tap <b>SYNC</b> to set the ship to the dashboard's levels (it presses the power keys for you, so keep the game focused), or tap <b>MATCH</b> and tap the pips to copy what the game shows without sending keys.</p>
+        <p class="note">With live telemetry on, which systems are powered on or off comes straight from the game. The game doesn't report pip levels, so the dashboard keeps its own copy of those. It stays accurate as long as you change power from here. If they drift apart, either tap <b>SYNC</b> to set the ship to the dashboard's levels (it presses the power keys for you, so keep the game focused), or tap <b>MATCH</b> and tap the pips to copy what the game shows without sending keys.</p>
         <h3>Sliders</h3>
         <p class="note">Mining power and beam spacing are sent as mouse wheel notches. If a slider stops matching the game, tap <b>Re-zero</b>.</p>
         <p class="note"><b>Tip:</b> In Safari, use Share › Add to Home Screen for a full-screen dashboard.</p>
@@ -964,17 +1312,22 @@ async function api(path, body){
       headers: {"Content-Type":"application/json","X-Pin": store.get("pin","")},
       body: body ? JSON.stringify(body) : undefined});
     const j = await r.json().catch(()=>({}));
-    if(!r.ok) throw Object.assign(new Error(j.error || r.status), {code:r.status});
+    if(!r.ok) throw Object.assign(new Error(j.error || r.status), {code:r.status, body:j});
     return j;
   } finally { clearTimeout(t); }
 }
 
-async function press(action, count=1, st){
+// on: the state a toggle should end up in, sent only when the game reports the current state,
+// so the PC app can use the game's explicit on/off action instead of a blind toggle.
+async function press(action, count=1, st, on){
   const b = binds[action];
-  if(b && !b.keys){ toast(`${b.label} has no key yet. Set it in Setup.`); return false; }
-  try{ await api("/api/press", st ? {action, count, state: st} : {action, count}); return true; }
+  if(b && !b.keys && !apiActs.has(action)){ toast(`${b.label} has no key yet. Set it in Setup${tlive() ? "" : ", or turn on live telemetry"}.`); return false; }
+  const body = {action, count};
+  if(st) body.state = st;
+  if(typeof on === "boolean") body.on = on;
+  try{ await api("/api/press", body); return true; }
   catch(e){
-    toast(e.code===401 ? "Wrong PIN. Check Setup." : e.message==="unbound" ? "That action has no key yet." : "Can't reach the PC app.");
+    toast(e.code===401 ? "Wrong PIN. Check Setup." : e.body?.error==="game" ? e.body.message : e.message==="unbound" ? "That action has no key yet." : "Can't reach the PC app.");
     return false;
   }
 }
@@ -987,10 +1340,11 @@ async function poll(){
     // The PC app was updated while this page was open: load the new dashboard.
     if(s.version && appVersion && s.version !== appVersion){ location.reload(); return; }
     if(s.version && !appVersion){ appVersion = s.version; $("#appVer").textContent = s.version.replace(/-dev$/, ""); }
-    const dot = $("#dot"), txt = $("#linktext");
-    if(s.dryRun){ dot.className="dot warn"; txt.textContent="Linked · test mode"; }
-    else if(!s.gameFocused){ dot.className="dot warn"; txt.textContent="Game not focused"; }
-    else { dot.className="dot ok"; txt.textContent="Linked · Star Citizen"; }
+    lastStatus = s;
+    if(s.apiActions) setApiActs(s.apiActions);
+    if(s.telemetry && !liveSrc) tst = s.telemetry.status;
+    paintLink();
+    paintTelSetup();
     if(!Object.keys(binds).length) loadBinds();
     detect = !!s.detect;
     onShip(s.ship || null);
@@ -1012,6 +1366,362 @@ function toast(msg, ok){
   clearTimeout(toastT); toastT = setTimeout(()=>t.className="toast", 2200);
 }
 function flash(el){ el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),140); }
+
+/* ---------- live telemetry ----------
+   The PC app passes on the game's telemetry (about 10 frames a second) as server-sent events.
+   Everything here only changes what the dashboard shows: CIG's developer terms don't allow a
+   telemetry update to trigger a game action, so actions are only ever sent from a button press. */
+let T = null, tst = "unavailable", liveSrc = null, lastStatus = null;
+let apiActs = new Set(), lastOp = null, autoFrom = null, lastHit = null, paintQ = false, lastPower = "";
+const tlive = () => tst === "live" || tst === "stale";
+// Read a value from the newest frame: tv("vehicle.state.flight.instruments.speed", 0)
+const tv = (path, d) => { if(!T || !tlive()) return d; let o = T; for(const k of path.split(".")){ o = o?.[k]; if(o === undefined) return d; } return o ?? d; };
+const avail = k => tv("vehicle.state.flight.settings." + k);
+const deployed = st => st === "deployed" || st === "deploying";
+// What the game says a dashboard toggle is set to, or undefined when it doesn't say.
+function realOn(a){
+  if(!T || !tlive()) return undefined;
+  const v = tv("vehicle.state"), op = tv("actor.state.operator_mode");
+  const fs = k => { const x = avail(k); return x === undefined ? undefined : !!x.active; };
+  switch(a){
+    case "decoupled": { const c = fs("ifcs_coupled"); return c === undefined ? undefined : !c; }
+    case "cruise": return fs("ifcs_cruise_mode");
+    case "gsafe": return fs("ifcs_g_safe");
+    case "esp": return fs("ifcs_esp");
+    case "speed_limiter": return fs("ifcs_speed_limiter");
+    case "landing_gear": { const g = tv("vehicle.state.flight.state.gear"); return g ? deployed(g) : undefined; }
+    case "vtol": { const g = tv("vehicle.state.flight.state.vtol"); return g ? deployed(g) : undefined; }
+    case "lights": return v ? !!v.lights_enabled : undefined;
+    case "lamp": return v?.flight ? !!v.flight.settings?.flight_light_amplification : T.turret ? !!T.turret.light_amplification : undefined;
+    case "doors": return v?.doors ? v.doors.open_state === "opened" : undefined;
+    case "lock_doors": return v?.doors ? v.doors.lock_state === "locked" : undefined;
+    case "quantum_mode": return op ? op === "quantum_navigation" : undefined;
+    case "scan_mode": return op ? op === "scanning" : undefined;
+    case "mining_mode": return op ? op === "mining" : undefined;
+    case "salvage_mode": return op ? op === "salvage" : undefined;
+    case "missile_mode": return op ? op === "missile" : undefined;
+    case "gimbal_toggle": return T.weapons ? !!T.weapons.settings?.gimbals_locked : undefined;
+    case "staggered_fire": return T.weapons ? !!T.weapons.settings?.staggered_fire : undefined;
+  }
+  return undefined;
+}
+// Whether the game says a power column's system is on, or undefined when it doesn't say.
+function realSys(s){
+  const p = tv("vehicle.state.power");
+  if(!p) return undefined;
+  if(s === "weapons") return !!p.weapons;
+  if(s === "thrusters") return !!p.engines;
+  if(s === "shields") return !!p.shield_generators;
+  if(s.startsWith("coolers")) return !!p.coolers;
+  if(s === "lifesupport") return !!p.life_support;
+  if(s === "radar") return !!p.sensors;
+  if(s === "quantum"){ const q = tv("vehicle.state.quantum_travel.state"); return q ? q !== "off" : undefined; }
+  return undefined;
+}
+function applyLivePower(){
+  const p = tv("vehicle.state.power");
+  if(!p || syncMode) return;
+  state.power = !!p.powerplants;
+  SYSTEMS.forEach(x => { const r = realSys(x.id); if(r !== undefined) state.sysOn[x.id] = r; });
+}
+// A toggle the game hasn't confirmed yet pulses until the next frame shows the change (or 3 s pass).
+const pending2 = new Map();
+function pend(el, a, from){
+  el.classList.add("pend");
+  pending2.set(el, {a, from, until: Date.now() + 3000});
+}
+function settlePending(){
+  for(const [el, p] of pending2){
+    if(realOn(p.a) !== p.from || Date.now() > p.until){ el.classList.remove("pend"); pending2.delete(el); }
+  }
+}
+function setApiActs(list){
+  const next = new Set(list || []);
+  if(next.size === apiActs.size && [...next].every(a => apiActs.has(a))) return;
+  apiActs = next; markUnbound(); if(Object.keys(binds).length) renderBinds();
+}
+function paintLink(){
+  const dot = $("#dot"), txt = $("#linktext"), s = lastStatus;
+  if(!online){ return; }
+  if(tst === "live"){ dot.className = "dot ok"; txt.textContent = s && !s.gameFocused ? "Live · keys need game focus" : "Live · Star Citizen"; }
+  else if(tst === "stale"){ dot.className = "dot warn"; txt.textContent = "Live · no fresh data"; }
+  else if(s?.dryRun){ dot.className = "dot warn"; txt.textContent = "Linked · test mode"; }
+  else if(s && !s.gameFocused){ dot.className = "dot warn"; txt.textContent = "Game not focused"; }
+  else { dot.className = "dot ok"; txt.textContent = "Linked · Star Citizen"; }
+  document.body.classList.toggle("tstale", tst === "stale");
+}
+const TEL_TEXT = {
+  unavailable: "The PC app can't use telemetry (it's missing its gRPC library). Update the PC app.",
+  offline: "Not connected. Start Star Citizen with telemetry turned on (see below).",
+  nopass: "Star Citizen is answering, but no passphrase was found in your game profile. Paste it below.",
+  badpass: "Star Citizen rejected the passphrase. Copy the current one from Options › Comms and paste it below.",
+  waiting: "Star Citizen is answering but has no passphrase yet. Open Options › Comms in the game to make one.",
+  live: "Connected: live data from Star Citizen.",
+  stale: "Connected, but the game hasn't sent fresh data for a few seconds.",
+};
+function paintTelSetup(){
+  const el = $("#telState"), t = lastStatus?.telemetry;
+  if(!el || !t) return;
+  let txt = TEL_TEXT[t.status] || t.status;
+  if(t.status === "live") txt += ` ${t.actions} game actions work without keybinds.` + (t.passSource === "game" ? " Passphrase read from your game profile." : "");
+  if(t.cfg && !t.cfg.enabled && t.status !== "live") txt += " Your user.cfg doesn't turn telemetry on yet.";
+  else if(t.cfg && t.cfg.enabled && !t.cfg.actions) txt += " Your user.cfg turns telemetry on but not actions, so buttons still use keybinds.";
+  el.textContent = txt;
+  el.style.color = t.status === "live" ? "var(--ok)" : t.status === "stale" ? "var(--warn)" : "";
+}
+
+function connectLive(){
+  if(!window.EventSource) return;
+  liveSrc?.close();
+  const pin = store.get("pin", "");
+  liveSrc = new EventSource("/api/live" + (pin ? "?pin=" + encodeURIComponent(pin) : ""));
+  liveSrc.onmessage = e => {
+    let m; try{ m = JSON.parse(e.data); }catch{ return; }
+    online = true;
+    const was = tst;
+    tst = m.st;
+    T = m.f || (tlive() ? T : null);
+    if(m.act) setApiActs(m.act);
+    if(m.ev) m.ev.forEach(onGameEvent);
+    if("ship" in m && (tlive() || was !== tst)) onShip(m.ship || null);
+    if(was !== tst){ paintLink(); if(!tlive()){ T = null; setDead(null); } }
+    if(!paintQ){ paintQ = true; requestAnimationFrame(() => { paintQ = false; paintLive(); }); }
+  };
+  liveSrc.onerror = () => { if(liveSrc.readyState === 2) setTimeout(connectLive, 3000); };
+}
+
+function onGameEvent(kind){
+  if(kind === "actor_dead"){ setDead("dead"); if(sd) setSD(false, true); }
+  else if(kind === "actor_downed") setDead("downed");
+  else if(kind === "actor_respawn" || kind === "actor_spawn") setDead(null);
+}
+function setDead(st){
+  const fx = store.get("alerts", true);
+  document.body.classList.toggle("dead", fx && st === "dead");
+  document.body.classList.toggle("downed", fx && st === "downed");
+  $("#deadTitle").textContent = st === "downed" ? "INCAPACITATED" : "DECEASED";
+  $("#deadSub").textContent = st === "downed" ? "waiting for help" : "waiting to respawn";
+}
+
+const ANN = [["pwr","PWR"],["wpn","WPN"],["thr","THR"],["shld","SHLD"],["cool","COOL"],["qdrv","QDRV"],["radr","RADR"],["prox","PROX"],["hit","HIT"],["misl","MISL"]];
+$("#ann").innerHTML = ANN.map(([k, l]) => `<div class="lamp" data-ann="${k}">${l}</div>`).join("");
+// heading tape: 0..720 degrees in 10 degree steps so it can wrap
+$("#hdgTape").innerHTML = Array.from({length: 108}, (_, i) => { const d = (i * 10) % 360, card = {0:"N",90:"E",180:"S",270:"W"}[d];
+  return `<span class="${d % 30 === 0 ? "mj" : ""}${card ? " card" : ""}">${d % 30 === 0 ? `<em>${card || d / 10}</em>` : ""}</span>`; }).join("");
+
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+function fmtDist(m){
+  if(m == null) return "";
+  if(m >= 1e9) return (m / 1e9).toFixed(1) + " Gm";
+  if(m >= 1e6) return (m / 1e6).toFixed(1) + " Mm";
+  if(m >= 1e3) return (m / 1e3).toFixed(1) + " km";
+  return Math.round(m) + " m";
+}
+const fmtTime = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+const ring = (el, f) => { if(el) el.style.strokeDasharray = `${Math.max(0, Math.min(1, f)) * 100} 100`; };
+function bar(scope, key, frac, text, cls){
+  const el = $(`[data-bar="${key}"]`, scope);
+  if(!el) return;
+  el.className = "br" + (cls ? " " + cls : "");
+  $("i", el).style.width = frac == null ? "0" : Math.max(0, Math.min(1, frac)) * 100 + "%";
+  $("b", el).textContent = text ?? (frac == null ? "—" : pct(frac));
+}
+const lvlCls = (f, low = .25, crit = .1) => f == null ? "na" : f <= crit ? "crit" : f <= low ? "low" : "";
+function flags(el, list){ el.innerHTML = list.map(([t, on, c]) => `<span class="flag${on ? " on" : ""}${c ? " " + c : ""}">${t}</span>`).join(""); }
+
+function paintLive(){
+  settlePending();
+  const v = tv("vehicle.state"), actor = tv("actor");
+  // live-only screens: show why they're empty
+  $$(".live-screen").forEach(sc => {
+    const need = sc.dataset.need, has = need === "vehicle" ? !!v : !!actor;
+    sc.classList.toggle("noship", !tlive() || !has);
+    sc.classList.toggle("stale", tst === "stale");
+    $(".etitle", sc).textContent = !tlive() ? "NO TELEMETRY" : need === "vehicle" ? "NO SHIP" : "NO PILOT";
+    $(".etext", sc).textContent = !tlive() ? "Turn on the game's telemetry in Setup › Connection" : need === "vehicle" ? "Take a seat to see your ship's instruments" : "Waiting for your character";
+  });
+  // master mode chip and NAV/SCM keys
+  const mm = tv("vehicle.state.master_mode"), op = tv("actor.state.operator_mode");
+  const mode = mm ? (mm.mode === "navigation" ? "NAV" : mm.mode === "scm" ? "SCM" : mm.mode === "stealth" ? "STEALTH" : "—") : null;
+  $("#modeChip").textContent = mode || "SCM";
+  $$("[data-livechip=mode]").forEach(c => c.textContent = mode ? mode + (op && op !== "flight" && op !== "inactive" ? " · " + op.replace("_navigation", "").replace("_", " ") : "") : c.closest("#flight") ? "IFCS" : c.closest("#combat") ? "TGT" : "—");
+  $$('[data-k="mode"]').forEach(k => { const on = mm && mm.mode === k.dataset.mode; k.classList.toggle("lit", !!on); k.classList.toggle("spool", !!on && !mm.spooled); });
+  // gear lever in transit
+  const gear = tv("vehicle.state.flight.state.gear");
+  $$('.lever[data-a="landing_gear"]').forEach(l => l.classList.toggle("moving", gear === "deploying" || gear === "retracting"));
+  // combat: countermeasures, preset, weapons
+  const W = tv("weapons");
+  const cm = t => W?.countermeasures?.filter(c => c.type === t).reduce((a, c) => a + (c.amount || 0), 0);
+  for(const [id, t] of [["cmDecoy", "decoy"], ["cmNoise", "noise"]]){ const n = W ? cm(t) : null, el = $("#" + id);
+    el.textContent = n == null ? "" : "×" + n; el.classList.toggle("low", n != null && n <= 2); }
+  $("#presetBox").innerHTML = W?.preset_name ? `<small>preset ${(W.preset_index || 0) + 1}</small><b style="font-size:calc(var(--u)*1.2)">${esc(W.preset_name)}</b>` : "<small>weapon</small><small>preset</small>";
+  $("#wpnRow").innerHTML = (W?.weapons || []).map(w => `<div class="wpn${w.is_powered ? " pw" : ""}${w.ready_to_fire ? " rdy" : ""}${w.contained_in_preset ? "" : " out"}"><i></i><span>${esc(shortName(w.name))}</span></div>`).join("");
+  // alerts
+  alerts();
+  // auto screens
+  autoView(op);
+  paintScreens();
+  const ps = JSON.stringify([tv("vehicle.state.power"), tv("vehicle.state.quantum_travel.state")]);
+  if(ps !== lastPower){ lastPower = ps; render(); }
+  if($("#hud").classList.contains("on")) paintHud();
+  if($("#pilot").classList.contains("on")) paintPilot();
+}
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shortName = n => String(n || "").replace(/\b(Laser|Ballistic|Repeater|Cannon|Gatling|Scattergun|Distortion)\b/g, m => m[0]).replace(/\s+/g, " ").trim();
+
+function alerts(){
+  const on = store.get("alerts", true) && tlive(), a = tv("vehicle.state.annunciators") || {};
+  const bad = k => /minor|major/.test(a[k] || "");
+  document.body.classList.toggle("fx", on);
+  document.body.classList.toggle("al-misl", on && bad("misl"));
+  document.body.classList.toggle("al-prox", on && /major/.test(a.prox || ""));
+  const hit = on && bad("hit");
+  if(hit && !lastHit){ const h = $(".hitfx"); h.classList.remove("go"); void h.offsetWidth; h.classList.add("go");
+    const sb = $("#shdBox"); sb.classList.remove("hit"); void sb.offsetWidth; sb.classList.add("hit"); }
+  lastHit = hit;
+}
+
+// Follow the seat's operator mode to the matching screen, and back when it returns to flight.
+const OP_VIEW = {mining:"mining", salvage:"salvage", combat:"combat", missile:"combat", turret:"combat", scanning:"combat"};
+function showView(id){
+  $$(".tab").forEach(x => x.classList.toggle("on", x.dataset.view === id));
+  $$(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  fitPanels();
+}
+function autoView(op){
+  if(op === lastOp) return;
+  const prev = lastOp; lastOp = op;
+  if(prev == null || !store.get("autoView", true)) return;
+  const cur = $(".view.on")?.id, target = OP_VIEW[op];
+  if(cur === "setup") return;
+  if(target && target !== cur){ autoFrom = autoFrom || cur; showView(target); }
+  else if(!target && autoFrom){ showView(autoFrom); autoFrom = null; }
+}
+
+function paintHud(){
+  const v = tv("vehicle.state"); if(!v) return;
+  const hud = $("#hud"), ins = v.flight?.instruments || {}, qt = v.quantum_travel;
+  const sp = ins.speed || 0, inQt = qt?.state === "traveling";
+  const big = sp >= 1e5;
+  $("#hSpeed").textContent = big ? Math.round(sp / 1000).toLocaleString() : Math.round(sp);
+  $("#hSpeedU").textContent = big ? "km/s" : "m/s";
+  ring($("#spdArc"), (big ? Math.min(1, Math.log10(sp) / 8.5) : sp / 1400) * .75);
+  const b = ins.boost || {};
+  ring($("#bstArc"), (b.reserves || 0) * .75);
+  const spd = $(".spd", hud); spd.classList.toggle("boost", !!b.engaged); spd.classList.toggle("inqt", inQt);
+  const h = ((ins.heading || 0) % 360 + 360) % 360, u = parseFloat(getComputedStyle($("#hdgTape span")).width) || 24;
+  $("#hdgTape").style.transform = `translateX(${-(h / 10 + 36) * u - u / 2}px)`;
+  $("#hHdg").textContent = String(Math.round(h) % 360).padStart(3, "0");
+  const m = x => x == null ? "—" : Math.abs(x) >= 10000 ? (x / 1000).toFixed(1) + "<u>km</u>" : Math.round(x) + "<u>m</u>";
+  $("#hAlt").innerHTML = m(ins.altitude);
+  $("#hRalt").innerHTML = ins.altitude == null && !ins.radar_altitude ? "—" : m(ins.radar_altitude || 0);
+  const vs = ins.vertical_speed_indicator || 0;
+  $("#hVsi").innerHTML = ins.altitude == null && !vs ? "—" : (vs > .5 ? "▲" : vs < -.5 ? "▼" : "") + Math.abs(Math.round(vs)) + "<u>m/s</u>";
+  $("#hAtm").innerHTML = ins.atmospheric_density ? ins.atmospheric_density.toFixed(2) + "<u>kg/m³</u>" : "vacuum";
+  const g = ins.g_meter || {}, gmax = 12;
+  $("#gNow").style.width = Math.min(1, (g.current || 0) / gmax) * 100 + "%";
+  $("#gPeak").style.left = Math.min(1, (g.max || 0) / gmax) * 100 + "%";
+  $("#hG").textContent = (g.current || 0).toFixed(1) + " / " + (g.max || 0).toFixed(1);
+  $(".gm", hud).classList.toggle("hi", (g.current || 0) > 6);
+  // shields: faces in order front, back, left, right
+  const sh = v.shields, faces = sh?.faces || [];
+  const arcs = faces.length === 4 ? [[-40, 40], [140, 220], [230, 310], [50, 130]] : faces.length === 2 ? [[-80, 80], [100, 260]] : faces.length ? [[0, 359.9]] : [];
+  const pt = (a, r) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)];
+  const arc = ([a0, a1], r) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+  const col = f => f > .5 ? "var(--m)" : f > .2 ? "var(--warn)" : "var(--bad)";
+  $("#shdFaces").innerHTML = arcs.map((a, i) => `<path class="face bg" d="${arc(a, 84)}"/><path class="face" d="${arc(a, 84)}" style="stroke:${col(faces[i] || 0)};opacity:${.25 + .75 * (faces[i] || 0)}"/>`).join("");
+  $("#hShd").textContent = sh ? pct(sh.level) : "none";
+  $("#shdBox").classList.toggle("down", !!sh && (sh.level || 0) < .05);
+  bar(hud, "hull", v.health, null, lvlCls(v.health, .5, .25));
+  bar(hud, "h2", ins.hydrogen_fuel ?? null, null, lvlCls(ins.hydrogen_fuel ?? null));
+  bar(hud, "qt", ins.quantum_fuel ?? null, ins.quantum_fuel == null ? "none" : null, lvlCls(ins.quantum_fuel ?? null));
+  bar(hud, "boost", b.reserves ?? 0, b.engaged ? "BOOST" : null, b.critical ? "crit" : b.engaged ? "on" : "");
+  // annunciators
+  const an = v.annunciators || {};
+  $$("#ann .lamp").forEach(l => l.className = "lamp " + (an[l.dataset.ann] || ""));
+  // quantum drive
+  const qb = $("#qtBox"), qs = qt?.state || (qt ? "idle" : "none");
+  qb.className = "qt " + qs;
+  $("#qtState").textContent = {none:"No quantum drive", off:"QT drive off", idle:"QT ready", aligning:"Aligning", traveling:"Traveling", cooldown:"Cooling down", unspecified:"Quantum"}[qs] || qs;
+  $("#qtDest").textContent = qt?.destination?.display_name || (qs === "aligning" ? "no target" : "—");
+  $("#qtEta").textContent = qt?.eta_seconds != null ? `${fmtTime(qt.eta_seconds)} · ${fmtDist(qt.remaining_distance_m)}` : qs === "aligning" ? `spool ${pct(qt.spool_ratio || 0)} · calibration ${pct(qt.calibration_ratio || 0)}` : "";
+  ring($("#qtSpool"), qs === "traveling" ? 1 : qt?.spool_ratio || 0);
+  ring($("#qtCal"), qs === "traveling" ? 1 : qt?.calibration_ratio || 0);
+  const fl = v.flight || {}, set = fl.settings || {}, act = k => !!set[k]?.active;
+  const gs = fl.state?.gear;
+  flags($("#flags"), [
+    ["Landed", !!fl.state?.is_landed], ["Gear " + (gs ? gs.replace("ing", "ing…") : "—"), deployed(gs), gs === "deploying" || gs === "retracting" ? "warn" : ""],
+    ["Coupled", act("ifcs_coupled")], ["Cruise", act("ifcs_cruise_mode")], ["Limiter", act("ifcs_speed_limiter")],
+    ["G-safe", act("ifcs_g_safe")], ["Prox assist", act("ifcs_proximity_assist")], ["Lights", !!v.lights_enabled],
+  ]);
+}
+
+function paintPilot(){
+  const a = tv("actor"); if(!a) return;
+  const pl = $("#pilot"), vt = a.vitals || {}, st = a.state || {}, env = a.environment || {};
+  $("#plName").textContent = st.player_name || "";
+  $("#plRole").textContent = (st.locomotion === "seated" ? (st.crew_role && st.crew_role !== "unspecified" ? st.crew_role : "seated") : st.locomotion || "—").replace("_", " ");
+  const bpm = vt.heart_rate || 0;
+  $("#pBpm").textContent = bpm ? Math.round(bpm) : "—";
+  $("#heartIco").style.setProperty("--beat", bpm ? (60 / bpm).toFixed(2) + "s" : "1s");
+  const gf = (g) => g && g.max ? g.current / g.max : null;
+  bar(pl, "health", gf(vt.health), null, lvlCls(gf(vt.health), .5, .25));
+  bar(pl, "oxygen", gf(vt.oxygen), null, lvlCls(gf(vt.oxygen), .4, .2));
+  bar(pl, "hunger", gf(vt.hunger), null, lvlCls(gf(vt.hunger), .25, .1));
+  bar(pl, "thirst", gf(vt.thirst), null, lvlCls(gf(vt.thirst), .25, .1));
+  const bt = vt.body_temperature?.current;
+  bar(pl, "temp", bt == null ? null : (bt - 30) / 12, bt == null ? "—" : bt.toFixed(1) + "°", bt != null && (bt > 38.5 || bt < 35.5) ? "low" : "");
+  const intox = ["", "Tipsy", "Intoxicated", "Overdose"][vt.intoxication_level || 0];
+  flags($("#envFlags"), [
+    [(vt.gravity || 0).toFixed(2) + " g", true], [(vt.pressure || 0).toFixed(2) + " atm", true],
+    [(env.external_temperature != null ? Math.round(env.external_temperature) : "—") + "° outside", true],
+    [env.breathable_atmosphere ? "Air breathable" : "No breathable air", !!env.breathable_atmosphere, env.breathable_atmosphere ? "" : "warn"],
+    ...(env.ambient_radiation_rate ? [["Radiation " + env.ambient_radiation_rate.toFixed(2), true, "bad"]] : []),
+    ...(intox ? [[intox, true, vt.intoxication_level > 2 ? "bad" : "warn"]] : []),
+  ]);
+  const loc = st.location || {}, hier = loc.hierarchy || [];
+  $("#crumbs").innerHTML = hier.length ? hier.map(h => `<li>${esc(h.display_name || h.id)}</li>`).join("") : "<li>Unknown location</li>";
+  $("#juris").textContent = loc.jurisdiction ? loc.jurisdiction.display_name || loc.jurisdiction.id : "No jurisdiction";
+  $("#armistice").classList.toggle("on", !!loc.armistice_zone);
+  const cs = st.crime_stat || 0;
+  $("#crimePips").innerHTML = Array.from({length: 5}, (_, i) => `<i class="${i < cs ? "on" : ""}"></i>`).join("");
+  rollUec(st.uec_balance);
+  const tc = st.tracked_contract, d = tc?.details, box = $("#ctrBox");
+  box.classList.toggle("none", !d);
+  $("#ctTitle").textContent = d ? d.title || "Contract" : tc ? "Contract (loading…)" : "No tracked contract";
+  if(d){
+    $("#ctGiver").textContent = d.giver_name || "";
+    $("#ctObj").textContent = d.current_objective?.text || "";
+    const done = d.objectives_completed || 0, tot = d.objectives_total || 0;
+    $("#ctBar").style.width = tot ? done / tot * 100 + "%" : "0";
+    $("#ctCount").textContent = tot ? `${done}/${tot}` : "";
+    const left = d.ends_at_unix_ms ? (d.ends_at_unix_ms - (T.header?.game_time_unix_ms || Date.now())) / 1000 : null;
+    $("#ctLeft").textContent = left == null ? "no limit" : fmtTime(left);
+    box.classList.toggle("late", left != null && left < 300);
+  }
+  const g = T.game || {}, dbg = g.debug;
+  $("#sShard").textContent = dbg?.shard_name || "—";
+  $("#sPing").textContent = dbg?.network ? Math.round(dbg.network.ping_ms || 0) + " ms" : "—";
+  $("#sFps").textContent = dbg?.fps ? Math.round(dbg.fps) + " fps" : "debug off";
+  $("#sMode").textContent = (g.game_mode || "—").replace(/^SC_|^EA_/, "");
+}
+// The balance rolls to its new value instead of jumping.
+let uecShown = null, uecAnim;
+function rollUec(n){
+  if(n == null){ $("#uec").textContent = "—"; uecShown = null; return; }
+  if(uecShown === null){ uecShown = n; $("#uec").textContent = n.toLocaleString(); return; }
+  if(n === uecShown || uecAnim) return;
+  const from = uecShown, t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+    $("#uec").textContent = Math.round(from + (n - from) * e).toLocaleString();
+    if(k < 1) uecAnim = requestAnimationFrame(step); else { uecShown = n; uecAnim = null; } };
+  uecAnim = requestAnimationFrame(step);
+}
+$("#autoView").value = store.get("autoView", true) ? "1" : "0";
+$("#alertsOn").value = store.get("alerts", true) ? "1" : "0";
+$("#autoView").addEventListener("change", e => store.set("autoView", e.target.value === "1"));
+$("#alertsOn").addEventListener("change", e => { store.set("alerts", e.target.value === "1"); if(e.target.value !== "1") setDead(null); alerts(); });
 
 /* ---------- power ---------- */
 function buildCols(){
@@ -1098,6 +1808,7 @@ function onShip(next){
 }
 
 function render(){
+  applyLivePower();
   const f = free();
   SYS().forEach(s => {
     const lv = state.levels[s], mx = profile.max[s];
@@ -1117,7 +1828,8 @@ function render(){
   $("#fFree").textContent = f; $("#fUsed").textContent = used(); $("#fTotal").textContent = profile.total;
   $("#shipName").textContent = ship ? ship.name : (profile.name || "Ship: not set");
   $$(".shipName").forEach(e => e.textContent = ship ? ship.name : "");
-  $("#shipSrc").textContent = ship ? (ship.power ? "· ship data" : "· detected") : "";
+  $("#shipSrc").textContent = ship ? (ship.src === "telemetry" ? "· live" : ship.power ? "· ship data" : "· detected") : "";
+  $("#fNote").textContent = tv("vehicle.state.power") ? "On/off live · pips estimated" : "Estimated";
   const noLink = !online, noShip = online && detect && !ship && !showAnyway;
   $("#colsPanel").classList.toggle("noship", noLink || noShip);
   $("#emptyTitle").textContent = noLink ? "NO SIGNAL" : "NO SHIP";
@@ -1130,7 +1842,7 @@ function render(){
   save();
 }
 
-const bound = a => !!(binds[a] && binds[a].keys);
+const bound = a => !!(binds[a] && binds[a].keys) || apiActs.has(a);
 
 /* ---------- sound & haptics ---------- */
 let actx = null;
@@ -1231,9 +1943,10 @@ const SND = {
   gimbal_toggle:["servo","servo"], aim_mode:"servo", weapon_preset_:"step_up", precision_target:["mode_on","mode_off"],
   auto_target:["target","mode_off"], look_ahead:["toggle_on","toggle_off"], subtarget_:"target", pin_set_:"pin",
   decoy_panic:"decoy", missile_arm_less:"missile_reset", staggered_fire:["toggle_on","toggle_off"],
+  master_nav:"mode_on", master_scm:"mode_on", qt_engage:"quantum", gmeter_reset:"reset", helmet:"door", flashlight:"lights",
 };
 function actionSound(a, kind){
-  if(binds[a] && !binds[a].keys) return "deny";
+  if(binds[a] && !binds[a].keys && !apiActs.has(a)) return "deny";
   const key = a in SND ? a : Object.keys(SND).find(k => k.endsWith("_") && a.startsWith(k));
   const e = SND[key];
   // the sound for the state we're switching to
@@ -1336,14 +2049,20 @@ async function pushToShip(btn){
 }
 
 async function toggleSys(s){
+  const real = realSys(s);
+  if(real !== undefined){
+    // Live telemetry reports this system: send the change and let the next frame update the column.
+    if(syncMode || !bound(`pwr_${s}_toggle`)){ toast(`${SYSMAP[s].label} power comes from the game. Use its in-game control.`); return false; }
+    return press(`pwr_${s}_toggle`, 1, undefined, !real);
+  }
   if(syncMode || !bound(`pwr_${s}_toggle`) || await press(`pwr_${s}_toggle`)){ state.sysOn[s] = !state.sysOn[s]; render(); return true; }
   return false;
 }
 
 function markUnbound(){
   $$("[data-act],[data-a]").forEach(el => {
-    const b = binds[el.dataset.act || el.dataset.a];
-    el.classList.toggle("unbound", !!b && !b.keys);
+    const a = el.dataset.act || el.dataset.a, b = binds[a];
+    el.classList.toggle("unbound", !!b && !b.keys && !apiActs.has(a));
   });
   if(Object.keys(binds).length) SYS().forEach(s => $(`.col[data-col="${s}"]`)?.classList.toggle("unb", !bound(`pwr_${s}_up`)));
 }
@@ -1354,7 +2073,7 @@ function catOf(id){
   if(id.startsWith("pwr_")) return "power";
   if(id.startsWith("mining_") || id === "jettison_cargo") return "mining";
   if(id.startsWith("salvage_")) return "salvage";
-  if(/^(social_|chat_|exit_seat|headtrack_)/.test(id)) return "comms";
+  if(/^(social_|chat_|exit_seat|headtrack_|helmet|flashlight)/.test(id)) return "comms";
   if(/^(decoy|noise|missile_|target_|pin_|pins_|hail|scan_mode|ping|gimbal_|aim_mode|weapon_preset_|staggered_|precision_|auto_target|look_ahead|subtarget_)/.test(id)) return "combat";
   return "flight";
 }
@@ -1366,14 +2085,14 @@ function showBindCat(cat){
 }
 function countUnbound(){
   $$('.snb[data-cat]').forEach(b => {
-    const n = Object.entries(binds).filter(([id, x]) => catOf(id) === b.dataset.cat && !x.keys).length;
+    const n = Object.entries(binds).filter(([id, x]) => catOf(id) === b.dataset.cat && !x.keys && !apiActs.has(id)).length;
     $(".cnt", b).textContent = n ? n + " unbound" : "";
   });
 }
 function renderBinds(){
   $("#bindRows").innerHTML = Object.entries(binds).map(([id,b]) => `
     <tr data-id="${id}"${b.fromGame ? ' class="fromGame"' : ""}>
-      <td>${b.label}${b.fromGame ? '<br><small class="note">from your game settings</small>' : ""}</td>
+      <td>${b.label}${b.fromGame ? '<br><small class="note">from your game settings</small>' : ""}${b.game ? `<br><small class="note" style="color:var(--ok)">${apiActs.has(id) ? "works through live telemetry now" : "works through live telemetry when it's on"}</small>` : ""}</td>
       <td class="k"><input value="${b.keys||""}" data-f="keys" autocapitalize="off" autocorrect="off" spellcheck="false"${b.fromGame ? " disabled" : ""}></td>
       <td class="m"><select data-f="mode">${["tap","hold","double"].map(m=>`<option${m===b.mode?" selected":""}>${m}</option>`).join("")}</select></td>
       <td class="h"><input type="number" value="${b.holdMs||""}" data-f="holdMs" placeholder="—"></td>
@@ -1415,6 +2134,8 @@ document.addEventListener("click", async e => {
     $$(".tab").forEach(x=>x.classList.toggle("on", x===t));
     $$(".view").forEach(v=>v.classList.toggle("on", v.id===d.view));
     if(d.view==="setup") fillProfile();
+    autoFrom = null;  // you picked a screen yourself: stay on it
+    paintLive();
     fitPanels();
     return;
   }
@@ -1426,6 +2147,8 @@ document.addEventListener("click", async e => {
   if(t.id==="pgPrev") return page(-1);
   if(t.id==="pgNext") return page(1);
   if(t.id==="powerBtn"){
+    const real = tv("vehicle.state.power") ? !!tv("vehicle.state.power.powerplants") : undefined;
+    if(real !== undefined){ if(!syncMode) await press("pwr_all", 1, undefined, !real); return; }
     if(syncMode || await press("pwr_all")){ state.power = !state.power; render(); }
     return;
   }
@@ -1466,6 +2189,11 @@ document.addEventListener("click", async e => {
     ["pwr_up","pwr_down","click","laser_on","accept"].forEach((k,i)=>setTimeout(()=>sfx(k), i*450));
     setTimeout(()=>{ $("#audioState").textContent = `Audio: ${actx ? actx.state : "unavailable"}` +
       (navigator.audioSession ? ` · session: ${navigator.audioSession.type}` : " · no audio session support (iPadOS 16.4+ needed to ignore Silent mode)"); }, 400);
+    return;
+  }
+  if(t.id==="saveTelPass"){
+    try{ await api("/api/telemetry", {passphrase: $("#telPass").value}); toast("Passphrase saved. Reconnecting to the game…", true); setTimeout(poll, 1500); }
+    catch(err){ toast(online ? "Not saved: " + err.message : "Can't reach the PC app."); }
     return;
   }
   if(t.id==="reloadBinds"){ await loadBinds(); toast("Reloaded keybinds.", true); return; }
@@ -1527,7 +2255,7 @@ const COUNTS = {decoy:[1,10], missiles:[1,12]};
 const SLIDERS = {mining:20, spacing:20};          // wheel notches from 0 to full
 const latched = new Set();
 const initOn = a => !!$(`[data-a="${a}"][data-init="1"]`);
-const isOn = a => state.toggles[a] ?? initOn(a);
+const isOn = a => { const r = realOn(a); return r !== undefined ? r : (state.toggles[a] ?? initOn(a)); };
 
 function paintScreens(){
   $$('[data-a][data-k="toggle"]').forEach(el => el.classList.toggle("lit", isOn(el.dataset.a)));
@@ -1635,6 +2363,13 @@ async function screenAction(t){
   const d = t.dataset, a = d.a, kind = d.k || "tap";
   if(kind === "confirm"){ toast("Hold to confirm."); return; }
   if(kind === "latch") return latch(t);
+  const real = kind === "toggle" ? realOn(a) : undefined;
+  if(real !== undefined){
+    // The game reports this one: ask for the opposite state and let the next frame show it.
+    if(syncMode) return;
+    if(await press(a, 1, undefined, !real)) pend(t, a, real);
+    return;
+  }
   if(!syncMode && !(await press(a))) return;
   if(d.count){ const [n, by] = d.count.split(":"), [lo, hi] = COUNTS[n]; state.counts[n] = Math.max(lo, Math.min(hi, state.counts[n] + +by)); }
   if(d.set){ const [n, v] = d.set.split(":"); state.counts[n] = +v; }
@@ -1656,7 +2391,7 @@ $("#fbVolume").value = store.get("volume", 0.6);
 $("#fbSound").addEventListener("change", e => { store.set("soundOut", e.target.value); sfx("toggle_on"); });
 $("#fbHaptics").addEventListener("change", e => { store.set("haptics", e.target.value === "1"); haptic(); });
 $("#fbVolume").addEventListener("change", e => { store.set("volume", +e.target.value); sfx("up"); });
-$("#pin").addEventListener("change", e => { store.set("pin", e.target.value.trim()); poll(); });
+$("#pin").addEventListener("change", e => { store.set("pin", e.target.value.trim()); poll(); connectLive(); });
 document.addEventListener("gesturestart", e => e.preventDefault());
 document.addEventListener("dblclick", e => e.preventDefault(), {passive:false});
 
@@ -1669,7 +2404,7 @@ $("#pSimple").value = store.get("powerSimple","auto");
 $("#pSimple").addEventListener("change", e => { store.set("powerSimple", e.target.value); applyPowerMode(); });
 applyPowerMode();
 buildCols(); fillProfile(); paintScreens(); paintSD();
-poll(); setInterval(poll, 2000);
+poll(); setInterval(poll, 2000); connectLive();
 })();
 </script>
 </body>

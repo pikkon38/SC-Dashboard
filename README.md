@@ -2,13 +2,36 @@
 
 A touch dashboard for your iPad (or any tablet or phone) that controls Star Citizen on your Windows PC. Power distribution (pips) is the main screen. Flight, Combat, Mining and Salvage each have their own screen, and every screen except Setup has Accept, Decline, Chat, head tracking and Exit Seat in the side key columns of its frame.
 
+## Live telemetry (Star Citizen 4.x with StarDeck support)
+
+Star Citizen can now report its live state to tools on your own PC (the same telemetry service the official StarDeck plugin uses). With it on, the dashboard:
+
+- shows what the game really reports: power on/off per system, flight assists, gear (with an in-transit animation), lights, doors and locks, master mode, operator mode, weapons and countermeasures;
+- sends most buttons straight to the game, so they work **without keybinds and without the game being focused** (power toggles, gear, lights, flight assists, NAV/SCM, operator modes, salvage controls, mobiGlas, starmap and more). Anything the game doesn't accept this way (power pips, fire, decoys, targeting) still goes out as keyboard keys;
+- adds a **HUD** screen (speed ring with boost reserve, heading tape, altitude, vertical speed, G-meter, shield faces, hull, fuel, the ship's warning lamps, quantum spool, calibration and ETA) and a **Pilot** screen (heart rate, health, oxygen, food, water, body temperature, location, jurisdiction and armistice, CrimeStat, balance, tracked contract with a countdown, shard and ping);
+- flashes the screen for missile warnings, hits and proximity, tints it red when you die, and can follow the seat's mode to the Mining, Salvage or Combat screen.
+
+Power pip levels aren't in the telemetry, so those are still tracked by the dashboard (SYNC and MATCH work as before).
+
+To turn it on, add these lines to `user.cfg` in your game folder (for example `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\user.cfg`) and restart the game:
+
+```
+server.game.telemetry.enabled = 1
+server.game.telemetry.trigger.actions.enabled = 1
+```
+
+The PC app reads the telemetry passphrase from your game profile. If it can't, copy it from **Options › Comms** in the game and paste it in **Setup › Connection**. That page also shows whether the dashboard is connected.
+To try it without the game, run `python companion/mock_game.py` and start the companion with `--dry-run --telemetry-pass demo`.
+
+This is an independent community project, not made or supported by Cloud Imperium Games or RSI. The telemetry protocol files in `third_party/sc-telemetry` come from CIG's [sc-stardeck-plugin](https://github.com/cig-oss/sc-stardeck-plugin) under the Star Citizen Developer Terms (see the LICENSE there). Telemetry stays on your PC and your local network; nothing is sent anywhere else, and a telemetry update never presses anything in game by itself.
+
 ## Install
 
 1. Download **SC-Dashboard-x.y.z-Setup.exe** from the [latest release](https://github.com/pikkon38/sc-dashboard/releases/latest) and run it.
    It isn't code-signed, so Windows may say "Windows protected your PC": click **More info**, then **Run anyway**.
 2. SC Dashboard starts in the system tray (click the **^** by the clock if you don't see it). The first time, Windows Firewall asks about SC Dashboard. Allow it on **Private networks**.
 3. Click the tray icon to copy the iPad address (like `http://192.168.1.20:8770`), and open it in Safari on the iPad (same Wi-Fi). Use Share > Add to Home Screen for full screen.
-4. Click into Star Citizen so it's the focused window. The dot in the top right turns green when the game is focused.
+4. Click into Star Citizen so it's the focused window. The dot in the top right turns green when the game is focused, or shows **Live** when telemetry is on.
 
 ## Updates
 
@@ -17,7 +40,7 @@ Your keybinds and ship data are kept in `%APPDATA%\SC Dashboard`, so updates and
 
 ### Running from source
 
-Install Python 3, then double-click **Start SC Dashboard.bat** (runs the companion in a console window, no tray). Close the tray app first, since both use port 8770.
+Install Python 3 and, for live telemetry, `py -3 -m pip install -r requirements.txt`. Then double-click **Start SC Dashboard.bat** (runs the companion in a console window, no tray). Close the tray app first, since both use port 8770.
 
 ### Publishing a release
 
@@ -44,7 +67,7 @@ The sounds are WAV files in companion/web/sounds. To change them, edit make_soun
 
 ## Ship detection
 
-The PC app watches Star Citizen's `Game.log` (it looks in the usual install folders; otherwise start it with `--log "X:\path\to\StarCitizen\LIVE\Game.log"`).
+With live telemetry on, the game says which ship you're flying. Without it, the PC app watches Star Citizen's `Game.log` (it looks in the usual install folders; otherwise start it with `--log "X:\path\to\StarCitizen\LIVE\Game.log"`).
 When you board a ship, the game logs that you joined the ship's channel. The dashboard then shows the ship's name, colors the screen by manufacturer (Setup > Screen color > Auto), and loads pip counts from the community Star Citizen wiki when it has them (many ships don't have this data yet). When you leave the ship it shows NO SHIP.
 Pip edits you make in Setup are remembered per ship.
 
