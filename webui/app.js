@@ -242,6 +242,7 @@ function connectLive(){
 }
 
 function onGameEvent(kind){
+  voiceEvent(kind);
   if(kind === "actor_dead"){ setDead("dead"); if(sd) setSD(false, true); }
   else if(kind === "actor_downed") setDead("downed");
   else if(kind === "actor_respawn" || kind === "actor_spawn" || kind === "actor_enter_seat") setDead(null);
@@ -933,6 +934,7 @@ function paintLive(){
   const ps = JSON.stringify([tv("vehicle.state.power"), tv("vehicle.state.quantum_travel.state")]);
   if(ps !== lastPower){ lastPower = ps; render(); } else paintScreens();
   followGame();
+  extrasLive();
 }
 function paintPlayer(a){
   const vt = a?.vitals || {}, st = a?.state || {}, env = a?.environment || {};
@@ -989,13 +991,14 @@ function paintCtx(){
   $("#ctxT").textContent = CTX[d] || "";
   $("#ctxS").textContent = d ? ctxSub(d) : "";
 }
-function setAuto(on){ if(auto === on) return; auto = on; const t = $("#autoTag"); t.textContent = on ? "AUTO" : "MANUAL"; t.classList.toggle("man", !on); bump(t); }
+function setAuto(on){ if(auto === on) return; auto = on; const t = $("#autoTag"); t.textContent = pinned ? "PINNED" : on ? "AUTO" : "MANUAL"; t.classList.toggle("man", !on || !!pinned); bump(t); }
 // A manual pick holds until the game state changes, then the screens follow the game again.
 function followGame(){
   const d = gameDeck();
   if(d == null){ paintCtx(); return; }
   const changed = d !== gameCtx, first = gameCtx == null; gameCtx = d;
   paintCtx();
+  if(pinned) return;  // this screen was pinned to one deck
   if(!store.get("autoView", true)) return;
   if(changed && !auto) setAuto(true);
   if(auto && d !== cur){ show(d); if(changed && !first) toast(`→ <b>${CTX[d]}</b>`); }
@@ -1132,6 +1135,7 @@ document.addEventListener("click", async e => {
     return;
   }
   if(d.d !== undefined && t.closest("#modes")){ if(show(d.d) && store.get("autoView", true) && gameCtx && d.d !== gameCtx) setAuto(false); else if(d.d === gameCtx) setAuto(true); return; }
+  if(t.id === "ctx" && pinned){ setPin(""); toast("Unpinned: following the game again"); return; }
   if(t.id === "ctx"){ setAuto(true); if(gameCtx && gameCtx !== cur) show(gameCtx); toast(gameCtx ? "Following the game again" : "Waiting for the game: turn on live telemetry for automatic screens"); return; }
   if(t.closest(".vt")) return;  // pips: handled by the drag code
   if(d.skin){ setSkin(d.skin); return; }
@@ -1288,7 +1292,8 @@ setTheme(qs.get("theme") || store.get("lookTheme", "dark"));
 setSkin(qs.get("skin") || store.get("look", "soft"));
 setAccent(store.get("accent", "auto"));
 buildPower(); fillProfile(); paintSD();
-show(qs.get("d") || store.get("lastDeck", "flight"));
+show(pinned || qs.get("d") || store.get("lastDeck", "flight"));
+if(pinned){ auto = false; paintPin(); }
 addEventListener("beforeunload", () => store.set("lastDeck", cur));
 paintLive(); weigh();
 requestAnimationFrame(() => drawIn($(".rail")));

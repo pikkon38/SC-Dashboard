@@ -128,3 +128,64 @@ html:not([data-skin=soft]) .thm{display:none!important}
 }
 /* mid-size iPads: mining/salvage tiles are narrow, give labels room */
 @media (max-width:1200px){html[data-skin] #d-mining .t,html[data-skin] #d-salvage .t{padding-left:8px!important;padding-right:8px!important}}
+
+/* ================= 2.1: missile warning, quantum card, emotes, scan decoder, voice setup ================= */
+.mslfx{position:fixed;left:50%;top:84px;z-index:31;transform:translate(-50%,-30px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:16px;padding:10px 12px 10px 22px;
+  border-radius:12px;background:rgba(40,0,4,.88);border:2px solid var(--bad);box-shadow:0 0 40px rgba(229,56,59,.5);transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s,visibility .2s;pointer-events:none;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.mslfx>b{color:#fff;font-weight:800;letter-spacing:.24em;font-size:15px;white-space:nowrap;animation:pend .5s steps(2) infinite}
+.mslfx>div{display:flex;gap:8px}
+.mslfx .mini{height:48px;min-width:96px;padding:0 16px;border-radius:10px!important;border:2px solid #fff!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:800;letter-spacing:.14em}
+body.al-misl .mslfx{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto}
+
+.qtc{position:fixed;left:50%;bottom:110px;z-index:29;display:flex;align-items:center;gap:18px;width:min(560px,calc(100vw - 32px));padding:14px 18px;border-radius:16px;
+  background:rgba(6,10,18,.9);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--a) 25%,transparent),0 0 40px color-mix(in srgb,var(--a) 18%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#eef2f8;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.qtc.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+body:has(.scrim.on) .qtc{opacity:0;pointer-events:none}
+.qtc svg{flex:0 0 84px;width:84px;height:84px;filter:drop-shadow(0 0 6px var(--a))}
+.qtc .qcm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.qtc .lab{color:rgba(238,242,248,.6)!important}
+.qtc #qcState{color:var(--a)!important;font-weight:800;letter-spacing:.24em}
+.qtc #qcDest{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qtc .qck{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.qtc .qck div{display:flex;flex-direction:column;gap:2px}
+.qtc .qck b{font-size:20px;font-weight:800} .qtc .qck u{text-decoration:none;font-size:11px;opacity:.6;margin-left:2px}
+.qtc .qcx{align-self:flex-start;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:none;color:inherit;font-size:16px}
+.qtc.arr #qcState{color:var(--ok)!important}
+body.al-misl .qtc{bottom:160px}
+html[data-theme=light][data-skin=soft] .qtc{background:rgba(240,243,248,.94);color:#1b2230;border-color:rgba(0,0,0,.1)}
+html[data-theme=light][data-skin=soft] .qtc .lab{color:rgba(27,34,48,.6)!important}
+
+#openEmotes,#openRs,[data-rsopen]{width:100%;margin-top:10px}
+.emw{position:relative;width:min(400px,80vw);aspect-ratio:1;margin:8px auto 18px;border-radius:50%;
+  background:radial-gradient(circle,transparent 30%,color-mix(in srgb,var(--a) 8%,transparent) 31%,color-mix(in srgb,var(--a) 8%,transparent) 69%,transparent 70%);border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
+.emw .ew,.emw .ewc{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--a) 45%,transparent);background:var(--s1,rgba(255,255,255,.05));color:var(--tx,#fff);font:inherit;cursor:pointer}
+.emw .ew{width:25%;height:25%;transform:translate(-50%,-50%) rotate(calc(var(--i) * 45deg - 90deg)) translate(min(150px,30vw)) rotate(calc(var(--i) * -45deg + 90deg))}
+.emw .ew b{font-size:13px;font-weight:800;letter-spacing:.06em}
+.emw .ewc{width:30%;height:30%;transform:translate(-50%,-50%);border-width:2px;border-color:var(--a)}
+.emw .ewc b{font-size:15px;font-weight:800} .emw .ewc small{font-size:10px;opacity:.6}
+.emw .ew:active,.emw .ewc:active{background:var(--a);color:#000}
+.emb{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.emm{max-height:min(560px,60vh);overflow:auto;align-content:start}
+@media (max-width:900px){.emb{grid-template-columns:1fr}.emm{max-height:30vh}}
+.emm .t{min-height:56px}
+
+#rsSeg{display:flex;align-self:stretch;margin-bottom:14px} #rsSeg button{flex:1;height:50px}
+.rsb{display:grid;grid-template-columns:minmax(240px,1fr) 1.2fr;gap:18px;align-items:start}
+.rsv{font-size:40px;font-weight:800;text-align:right;padding:8px 14px;margin-bottom:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--a) 35%,transparent);color:var(--a);letter-spacing:.04em}
+#rsPad .t{min-height:58px} #rsPad .t b{font-size:22px}
+.rso{display:flex;flex-direction:column;gap:10px}
+.rsr{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(127,127,127,.25);opacity:.75}
+.rsr>b{font-size:30px;font-weight:800;min-width:64px;text-align:right}
+.rsr div{display:flex;flex-direction:column;gap:2px} .rsr div b{font-size:17px} .rsr small{font-size:12px;opacity:.7}
+.rsr.best{opacity:1;border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset} .rsr.best>b{color:var(--a)}
+.rsr.exact small{color:var(--ok);opacity:1}
+@media (max-width:700px){.rsb{grid-template-columns:1fr}}
+
+.vcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:12px}
+.vck{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.25);font-size:14px}
+.vck input{width:22px;height:22px;accent-color:var(--a)}
+#ctLeft.bad{color:var(--bad)}
+@media (max-width:700px){.mslfx{top:auto;bottom:90px;flex-direction:column;gap:8px;padding:12px}.mslfx>b{font-size:13px} .qtc{bottom:96px} .qtc svg{flex-basis:60px;width:60px;height:60px} .qtc #qcDest{font-size:18px}}

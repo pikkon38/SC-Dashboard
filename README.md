@@ -52,6 +52,11 @@ Bump the number in `VERSION`, write the notes in `CHANGES.md`, and push to main.
 - Buttons marked "hold" need a press of about a second so they can't fire by accident.
 - **Fire / Scrape** hold the left mouse button down until you tap again. Switching away from the dashboard app releases it.
 - **Sliders** send mouse wheel notches, the same as scrolling in game. The game doesn't report the real value, so if they drift, tap **Re-zero** to bottom it out and start again.
+- **Voice alerts** (Setup › Voice alerts): incoming missiles, shields, hull, fuel, quantum jumps, health and oxygen, contract objectives, armistice zones and crime stat are called out on the iPad (Web Speech) or the PC speakers (Windows speech), or both. Needs live telemetry.
+- **Quantum card**: destination, ETA, distance and quantum fuel while the drive spools and during a jump.
+- **Emotes** (Player screen): the dashboard presses the **Chat: type** key (Enter), types the emote, for example `/wave`, and presses Enter. Only emote commands can be sent this way.
+- **Scan decoder** (Mining and Salvage screens): signature number → ore type and rock count, using the Star Citizen 4.7 signature table in webui/extras.js.
+- **Pinned screens**: press and hold a mode button to pin it on this device, open it in a new window, or copy a `?pin=combat` style link for a second device.
 - **Accept / Decline** have no default key in Star Citizen. Bind them in game, then enter the same keys in Setup.
 
 ## Sounds

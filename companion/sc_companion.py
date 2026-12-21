@@ -21,6 +21,7 @@ import os
 import queue
 import re
 import socket
+import subprocess
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -197,6 +198,40 @@ class SoundPlayer:
                 winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
 
 
+class Voice:
+    """Speaks voice alerts through the PC's speakers with the Windows speech engine."""
+
+    def __init__(self):
+        self.q = queue.Queue(maxsize=4)
+        threading.Thread(target=self._run, daemon=True).start()
+
+    def say(self, text, volume, rate):
+        text = re.sub(r"[^\w .,:'!?-]", "", text)[:160].strip()
+        if not text:
+            return False
+        try:
+            self.q.put_nowait((text, max(0.0, min(1.0, float(volume))), max(0.5, min(2.0, float(rate)))))
+        except (queue.Full, ValueError, TypeError):
+            return False
+        return True
+
+    def _run(self):
+        while True:
+            text, vol, rate = self.q.get()
+            if not IS_WINDOWS:
+                print(f"  say \"{text}\"  [not on Windows, not spoken]")
+                continue
+            # The text goes in through an environment variable, never into the command itself.
+            env = dict(os.environ, SCDASH_SAY=text, SCDASH_VOL=str(int(vol * 100)), SCDASH_RATE=str(int(round((rate - 1) * 10))))
+            cmd = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+                   "$s.Volume = [int]$env:SCDASH_VOL; $s.Rate = [int]$env:SCDASH_RATE; $s.Speak($env:SCDASH_SAY)")
+            try:
+                subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", cmd], env=env,
+                               timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            except Exception as e:
+                print("  voice failed:", e)
+
+
 class KeySender:
     """Sends key combos one at a time on a worker thread so taps never overlap."""
 
@@ -208,10 +243,18 @@ class KeySender:
     def submit(self, combo, mode, hold_ms, count, label):
         self.q.put((combo, mode, hold_ms, count, label))
 
+    def submit_text(self, open_combo, text):
+        """Open the game's chat box, type a line and send it (used for emotes like /wave)."""
+        self.q.put((open_combo, "type", text, 1, "chat " + text))
+
     def _run(self):
         while True:
             combo, mode, hold_ms, count, label = self.q.get()
             try:
+                if mode == "type":
+                    self._type(combo, hold_ms)
+                    print(f"  sent {label}" + ("  [dry run]" if self.dry_run else ""))
+                    continue
                 for i in range(count):
                     if mode == "down":  # latched: stays pressed until an "up"
                         self._down(combo)
@@ -256,6 +299,21 @@ class KeySender:
         self._down(combo)
         time.sleep(hold_ms / 1000)
         self._up(combo)
+
+    def _type(self, open_combo, text):
+        self._press(open_combo, 45)
+        time.sleep(0.25)  # let the chat box take focus
+        for ch in text:
+            self._press(TYPE_KEYS[ch], 25)
+            time.sleep(0.02)
+        time.sleep(0.05)
+        self._press(["enter"], 45)
+
+
+# Characters the chat box can be sent (US keyboard positions).
+TYPE_KEYS = {c: [c] for c in "abcdefghijklmnopqrstuvwxyz0123456789"}
+TYPE_KEYS.update({"/": ["slash"], "_": ["lshift", "minus"], " ": ["space"], "-": ["minus"]})
+EMOTE_RE = re.compile(r"/[a-z0-9_]{1,24}")
 
 
 def parse_combo(text):
@@ -922,6 +980,24 @@ class Handler(SimpleHTTPRequestHandler):
                                int(act.get("holdMs", 800)), count, act.get("label", ""))
             return self._json(200, {"ok": True, "via": "keys"})
 
+        if self.path == "/api/chat":
+            text = str(data.get("text", "")).lower()
+            if not EMOTE_RE.fullmatch(text):
+                return self._json(400, {"error": "only emote commands like /wave can be sent"})
+            act = load_binds().get("actions", {}).get("chat_focus") or {}
+            if not act.get("keys"):
+                return self._json(409, {"error": "unbound"})
+            try:
+                combo = parse_combo(act["keys"])
+            except ValueError as e:
+                return self._json(400, {"error": str(e)})
+            self.sender.submit_text(combo, text)
+            return self._json(200, {"ok": True})
+
+        if self.path == "/api/say":
+            ok = self.voice.say(str(data.get("text", "")), data.get("volume", 0.8), data.get("rate", 1.0))
+            return self._json(200 if ok else 503, {"ok": ok})
+
         if self.path == "/api/telemetry":
             if self.telemetry is None:
                 return self._json(503, {"error": "telemetry is not available"})
@@ -971,6 +1047,7 @@ def start(port=8770, pin="", dry_run=False, log="", telemetry_pass="", telemetry
     migrate_binds()
     Handler.sender = KeySender(dry_run)
     Handler.sounds = SoundPlayer()
+    Handler.voice = Voice()
     Handler.pin = pin
     Handler.watcher = ShipWatcher(log)
     global GAME_BINDS

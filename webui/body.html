@@ -67,7 +67,7 @@
         </div>
         <div class="loc"><span class="lab">Location</span><b id="locName">Unknown</b><small id="locPath"></small>
           <div class="chips"><span class="chip ok" id="armistice">Armistice zone</span><span class="chip" id="juris">—</span></div></div>
-        <div class="loc" id="ctrBox"><span class="lab">Tracked contract <em id="ctCount"></em></span><b id="ctTitle">No tracked contract</b><small id="ctObj"></small>
+        <div class="loc" id="ctrBox"><span class="lab">Tracked contract <em id="ctCount"></em> <em id="ctLeft"></em></span><b id="ctTitle">No tracked contract</b><small id="ctObj"></small>
           <span class="bar prog"><i id="ctBar"></i></span></div>
         <div class="kv one"><div><span class="lab">Wallet</span><b class="num"><span id="uec">—</span><u>aUEC</u></b></div></div>
       </div>
@@ -82,6 +82,7 @@
           <button class="t" data-a="mobiglas"><b>mobiGlas</b><small>Open</small></button>
           <button class="t" data-a="starmap"><b>Starmap</b><small>Open</small></button>
         </div>
+        <button class="t c" id="openEmotes" style="min-height:64px"><b>Emotes</b><small>Wave, salute, dance and more</small></button>
       </div>
     </section>
 
@@ -257,6 +258,7 @@
           <button class="t" data-a="request_cargo"><b>Cargo</b><small>Request unload</small></button>
           <button class="t hold" data-a="jettison_cargo" data-k="confirm"><b>Jettison</b><small></small></button>
         </div>
+        <button class="t pri c" id="openRs" style="min-height:64px"><b>Scan decoder</b><small>What's in that rock</small></button>
       </div>
     </section>
 
@@ -295,6 +297,7 @@
           <button class="t" data-a="request_cargo"><b>Cargo</b><small>Request unload</small></button>
           <button class="t hold" data-a="jettison_cargo" data-k="confirm"><b>Jettison</b><small></small></button>
         </div>
+        <button class="t c" data-rsopen="salvage" style="min-height:56px"><b>Scan decoder</b><small>Panels and wrecks</small></button>
       </div>
     </section>
   </main>
@@ -371,6 +374,7 @@
       <div class="lab">Settings</div>
       <button class="snb" data-page="ship">Ship &amp; pips</button>
       <button class="snb" data-page="sound">Sound &amp; haptics</button>
+      <button class="snb" data-page="voice">Voice alerts</button>
       <button class="snb" data-page="conn">Connection</button>
       <button class="snb" data-page="help">Help</button>
     </nav>
@@ -412,6 +416,19 @@
         <p class="note" id="audioState"></p>
         <div class="field"><label>Haptics (phones only, iPads have no vibration motor)</label><select id="fbHaptics"><option value="1">On</option><option value="0">Off</option></select></div>
       </div>
+      <div class="spage" id="pg-voice">
+        <h3>Voice alerts</h3>
+        <p class="note">A voice calls out what the game reports: incoming missiles, shields and hull, fuel, quantum jumps, your health and oxygen, contract objectives and armistice zones. Needs live telemetry.</p>
+        <div class="field"><label>Speak on</label><select id="vOut"><option value="ipad">This device</option><option value="pc">PC speakers</option><option value="both">Both</option><option value="off">Off</option></select></div>
+        <div class="field"><label>Voice (this device)</label><select id="vVoice"></select></div>
+        <div class="field"><label>Speed</label><input type="range" min="0.7" max="1.5" step="0.05" id="vRate"></div>
+        <div class="field"><label>Volume</label><input type="range" min="0" max="1" step="0.05" id="vVol"></div>
+        <div class="field"><label>Test</label><button class="btn" id="vTest">Speak</button></div>
+        <h3>What to call out</h3>
+        <div class="vcats" id="vCats"></div>
+        <h3>Quantum card</h3>
+        <div class="field"><label>Show a quantum travel card with destination, ETA and distance</label><select id="qtCardOn"><option value="1">On</option><option value="0">Off</option></select></div>
+      </div>
       <div class="spage" id="pg-conn">
         <h3>Connection</h3>
         <div class="field"><label>PIN (if you started the PC app with one)</label><input id="pin" autocomplete="off"></div>
@@ -435,6 +452,12 @@
         <p class="note">Mining power and beam spacing are sent as mouse wheel notches. If they stop matching the game, tap <b>Re-zero</b>.</p>
         <h3>Medpen and inventory</h3>
         <p class="note">The game has no telemetry action for the medpen, so it needs a key: bind one in Star Citizen and enter it under Player, comms &amp; seat.</p>
+        <h3>Emotes</h3>
+        <p class="note">Emotes are typed into the game's chat for you, like <b>/wave</b>. The dashboard presses your <b>Chat: type</b> key (Enter by default), types the emote and presses Enter. Keep the game focused, and stand on foot.</p>
+        <h3>Scan decoder</h3>
+        <p class="note">Type the signature number your scanner shows. A cluster reads as one rock's signature times the number of rocks, so 18,000 is 5 Bexalite rocks (3,600 each). Values are from Star Citizen 4.7 and can change with a patch.</p>
+        <h3>Pin a screen</h3>
+        <p class="note">Press and hold a mode at the bottom to keep this device on that screen, or open it in its own window or on a second device (for example a phone that always shows Combat). Tap the status pill at the top to unpin.</p>
         <p class="note"><b>Tip:</b> In Safari, use Share › Add to Home Screen for a full-screen dashboard.</p>
       </div>
     </section>
@@ -444,4 +467,33 @@
 <div class="deadfx"><b id="deadTitle">DECEASED</b><small id="deadSub">waiting to respawn</small></div>
 <div class="sdfx"><b>SELF DESTRUCT</b><small>armed <span id="sdTime">0:00</span></small><button class="mini" data-a="self_destruct" data-k="confirm">HOLD TO CANCEL</button></div>
 <div class="hitfx"></div>
+<div class="mslfx"><b>INCOMING MISSILE</b><div><button class="mini" data-a="decoy">DECOY</button><button class="mini" data-a="noise">NOISE</button></div></div>
+<div class="qtc" id="qtc"><svg viewBox="0 0 120 120" id="qcRing"></svg>
+  <div class="qcm"><span class="lab" id="qcState">QUANTUM</span><b id="qcDest">—</b>
+    <div class="qck"><div><span class="lab" id="qcEtaL">ETA</span><b class="num" id="qcEta">—</b></div><div><span class="lab">Distance</span><b class="num" id="qcDist">—</b></div><div><span class="lab">QT fuel</span><b class="num" id="qcFuel">—</b></div></div></div>
+  <button class="qcx" id="qcClose" aria-label="Hide">✕</button></div>
+
+<div class="scrim" id="emo"><div class="sheet">
+  <div class="h"><b>EMOTES</b><span class="lab">Sent through the game's chat · on foot</span></div>
+  <div class="emb"><div class="emw" id="emWheel"></div>
+  <div class="grid g3 emm" id="emMore"></div></div>
+</div></div>
+
+<div class="scrim" id="rs"><div class="sheet">
+  <div class="h"><b>SCAN DECODER</b><span class="lab">Signature → what and how many</span></div>
+  <div class="seg" id="rsSeg"><span class="th"></span><button data-rs="ship">SHIP MINING</button><button data-rs="ground">SURFACE</button><button data-rs="salvage">SALVAGE</button></div>
+  <div class="rsb">
+    <div><div class="rsv num" id="rsVal">0</div><div class="grid g3" id="rsPad"></div></div>
+    <div class="rso" id="rsOut"></div>
+  </div>
+</div></div>
+
+<div class="scrim" id="pinS"><div class="sheet">
+  <div class="h"><b>PIN <span id="pinName"></span></b><span class="lab">Keep one screen up on a device or window</span></div>
+  <div class="grid g3">
+    <button class="t c" id="pinHere"><b>Pin here</b><small>This device stays on it</small></button>
+    <button class="t c" id="pinWin"><b>New window</b><small>Opens it on its own</small></button>
+    <button class="t c" id="pinCopy"><b>Copy link</b><small>For a second device</small></button>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>

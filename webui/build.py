@@ -82,6 +82,9 @@ css = '\n'.join([
     rd('css/resp.css'),
     rd('css/app.css'),
 ])
+START = '/* ================= start ================= */'
+APP = rd('app.js').replace(START, rd('extras.js') + '\n' + START)
+assert rd('extras.js') in APP
 html = f'''<!doctype html>
 <html lang="en" data-skin="soft" data-fam="soft" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -97,7 +100,7 @@ html = f'''<!doctype html>
 <body>
 {rd('body.html')}
 <script>
-{rd('app.js')}
+{APP}
 </script>
 </body></html>'''
 with open(OUT, 'w', encoding='utf-8', newline='\n') as f:

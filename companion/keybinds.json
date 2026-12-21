@@ -269,6 +269,11 @@
       "keys": "f12",
       "mode": "tap"
     },
+    "chat_focus": {
+      "label": "Chat: type (for emotes)",
+      "keys": "enter",
+      "mode": "tap"
+    },
     "exit_seat": {
       "label": "Exit seat",
       "keys": "y",
