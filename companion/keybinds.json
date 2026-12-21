@@ -711,6 +711,16 @@
       "label": "Flashlight",
       "keys": "",
       "mode": "tap"
+    },
+    "medpen": {
+      "label": "Use medpen",
+      "keys": "",
+      "mode": "tap"
+    },
+    "inventory": {
+      "label": "Inventory",
+      "keys": "i",
+      "mode": "tap"
     }
   }
 }

@@ -1,0 +1,130 @@
+/* ================= app parts that the concept didn't draw ================= */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+/* iPadOS 26 Home Screen app: a fixed opaque strip under the status bar stops the scroll-edge blur */
+.sbar{display:none}
+@media (display-mode:standalone){.sbar{display:block;position:fixed;left:0;right:0;top:0;height:max(env(safe-area-inset-top),24px);z-index:50;background:var(--bg,#0b0c0f)}
+  html[data-skin] .app{padding-top:calc(max(env(safe-area-inset-top),24px) + 8px)!important}}
+
+/* link status in the top bar */
+.ship .lab{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 6px var(--bad)}
+.dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)} .dot.warn{background:var(--warn);box-shadow:0 0 6px var(--warn)}
+.ship b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .look{flex:0 0 auto}
+.seg.spool button.on{animation:flash 1s steps(2) infinite}
+
+/* power panel when there's no ship (or no PC link) */
+.pwrp{position:relative}
+.pwrp .empty{display:none}
+.pwrp.noship>:not(.empty):not(.lab){visibility:hidden}
+.pwrp.noship .empty{display:flex;position:absolute;inset:40px 12px 12px;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.pwrp .empty b{font-size:18px;letter-spacing:.2em;color:var(--mid)} .pwrp .empty small{color:var(--dim);font-size:12px;max-width:180px}
+.pwrp .empty .mini{padding:0 14px}
+.prow.off,.pc.off{opacity:.45}
+.pips i.cap,.vt i.cap{opacity:.35}
+.mini.alarm{color:var(--bad)!important}
+body.syncing #pws .vt{outline:2px dashed var(--a);outline-offset:4px}
+.vt{touch-action:none;cursor:pointer}
+
+/* states shared by every look */
+.unbound{opacity:.45}
+.unbound small::after{content:" · no key";color:var(--bad)}
+.pend{animation:pend .8s ease-in-out infinite}
+@keyframes pend{50%{opacity:.55}}
+.busy{animation:pend .8s ease-in-out infinite;pointer-events:none}
+[data-k="confirm"]{position:relative;overflow:hidden}
+[data-k="confirm"]::before{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--a);opacity:.9;pointer-events:none}
+[data-k="confirm"].arming::before{width:100%;transition:width .7s linear}
+.sw2[data-k="confirm"].arming::before,.sdfx [data-k="confirm"].arming::before{transition-duration:1s}
+.t[data-mod].used{outline:2px solid var(--ok);outline-offset:-2px}
+.cm.low .face .num{color:var(--bad)!important}
+.wl.none{display:none}
+.stp .v.lim{border:0;background:none;font:inherit;font-size:20px;font-weight:800;color:var(--dim);cursor:pointer;padding:6px 0;min-width:0}
+.stp .v.lim.on{color:var(--a)}
+.gearT.moving .gearIc{animation:pend .5s ease-in-out infinite}
+#ctrBox:has(#ctObj:empty) small{display:none}
+#ann span.off{opacity:.45}
+
+/* emergency switch under each cover */
+.cov{overflow:hidden}
+.cov .lid{cursor:pointer;z-index:2}
+.cov.open .lid{pointer-events:none}
+.cov .sw2{margin-top:6px;min-width:160px;height:52px;padding:0 18px;border-radius:10px;border:2px solid var(--bad);background:rgba(229,56,59,.16);color:var(--bad);font-weight:800;letter-spacing:.12em;font-size:12px}
+.cov .sw2[data-k="confirm"]::before{background:var(--bad);height:100%;opacity:.35}
+
+/* MFD: six group keys along the top */
+html[data-skin=mfd] .keys.ktop{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+html[data-skin=mfd] .ktop .key{font-size:9px!important;letter-spacing:.03em!important;min-width:0;padding:0!important}
+
+/* toast */
+.toast{max-width:min(560px,90vw);text-align:center}
+.toast.ok b{color:var(--ok)}
+
+/* setup sheet */
+.scrim .sheet.setup{width:min(1100px,96vw);height:min(860px,92vh);max-height:none;display:flex;flex-direction:column;padding:20px 22px}
+.sheet.setup .h{display:flex;align-items:center;gap:14px} .sheet.setup .h .mini{margin-left:auto;padding:0 20px}
+.sbody2{flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;margin-top:12px}
+.snav{display:flex;flex-direction:column;gap:6px;overflow:auto;overscroll-behavior:contain}
+.snav .lab{margin:10px 4px 2px}
+.snb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;border-radius:10px;font-weight:700;font-size:13px;color:var(--mid);background:transparent;border:1px solid transparent}
+.snb.on{color:var(--tx);border-color:var(--aA,var(--a));background:var(--aC,rgba(255,255,255,.04))}
+.snb .cnt{font-size:11px;font-weight:600;color:var(--warn)}
+.spages{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:6px;-webkit-user-select:text;user-select:text}
+.spage{display:none} .spage.on{display:block}
+.spage h3{margin:18px 0 8px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx)} .spage h3:first-child{margin-top:0}
+.spage .note{color:var(--mid);font-size:13px;line-height:1.5;margin:6px 0} .spage .note b{color:var(--tx)} .okn{color:var(--ok)!important}
+.spage table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.spage th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:6px 8px}
+.spage td{padding:6px 8px;border-top:1px solid var(--hair,rgba(255,255,255,.08));vertical-align:middle;color:var(--tx)}
+.spage tr.fromGame td{opacity:.6}
+.spage input,.spage select{width:100%;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--hair2,rgba(255,255,255,.16));background:rgba(0,0,0,.25);color:var(--tx);font:inherit;font-size:14px}
+html[data-theme=light][data-skin=soft] .spage input,html[data-theme=light][data-skin=soft] .spage select{background:rgba(255,255,255,.6)}
+.spage input[type=checkbox]{width:22px;min-height:22px;height:22px}
+.spage input[type=range]{padding:0}
+.spage td.k{width:28%} .spage td.m{width:18%} .spage td.h{width:14%}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;margin:10px 0}
+.field label{color:var(--mid);font-size:13px}
+.spage .row{display:flex;gap:10px;margin:14px 0} .spage .row.sticky{position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--bg,#111) 35%)}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:8px 20px;border-radius:10px;border:1px solid var(--aA,var(--a));background:var(--aC,rgba(255,255,255,.05));color:var(--tx);font-weight:800;font-size:13px;letter-spacing:.06em}
+.btn small{font-weight:600;font-size:11px;color:var(--mid);letter-spacing:0}
+
+/* death, self destruct and hit effects */
+.deadfx,.sdfx{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;text-align:center}
+.deadfx b,.sdfx b{font-size:44px;font-weight:800;letter-spacing:.3em;color:#fff;text-shadow:0 0 24px rgba(229,56,59,.9)}
+.deadfx small,.sdfx small{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+body.dead .deadfx,body.downed .deadfx{display:flex;background:radial-gradient(circle,rgba(60,0,0,.55),rgba(20,0,0,.85))}
+body.downed .deadfx{background:radial-gradient(circle,rgba(60,30,0,.45),rgba(20,10,0,.8))}
+body.sd .sdfx{display:flex;animation:sdpulse 1s ease-in-out infinite;background:rgba(120,0,0,.35)}
+body.sd .sdfx .mini{pointer-events:auto;min-width:220px;height:56px;border:2px solid #fff;color:#fff;background:rgba(0,0,0,.4);margin-top:12px}
+@keyframes sdpulse{50%{background:rgba(200,0,0,.5)}}
+.hitfx{position:fixed;inset:0;pointer-events:none;z-index:25;box-shadow:inset 0 0 0 0 rgba(229,56,59,0)}
+.hitfx.go{animation:hitfx .6s ease-out}
+@keyframes hitfx{0%{box-shadow:inset 0 0 90px 30px rgba(229,56,59,.75)}100%{box-shadow:inset 0 0 0 0 rgba(229,56,59,0)}}
+.bub.hit{animation:bubhit .5s ease-out}
+@keyframes bubhit{30%{transform:scale(1.06);filter:drop-shadow(0 0 14px var(--bad))}}
+body.al-misl .rail .pnl:first-child{box-shadow:0 0 0 2px var(--bad),0 0 30px rgba(229,56,59,.45)!important;animation:pend .5s steps(2) infinite}
+body.al-prox .top{box-shadow:0 2px 0 var(--warn)}
+
+/* phones: the setup sheet becomes one scrolling column */
+@media (max-width:699px),(max-height:500px){
+  .scrim .sheet.setup{width:100vw;height:100vh;border-radius:0!important;padding:14px}
+  .sbody2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .snav{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
+  .snav .lab{display:none} .snb{flex:0 0 auto;padding:8px 12px}
+  .field{grid-template-columns:minmax(0,1fr)}
+  .deadfx b,.sdfx b{font-size:28px}
+}
+
+/* mining and salvage decks (new in the app) */
+html[data-skin] #d-mining,html[data-skin] #d-salvage{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ship b.long{font-size:16px!important}
+html:not([data-skin=soft]) .thm{display:none!important}
+.tele b{white-space:nowrap}
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  html[data-skin] .tele div:nth-child(3){display:none}
+  html[data-skin] .top .ctx{flex:1 1 auto!important;min-width:150px!important}
+}
+/* mid-size iPads: mining/salvage tiles are narrow, give labels room */
+@media (max-width:1200px){html[data-skin] #d-mining .t,html[data-skin] #d-salvage .t{padding-left:8px!important;padding-right:8px!important}}

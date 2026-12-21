@@ -1,0 +1,45 @@
+/* ===== Slate: grey glass, lavender gradient cards ===== */
+html[data-skin=slate]{--bg:#262a31;--s1:rgba(63,69,80,.62);--s2:#434a55;--tx:#eef0f6;--mid:#b0b6c3;--dim:#838a98;--hair:rgba(255,255,255,.05);--hair2:rgba(255,255,255,.08);
+  --a:#a291f5;--aA:rgba(162,145,245,.65);--aB:rgba(162,145,245,.25);--aC:rgba(162,145,245,.12);--ok:#62d6a4;--bad:#ff6b8a;--warn:#f5c46b;
+  --r1:16px;--r2:10px;--onBg:linear-gradient(135deg,#b7aaf9,#8576ea);--onBd:transparent;--onTx:#fff;--onSm:rgba(255,255,255,.85);--edge:none;
+  --priBg:linear-gradient(135deg,#7fd3ea,#8f7ff0);--priTx:#fff;--priSh:0 10px 24px rgba(120,110,230,.35);--segBg:#58606c;--segTx:#fff;--segSh:0 4px 10px rgba(0,0,0,.25);
+  --barBg:linear-gradient(90deg,#72cfe6,#a291f5);--pipBg:linear-gradient(180deg,#b7aaf9,#8576ea);--tSh:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05);
+  --pnlSh:0 24px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07);--blur:blur(18px);--sd:rgba(255,255,255,.1)}
+html[data-skin=slate] body{background:radial-gradient(ellipse at 15% 0%,#3a404b,transparent 55%),linear-gradient(#2a2f37,#1f2329)}
+html[data-skin=slate] .t.on{box-shadow:0 12px 26px rgba(120,105,235,.35)}
+html[data-skin=slate] .tele b,html[data-skin=slate] .stp .v{color:#fff}
+/* ===== Nebula: black violet, glossy pills, orbit lines ===== */
+html[data-skin=nebula]{--bg:#0a0910;--s1:#121119;--s2:#1a1922;--tx:#f1eefc;--mid:#a9a3bd;--dim:#6f6984;--hair:rgba(255,255,255,.07);--hair2:rgba(255,255,255,.11);
+  --a:#8b6cff;--aA:rgba(139,108,255,.7);--aB:rgba(139,108,255,.28);--aC:rgba(139,108,255,.1);--ok:#5ee0a0;--bad:#ff5d7a;--warn:#ffbf66;
+  --r1:24px;--r2:999px;--onBg:linear-gradient(180deg,rgba(139,108,255,.26),rgba(139,108,255,.08));--onBd:rgba(139,108,255,.75);--edge:none;
+  --priBg:linear-gradient(180deg,#9a7dff,#5b3fe4);--priTx:#fff;--priSh:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(123,92,255,.45);
+  --segBg:linear-gradient(180deg,#2a2735,#1d1b26);--segTx:#fff;--segSh:inset 0 1px 0 rgba(255,255,255,.12),0 4px 10px rgba(0,0,0,.4);
+  --barBg:linear-gradient(90deg,#5b3fe4,#c0afff);--pipBg:linear-gradient(180deg,#9a7dff,#5b3fe4);--tSh:inset 0 1px 0 rgba(255,255,255,.05);--pnlSh:inset 0 1px 0 rgba(255,255,255,.06);--sd:rgba(255,255,255,.08)}
+html[data-skin=nebula] body{background:
+  radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 72% 9%,#fff6,transparent),radial-gradient(1px 1px at 88% 64%,#fff7,transparent),radial-gradient(1px 1px at 33% 82%,#fff5,transparent),radial-gradient(1px 1px at 55% 40%,#fff4,transparent),
+  radial-gradient(ellipse 70% 55% at 0% 30%,transparent 69.6%,rgba(255,255,255,.08) 69.8% 70%,transparent 70.2%),
+  radial-gradient(ellipse 60% 70% at 105% 95%,transparent 69.6%,rgba(255,255,255,.07) 69.8% 70%,transparent 70.2%),
+  radial-gradient(ellipse at 50% 0%,#1a1430,transparent 60%),#07060c}
+html[data-skin=nebula] .t.on{box-shadow:0 0 22px rgba(139,108,255,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-skin=nebula] .t:not(.c) {border-radius:20px}
+html[data-skin=nebula] .rb,html[data-skin=nebula] .mini,html[data-skin=nebula] .comms button,html[data-skin=nebula] .modes button{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+/* ===== Ops: black map table, lime gauges, compass ===== */
+html[data-skin=ops]{--bg:#0b0c0b;--s1:rgba(20,22,20,.92);--s2:#1c1f1c;--tx:#f2f5ee;--mid:#a3aa9d;--dim:#6b7266;--hair:rgba(255,255,255,.06);--hair2:rgba(255,255,255,.1);
+  --a:#b8f03c;--aA:rgba(184,240,60,.65);--aB:rgba(184,240,60,.22);--aC:rgba(184,240,60,.08);--ok:#b8f03c;--bad:#ff5b4a;--warn:#ffc53d;
+  --r1:12px;--r2:8px;--onBg:rgba(184,240,60,.1);--onBd:rgba(184,240,60,.7);--onSm:var(--a);--edge:block;--priBg:var(--a);--priTx:#0b0c0b;--priSh:0 0 20px rgba(184,240,60,.3);
+  --segBg:var(--a);--segTx:#0b0c0b;--barBg:var(--a);--pipBg:var(--a);--sd:rgba(255,255,255,.1)}
+html[data-skin=ops] body{background:
+  repeating-linear-gradient(28deg,transparent 0 46px,rgba(255,255,255,.028) 46px 48px),repeating-linear-gradient(-62deg,transparent 0 70px,rgba(255,255,255,.022) 70px 72px),
+  repeating-linear-gradient(80deg,transparent 0 130px,rgba(255,255,255,.03) 130px 134px),radial-gradient(ellipse at 60% 40%,#1a1d19,#080908 70%)}
+html[data-skin=ops] .bub::before{content:"";position:absolute;inset:-12px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from -1deg,rgba(255,255,255,.4) 0 2deg,transparent 2deg 10deg);-webkit-mask:radial-gradient(circle,transparent 0 96px,#000 97px 103px,transparent 104px);mask:radial-gradient(circle,transparent 0 96px,#000 97px 103px,transparent 104px)}
+html[data-skin=ops] .bub::after{content:"N";position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:12px;font-weight:800;color:var(--a)}
+html[data-skin=ops] .tele b{color:var(--a)}
+html[data-skin=ops] .t.on::before{background:var(--a);box-shadow:0 0 10px var(--a)}
+/* ===== Lagoon: dark teal glass on a teal gradient ===== */
+html[data-skin=lagoon]{--bg:#061416;--s1:rgba(255,255,255,.028);--s2:rgba(255,255,255,.045);--tx:#eafaf6;--mid:#9fbdb8;--dim:#678781;--hair:rgba(94,224,192,.12);--hair2:rgba(94,224,192,.22);
+  --a:#5ee0c0;--aA:rgba(94,224,192,.7);--aB:rgba(94,224,192,.2);--aC:rgba(94,224,192,.08);--ok:#5ee0c0;--bad:#ff6b6b;--warn:#f7c86a;
+  --r1:16px;--r2:10px;--onBg:rgba(94,224,192,.1);--onBd:var(--a);--onSm:var(--a);--edge:none;--priBg:linear-gradient(90deg,#1c7c84,#47c9ae);--priTx:#fff;--priSh:0 8px 20px rgba(40,160,150,.3);
+  --segBg:rgba(94,224,192,.12);--segTx:var(--a);--segSh:inset 0 0 0 1px var(--aA);--barBg:linear-gradient(90deg,#1c7c84,#5ee0c0);--pipBg:linear-gradient(180deg,#5ee0c0,#1c9c94);--sd:rgba(255,255,255,.1);--blur:blur(10px)}
+html[data-skin=lagoon] body{background:radial-gradient(ellipse at 100% 0%,#4bb5a5,transparent 45%),radial-gradient(ellipse at 0% 100%,#2c8c80,transparent 50%),linear-gradient(150deg,#1d5a55,#0f3436 55%,#174c48)}
+html[data-skin=lagoon] .app{margin:10px;height:calc(100vh - 20px);border-radius:28px;padding:16px 20px;background:linear-gradient(160deg,rgba(6,22,24,.96),rgba(3,12,13,.97) 55%,rgba(8,34,36,.96));box-shadow:0 30px 70px rgba(0,0,0,.5)}
+html[data-skin=lagoon] .t.on{box-shadow:inset 0 0 0 1px var(--a),0 0 16px rgba(94,224,192,.15)}

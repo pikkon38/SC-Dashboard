@@ -1,10 +1,12 @@
-New look: a darker, space-themed dashboard with more motion and a proper shield display.
+SC Dashboard 2.0: a redesigned dashboard with seven looks, and screens that follow what you're doing in the game.
 
-- Deep-space background: a slowly drifting starfield (with the odd shooting star) over a nebula tinted in your ship maker's colors.
-- Every manufacturer now has two bright colors (for example Kruger red and amber, Aegis blue and indigo, Anvil green and teal) used for gradients, glows and the selected tab.
-- Glass panels with 4-8 px rounded corners replace the grey metal bezel and the scanlines. New Oxanium font (bundled, works offline).
-- Shield bubble: your ship from above inside its shield faces (front/back/left/right, or front/back, or a single bubble, whichever your ship has), each face colored and labelled by strength from the game's telemetry, with a ripple when you're hit. On the HUD and on Combat.
-- Live strip along the bottom of Flight, Combat, Mining and Salvage with speed, shields, hull, fuel and quantum fuel from the game.
-- Power columns glow amber or red when the game's warning panel flags that system.
-- Layouts per screen: Combat puts shields and countermeasures together, Flight moves docking and cargo under landing, Pilot shows an orbit view of where you are and a heartbeat trace.
-- Animations: sliding tab highlight, screens and panels glide in, a ripple where you tap, pulsing fire triggers, a mining laser that fires while latched, flickering salvage beams. Motion turns off if the iPad's Reduce Motion setting is on.
+- Seven looks you can switch any time from the palette button at the top: Soft (raised and pressed surfaces, dark or light), Flight (flat near-black with one accent and big tiles), MFD (three cockpit-style displays with soft keys, any page on any display), Slate, Nebula, Ops and Lagoon.
+- Screens switch on their own with the game's telemetry: Player on foot, Startup when the ship is powered down, Ship when landed, Flight in the air, and Combat, Mining or Salvage when you change operator mode. Tap a screen yourself and it stays until the game state changes; tap the status pill at the top to go back to automatic.
+- New Player screen: health, oxygen, hunger, thirst, body temperature, heart rate, suit and environment readings, location, crime status and UEC, plus quick keys for helmet, medpen, flashlight, wiping your visor, inventory, mobiGlas and the starmap.
+- New Startup screen with a numbered checklist (power, flight ready, doors, locks, ATC, gear) and a Run startup button.
+- Mining and Salvage have their own screens again.
+- An always-on ship rail with your shields, hull, fuel, quantum fuel and quick power. All eight power systems open full size from there, with Sync, Match, Reset and Flight ready.
+- Emergency keys (eject, self destruct, emergency exit) sit behind a cover you flip up first.
+- Accent color: Auto uses your ship maker's color in Soft, Flight and MFD and keeps each image look's own palette; you can force the ship maker's color or the look's own everywhere.
+- Fits every screen: 12.9" and 11" iPads, older 10" iPads, portrait, phones and phone landscape, with panels growing into free space instead of leaving gaps.
+- New keybinds in Setup > Keybinds > Comms & seat: Inventory (I) and Use medpen. The medpen has no default key the dashboard can send, so bind a keyboard key to it in the game and enter the same key in Setup.
