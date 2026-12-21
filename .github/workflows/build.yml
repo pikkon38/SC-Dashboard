@@ -84,7 +84,7 @@ jobs:
           if (-not $ok) { throw "the installed app didn't answer on port 8770" }
           if ($s.version -ne "${{ steps.ver.outputs.version }}") { throw "wrong version: $($s.version)" }
           $page = Invoke-WebRequest http://127.0.0.1:8770/ -UseBasicParsing
-          if ($page.Content -notmatch 'SC // DASH') { throw "dashboard page missing" }
+          if ($page.Content -notmatch '<title>SC Dashboard</title>') { throw "dashboard page missing" }
           "installed app is serving version $($s.version)"
           Stop-Process -Name "SC Dashboard" -Force
 

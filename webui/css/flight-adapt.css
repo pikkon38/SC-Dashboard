@@ -1,0 +1,38 @@
+.k,.th,.sw.sw,.radar .ring,.thm{display:none}
+.lcard .sw{display:grid}
+#qpp{display:flex;gap:12px}
+.radar .sw{display:none}
+.rb{height:52px;border-radius:6px;background:var(--s2);border:1px solid var(--hair2);font-size:24px;font-weight:400;display:grid;place-items:center}
+.stp .rb{height:60px}
+.pz.pr{--z:-6px;border-color:var(--a)!important;background-color:var(--aB)}
+.t.pri.pz.pr{background-color:var(--a)}
+.look{height:56px;padding:0 18px;border-radius:8px;background:var(--s1);border:1px solid var(--hair);color:var(--mid)}
+.ctx .auto{color:var(--a);background:var(--aC)} .ctx .auto.man{color:var(--dim);background:var(--s2)}
+.bub{position:relative;width:184px;height:184px;margin:0 auto;display:block}
+.bub svg#bub{position:absolute;inset:0;width:100%;height:100%}
+.bub .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bub .core svg{width:46px;height:46px;color:var(--tx)} .bub .core b{font-size:20px}
+.cmw{flex:1;display:flex}
+.cm{flex:1;width:auto;height:auto;min-height:150px;padding:0}
+.cm svg{display:none}
+.cm .face{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%}
+.cm .face b{font-size:30px;font-weight:800;letter-spacing:.2em;padding-left:.2em;color:var(--warn)}
+.cm .face .num{position:absolute;top:12px;right:14px;font-size:22px;color:var(--warn)}
+.cm .face small{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--warn);opacity:.8}
+.wl div{border-radius:6px}
+.hp{border-radius:50%}
+.hp .core{background:var(--s2);border:1px solid var(--hair2)}
+.kv>div,.loc{background:var(--s2);border:1px solid var(--hair);border-radius:8px}
+.chip{border:1px solid var(--hair2)}
+.bar.prog{background:rgba(255,255,255,.07)}
+.ann span{background:var(--s2);border:1px solid var(--hair);color:var(--dim)}
+.ann .nom{color:var(--ok)} .ann .minor{border-color:rgba(255,181,71,.5)} .ann .major{border-color:var(--bad);background:var(--aC)}
+.lcard{border-radius:8px;background:var(--s2);border:1px solid var(--hair2)}
+.lcard.on{border-color:var(--a);background:var(--aC)}
+.lkrow .seg{display:flex}
+.toast{border-radius:8px;background:var(--s1);border:1px solid var(--hair2);color:var(--tx)} .toast b{color:var(--a)}
+.gearIc{right:20px}
+.meter.warn .bar i{background:var(--warn)}
+.t.big b{font-size:20px}
+.g4 .t{padding:8px 4px}
+.g4 .t b{font-size:12px;letter-spacing:.03em}

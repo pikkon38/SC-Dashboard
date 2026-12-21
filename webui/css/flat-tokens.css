@@ -1,0 +1,22 @@
+:root{--r1:8px;--r2:6px;--pnlBg:var(--s1);--tBg:var(--s2);--onBg:linear-gradient(180deg,var(--aB),var(--aC));--onBd:var(--aA);--onTx:var(--tx);--onSm:var(--a);--edge:block;
+  --priBg:var(--a);--priTx:#fff;--priSh:none;--segBg:var(--tx);--segTx:#000;--segSh:none;--barBg:var(--tx);--pipBg:var(--a);--font:500 15px/1.3 "Inter",system-ui,sans-serif;--sd:rgba(255,255,255,.1);--warn:#ffb547;--tSh:none;--pnlSh:none;--blur:none}
+html,body{font:var(--font)}
+.pnl{background:var(--pnlBg);box-shadow:var(--pnlSh);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.pnl,.ctx,.seg,.tele div,.look,.cog,.t,.fl,.stp,.lcard,.kv>div,.loc,.cov,.cov .lid,.pc,.cm,.modes,.comms,.emer,.wl div,.sheet{border-radius:var(--r1)}
+.seg button,.modes button,.comms button,.rb,.mini,.radar button:not(.c),.ann span,.fl .n,.chip,.cov .lid span{border-radius:var(--r2)}
+.t{background:var(--tBg);box-shadow:var(--tSh)}
+.t.on{background:var(--onBg);border-color:var(--onBd);color:var(--onTx)}
+.t.on small{color:var(--onSm)}
+.t.on::before{display:var(--edge)}
+.t.pri{background:var(--priBg);color:var(--priTx);border-color:transparent;box-shadow:var(--priSh)}
+.t.pri small{color:var(--priTx);opacity:.8}
+.fl .t.pri{box-shadow:var(--priSh)}
+.seg button.on,.modes button.on{background:var(--segBg);color:var(--segTx);box-shadow:var(--segSh)}
+.meter .bar i{background:var(--barBg)}
+.pips i.on,.pc .vt i.on{background:var(--pipBg)}
+.radar .c{background:var(--priBg);color:var(--priTx);border-color:transparent;box-shadow:var(--priSh)}
+.radar::after{background:conic-gradient(from 0deg,transparent 0 80%,var(--aB) 100%)}
+.mini.on{border-color:var(--aA);background:var(--aC);color:var(--a)}
+.emer{border-color:rgba(255,80,90,.6);background:rgba(255,80,90,.1);color:#ff5a64}
+.ctx i{background:var(--a);box-shadow:0 0 8px var(--a)}
+.fl.now{border-color:var(--aA)} .fl.now .n{border-color:var(--a);color:var(--a)}

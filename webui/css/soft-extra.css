@@ -1,0 +1,25 @@
+:root{--warn:#f2a93b}
+.thm{display:block}
+#qp{display:flex;gap:6px}
+.look{height:56px;padding:0 18px;border-radius:999px;background:var(--bg);box-shadow:var(--upS);color:var(--mid)}
+.look svg{color:var(--a)}
+.ctx .auto{color:var(--a);box-shadow:var(--inS)}
+.ctx .auto.man{color:var(--dim)}
+.hp{border-radius:50%;box-shadow:var(--in)}
+.hp .core{background:var(--bg);box-shadow:var(--up)}
+.kv>div,.loc{border-radius:16px;box-shadow:var(--inS)}
+.chip{box-shadow:var(--upS)}
+.bar.prog{box-shadow:var(--inS);padding:2px} .bar.prog i{background:linear-gradient(90deg,var(--a2),var(--a))}
+.ann span{border-radius:12px;box-shadow:var(--inS);color:var(--dim)}
+.ann .nom{color:var(--ok);text-shadow:0 0 8px rgba(47,191,113,.5)}
+.ann .minor{text-shadow:0 0 8px rgba(242,169,59,.6)} .ann .major{text-shadow:0 0 10px rgba(229,56,59,.7);box-shadow:var(--inS),inset 0 0 0 2px rgba(229,56,59,.4)}
+.lcard{border-radius:22px;background:var(--bg);box-shadow:var(--up)}
+.lcard.on{box-shadow:var(--in)}
+.toast{border-radius:999px;background:var(--bg);box-shadow:var(--up),0 10px 30px rgba(0,0,0,.3);color:var(--tx)}
+.toast b{color:var(--a)}
+.t.ro .k{opacity:.6}
+#d-player .pnl>.t.big{min-height:110px}
+
+.modes button{min-width:82px}
+.comms button{width:72px}
+.dock,.top{gap:16px}

@@ -1,0 +1,251 @@
+/* ================= RESPONSIVE + FILL =================
+   Every look shares these. Panels fill their height (no dead space): grids and flows grow,
+   weighted by how many rows they hold (set in JS as --rows). Real layouts per size, no page zoom. */
+html[data-skin] .pnl>.grid,html[data-skin] .pnl>.flow,html[data-skin] .pnl>.kv{flex:var(--rows,1) 1 auto;min-height:0}
+html[data-skin] .pnl>.grid{min-height:min-content;grid-auto-rows:minmax(var(--tmin,64px),1fr);align-content:stretch}
+html[data-skin] .pnl>.kv{grid-auto-rows:minmax(0,1fr);align-content:stretch}
+html[data-skin] .pnl>.grid>.t{height:auto;min-height:0}
+html[data-skin] .pnl>.grid>*{min-height:var(--tmin,64px)}
+html[data-skin] .pnl>.flow>.fl{flex:1 1 0;min-height:var(--flmin,60px);max-height:132px}
+html[data-skin] .pnl>.stp{flex:0 0 auto}
+html[data-skin] .pnl>.t.big{flex:1 1 0;min-height:96px;max-height:180px}
+html[data-skin] #qp,html[data-skin] #qpp{flex:1 1 auto;justify-content:space-evenly}
+html[data-skin] .rail .meters,html[data-skin] #d-player .meters{flex:1 1 auto;justify-content:space-evenly}
+html[data-skin] .pnl>.loc{flex:0 0 auto}
+html[data-skin] .pnl>.ann{flex:1 1 auto;grid-auto-rows:minmax(40px,1fr);align-content:stretch}
+html[data-skin] .cmw{flex:1 1 0}
+html[data-skin] .radar{flex:0 0 auto}
+html[data-skin] .scr .slot>.pnl{overflow:auto;scrollbar-width:none}
+html[data-skin] .pnl{overflow:visible}
+
+/* every grid track can shrink: content never forces a column wider than its share */
+@media (min-aspect-ratio:1/1) and (min-height:501px){
+  html[data-skin] #d-combat{grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1fr)!important}
+  html[data-skin] #d-flight{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html[data-skin] #d-start{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
+}
+html[data-skin] .fl{grid-template-columns:auto minmax(0,1fr) minmax(84px,auto)}
+html[data-skin] .pnl>.flow{min-height:min-content}
+html[data-skin] .pnl>.flow>.fl{min-height:min-content}
+html[data-skin] .stp{grid-template-columns:minmax(44px,max-content) minmax(40px,auto) minmax(52px,1fr) minmax(40px,auto)!important}
+html[data-skin] .stp>.rb{min-width:40px}
+html[data-skin] .stp b{line-height:1.15}
+html[data-skin] .prow.pp .h{white-space:nowrap;gap:6px;min-width:0}
+html[data-skin] .prow.pp .h .lab{font-size:10px!important;letter-spacing:.06em!important}
+html[data-skin] .prow.pp .h .num{font-size:13px!important}
+
+/* ---- medium iPads, landscape (11", Air, mini) ---- */
+@media (max-width:1260px) and (min-aspect-ratio:1/1){
+  html[data-skin] .app{grid-template-columns:236px minmax(0,1fr)!important;gap:14px!important;padding:14px 16px!important}
+  html[data-skin] .ship{width:210px!important} html[data-skin] .ship b{font-size:18px!important}
+  html[data-skin] .tele div{min-width:96px!important;padding:6px 12px!important} html[data-skin] .tele b{font-size:19px!important}
+  html[data-skin] .seg button{min-width:58px!important}
+  html[data-skin] .ctx small{display:none}
+  html[data-skin] .deck,html[data-skin] .mfds,html[data-skin] .rail{gap:14px!important}
+  html[data-skin] .pnl{padding:14px!important;gap:12px!important}
+  html[data-skin] .grid{gap:10px!important}
+  html[data-skin] .t{padding:10px 12px!important}
+  html[data-skin] .t b{font-size:13px!important}
+  html[data-skin] .bub{transform:scale(.82);margin:-16px auto!important}
+  html[data-skin] .hp{transform:scale(.85);margin:-12px auto!important}
+  html[data-skin] .modes button{min-width:0!important;flex:1}
+  html[data-skin] .modes{flex:1 1 auto}
+  html[data-skin] .comms{flex:1 1 auto;min-width:0}
+  html[data-skin] .comms button{width:auto!important;flex:1 1 0;min-width:44px!important;font-size:9px!important}
+  html[data-skin] .emer{flex:0 0 auto}
+  html[data-skin] .fl b{font-size:12px!important;letter-spacing:.03em!important}
+  html[data-skin] .fl small{font-size:11px!important}
+  html[data-skin] .fl{gap:8px!important;padding-left:10px!important}
+  html[data-skin] .emer{width:92px!important}
+  html[data-skin] .radar{max-width:240px!important}
+  html[data-skin=soft] .cm{width:170px!important;height:170px!important}
+  html[data-skin=mfd] .key{font-size:9px!important;letter-spacing:.06em!important}
+}
+/* radar and 4-across tiles on narrower columns */
+@media (max-width:1260px),(max-height:900px){
+  html[data-skin] .radar{width:min(100%,250px)!important}
+  html[data-skin] .radar button:not(.c){width:82px!important;min-width:0!important;font-size:10px!important;letter-spacing:.06em!important}
+  html[data-skin] .radar .n,html[data-skin] .radar .s{left:calc(50% - 41px)!important}
+  html[data-skin=flight] .radar .n,html[data-skin=flight] .radar .s,html[data-fam=flat] .radar .n,html[data-fam=flat] .radar .s{left:50%!important}
+  html[data-skin] .radar .w,html[data-skin] .radar .e{width:76px!important}
+  html[data-skin] .radar .w{left:-6px!important} html[data-skin] .radar .e{right:-6px!important}
+  html[data-skin] .radar .c{width:22%!important;font-size:10px!important}
+  html[data-skin=mfd] .radar .c{left:39%!important;top:39%!important;height:22%!important}
+  html[data-skin] .stp b{font-size:12px!important;letter-spacing:.02em!important}
+  html[data-skin] .stp{padding-left:10px!important}
+  html[data-skin] .grid.g4 .t{padding:6px 3px!important}
+  html[data-skin] .grid.g4 .t b{font-size:11px!important;letter-spacing:.02em!important}
+  html[data-skin] .grid.g4 .t small{font-size:9px!important;letter-spacing:.06em!important}
+}
+/* ---- short screens (iPad mini landscape, phone landscape) ---- */
+@media (max-height:900px) and (min-aspect-ratio:1/1){
+  html[data-skin] .app{grid-template-rows:48px minmax(0,1fr) 68px!important}
+  html[data-skin] .ctx,html[data-skin] .seg,html[data-skin] .tele div,html[data-skin] .look,html[data-skin] .thm{height:48px!important}
+  html[data-skin] .seg button{height:auto!important}
+  html[data-skin] .thm span{width:36px!important;height:36px!important}
+  html[data-skin] .tele .lab{display:none}
+  html[data-skin]{--tmin:52px;--flmin:52px}
+  html[data-skin] .t{min-height:52px!important}
+  html[data-skin] .t b{font-size:12px!important;letter-spacing:.03em!important}
+  html[data-skin] .fl{min-height:min-content!important;padding-top:4px!important;padding-bottom:4px!important}
+  html[data-skin] .fl .t{min-height:42px!important}
+  html[data-skin] .stp{min-height:56px!important} html[data-skin] .stp .rb{width:46px!important;height:46px!important}
+  html[data-skin] .rb{width:46px!important;height:46px!important}
+  html[data-skin] .dial{transform:scale(.8);margin:-8px auto!important}
+  html[data-skin] .bub{transform:scale(.7);margin:-28px auto!important}
+  html[data-skin] .hp{transform:scale(.7);margin:-26px auto!important}
+  html[data-skin] .pips{height:20px!important}
+  html[data-skin] .mini{height:42px!important}
+  html[data-skin] .modes button svg,html[data-skin] .comms button svg{width:18px;height:18px}
+  html[data-skin] .radar{max-width:230px!important}
+  html[data-skin] .radar button{height:42px!important}
+  html[data-skin=soft] .cm{width:140px!important;height:140px!important}
+  html[data-skin=mfd] .mfd{grid-template-rows:38px minmax(0,1fr) 38px!important}
+  /* rail: power rows go label-over-pips between the buttons, bubble shrinks */
+  html[data-skin] .prow.pp{grid-template-columns:44px minmax(0,1fr) 44px!important;grid-template-rows:auto auto;row-gap:4px!important;column-gap:10px!important}
+  html[data-skin] .prow.pp .h{grid-column:2;grid-row:1}
+  html[data-skin] .prow.pp .rb:first-of-type{grid-column:1;grid-row:1/3}
+  html[data-skin] .prow.pp .rb:last-of-type{grid-column:3;grid-row:1/3}
+  html[data-skin] .prow.pp .pips{grid-column:2;grid-row:2}
+  html[data-skin] .prow .rb{width:44px!important;height:44px!important}
+  html[data-skin] #qp .dial{transform:scale(.72);margin:-12px auto!important}
+  html[data-skin] .rail .bub{transform:scale(.6);margin:-40px auto!important}
+  html[data-skin] .rail .pnl{padding:12px 14px!important;gap:8px!important}
+  html[data-skin] .rail .meters{gap:6px!important}
+  html[data-skin] .rail .two{gap:8px!important}
+  html[data-skin] .mini{height:40px!important;font-size:10px!important;letter-spacing:.08em!important}
+}
+/* ---- portrait tablets ---- */
+@media (max-aspect-ratio:1/1) and (min-width:700px){
+  html[data-skin] .app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:14px!important;padding:14px 16px!important}
+  html[data-skin=lagoon] .app{height:calc(100vh - 20px)!important}
+  html[data-skin] .top{flex-wrap:wrap;row-gap:12px}
+  html[data-skin] .ship{width:auto!important;flex:1 1 auto}
+  html[data-skin] .tele{order:5;margin-left:0!important;flex:1 1 100%}
+  html[data-skin] .tele div{flex:1}
+  html[data-skin] .rail{flex-direction:row!important}
+  html[data-skin] .rail .pnl{flex:1 1 0!important}
+  html[data-skin] .rail .pnl:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:18px}
+  html[data-skin] .rail .pnl:first-child>.lab{grid-column:1/-1}
+  html[data-skin] .rail .pnl:first-child .meters{align-self:center;justify-self:stretch;width:100%}
+  html[data-skin] .rail .bub{margin:0!important}
+  html[data-skin] #qp{flex-direction:row!important;justify-content:space-around}
+  html[data-skin] #qp .prow{grid-template-columns:1fr!important;justify-items:center;row-gap:8px}
+  html[data-skin] #qp .prow .rb:first-child{order:3}
+  html[data-skin] #qp .prow{display:grid;grid-template-columns:repeat(2,auto)!important}
+  html[data-skin] #qp .prow .dial{grid-column:1/-1;order:-1}
+  html[data-skin] .rail .pnl .two{margin-top:12px!important}
+  html[data-skin] .rail{align-items:stretch}
+  html[data-skin] #qpp{justify-content:flex-start!important;gap:10px!important}
+  html[data-skin] .rail .bub{transform:none;margin:0 6px!important}
+  html[data-skin] .rail .pnl:first-child{grid-template-rows:auto minmax(0,1fr)!important;align-items:center}
+  html[data-skin] .rail .pnl{padding:14px 16px!important;gap:10px!important}
+  html[data-skin] #main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  html[data-skin] .deck{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr)}
+  html[data-skin] .deck>.pnl:nth-child(3){grid-column:1/-1}
+  html[data-skin] #d-start{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-skin] .deck>.pnl:nth-child(3)>.grid.g2{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html[data-skin] .mfds{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(560px,1fr)}
+  html[data-skin] .mfd:nth-child(3){grid-column:1/-1}
+  html[data-skin] .dock{flex-wrap:wrap;row-gap:12px}
+  html[data-skin] .modes{flex:1 1 100%}
+  html[data-skin] .modes button{flex:1;min-width:0!important;min-height:68px}
+  html[data-skin] .comms{margin-left:0!important;flex:1}
+  html[data-skin] .comms button{flex:1;width:auto!important;min-height:64px}
+}
+/* ---- phones, portrait ---- */
+@media (max-width:699px),(max-height:500px){
+  html[data-skin]{--tmin:56px;--flmin:56px}
+  html[data-skin] body{overflow:auto}
+  html[data-skin] .app{height:auto!important;min-height:100vh;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;gap:10px!important;padding:10px 10px 96px!important}
+  html[data-skin=lagoon] .app{margin:0!important;border-radius:0!important}
+  html[data-skin] .top{flex-wrap:wrap;gap:8px!important}
+  html[data-skin] .ship{width:auto!important;flex:1 1 100%} html[data-skin] .ship b{font-size:18px!important}
+  html[data-skin] .ctx{flex:1 1 auto;height:48px!important;padding:0 12px!important}
+  html[data-skin] .ctx small{display:none}
+  html[data-skin] .seg{height:48px!important} html[data-skin] .top .seg button{min-width:48px!important;height:auto!important}
+  html[data-skin] .tele{flex:1 1 100%;margin:0!important;gap:8px!important} html[data-skin] .tele div{flex:1;min-width:0!important;height:48px!important;padding:4px 10px!important}
+  html[data-skin] .tele b{font-size:17px!important}
+  html[data-skin] .look,html[data-skin] .thm{height:48px!important}
+  html[data-skin] .thm span{width:36px!important;height:36px!important}
+  html[data-skin] .rail{flex-direction:column!important;gap:10px!important}
+  html[data-skin] .rail .pnl:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px}
+  html[data-skin] .rail .pnl:first-child>.lab{grid-column:1/-1}
+  html[data-skin] .rail .bub{transform:scale(.62);margin:-34px -34px!important}
+  html[data-skin] .rail .meters{align-self:center}
+  html[data-skin] .rail .meter{grid-template-columns:52px 1fr 38px!important}
+  html[data-skin] .deck,html[data-skin] #d-start{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html[data-skin] .pnl{padding:12px!important}
+  html[data-skin] .mfds{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(560px,auto)}
+  html[data-skin] .key{font-size:9px!important;letter-spacing:.04em!important}
+  html[data-skin] .dock{position:fixed;left:0;right:0;bottom:0;z-index:4;flex-direction:column;gap:6px!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -10px 24px rgba(0,0,0,.35)}
+  html[data-skin=lagoon] .dock{background:#061416}
+  html[data-skin=mfd] .dock{background:#0b0e11}
+  html[data-skin] .modes{width:100%;padding:4px!important}
+  html[data-skin] .modes button{flex:1;min-width:0!important;font-size:8px!important;letter-spacing:.02em!important;padding:6px 0!important;min-height:50px}
+  html[data-skin] .comms{display:none!important}
+  html[data-skin] .top{order:0} html[data-skin] #main{order:1} html[data-skin] .rail{order:2}
+  html[data-skin] .emer{position:fixed;right:10px;top:10px;width:48px!important;height:48px;font-size:0!important;padding:0}
+  html[data-skin] .emer svg{width:22px;height:22px}
+  html[data-skin] .look{margin-right:0!important} html[data-skin] #openSetup{margin-right:58px!important}
+  html[data-skin] .thm{display:none!important}
+  html[data-skin] .ship{flex:1 1 auto!important;order:0}
+  html[data-skin] .look{order:1} html[data-skin] .thm{order:2}
+  html[data-skin] .top .ctx{flex:1 1 160px!important;min-width:0!important;width:auto!important}
+  html[data-skin] .top .seg{flex:0 0 auto!important}
+  html[data-skin] .ctx{order:3} html[data-skin] .seg{order:4} html[data-skin] .tele{order:5}
+  html[data-skin] .t b{font-size:13px!important}
+  html[data-skin] .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-skin] .radar{max-width:260px!important}
+  html[data-skin=soft] .cm{width:170px!important;height:170px!important}
+  html[data-skin] .pcols{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html[data-skin] .covers,html[data-skin] .looks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  html[data-skin] .sheet{margin-bottom:76px!important;max-height:calc(100vh - 100px);overflow:auto}
+  html[data-skin] .cov{height:130px!important}
+}
+
+/* ---- phones, landscape: two columns, page scrolls, dock pinned ---- */
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  html[data-skin] .top{flex-wrap:nowrap}
+  html[data-skin] .ship{flex:0 0 auto}
+  html[data-skin] .tele{flex:1 1 auto}
+  html[data-skin] .rail{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-skin] .deck,html[data-skin] #d-start,html[data-skin] #d-combat,html[data-skin] #d-flight,html[data-skin] .mfds{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-skin] .deck>.pnl:nth-child(3),html[data-skin] .mfd:nth-child(3){grid-column:1/-1}
+  html[data-skin] .dock{flex-direction:row}
+  html[data-skin] .app{padding-bottom:76px!important}
+  html[data-skin] #openSetup{margin-right:0!important}
+  html[data-skin] .emer{position:static;flex:0 0 64px;height:auto;align-self:stretch}
+  html[data-skin] .tele{gap:6px!important} html[data-skin] .tele div{padding:4px 8px!important}
+  html[data-skin] .tele b{font-size:15px!important;white-space:nowrap} html[data-skin] .tele b small,html[data-skin] .tele b span{font-size:10px!important}
+  html[data-skin] .ctx small{display:none}
+}
+/* ---- older / smaller landscape iPads (9.7", 10.2", free resizing below 1100) ---- */
+@media (max-width:1100px) and (min-aspect-ratio:1/1) and (min-height:501px){
+  html[data-skin] .app{grid-template-columns:208px minmax(0,1fr)!important;gap:10px!important;padding:10px 12px!important}
+  html[data-skin] .deck,html[data-skin] .mfds,html[data-skin] .rail{gap:10px!important}
+  html[data-skin] .pnl{padding:12px!important;gap:10px!important}
+  html[data-skin] .grid{gap:8px!important}
+  html[data-skin] .t{padding:8px 9px!important}
+  html[data-skin] .t b{font-size:11px!important;letter-spacing:.02em!important}
+  html[data-skin] .t small{font-size:9px!important;letter-spacing:.06em!important}
+  html[data-skin] .stp{gap:4px!important;padding:0 6px 0 10px!important}
+  html[data-skin] .stp .rb{width:40px!important;height:40px!important}
+  html[data-skin] .stp .v{font-size:20px!important}
+  html[data-skin] .prow.pp{grid-template-columns:40px minmax(0,1fr) 40px!important;column-gap:8px!important}
+  html[data-skin] .prow .rb{width:40px!important;height:40px!important}
+  html[data-skin] .rail .bub{transform:scale(.56);margin:-44px auto!important}
+  html[data-skin] .pnl>.lab em{display:none}
+  html[data-skin] .ship{width:auto!important} html[data-skin] .ship b{font-size:16px!important}
+  html[data-skin] .tele div{min-width:0!important;padding:6px 10px!important} html[data-skin] .tele b{font-size:17px!important}
+  html[data-skin] .seg button{min-width:48px!important}
+  html[data-skin] .modes button{font-size:9px!important;letter-spacing:.04em!important}
+  html[data-skin] #qp .prow{grid-template-columns:40px minmax(0,1fr) 40px!important;gap:6px!important}
+  html[data-skin] #qp .dial{margin:-12px -12px!important}
+  html[data-skin] .radar .w,html[data-skin] .radar .e{width:70px!important;font-size:9px!important}
+  html[data-skin] .radar .c{width:20%!important;font-size:9px!important}
+  html[data-skin=mfd] .radar .c{left:40%!important;top:40%!important;height:20%!important}
+  html[data-skin] .prow.pp .h .lab{font-size:9px!important;letter-spacing:.03em!important}
+  html[data-skin] .prow.pp .h .num{font-size:12px!important}
+  html[data-skin] .emer{width:80px!important;font-size:10px!important}
+}
