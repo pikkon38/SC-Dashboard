@@ -642,7 +642,7 @@ class ShipView {
       this.ph = prog(S3_HULL_VS, S3_HULL_FS); this.pl = prog(S3_LINE_VS, S3_LINE_FS); this.ps = prog(S3_SH_VS, S3_SH_FS);
     }catch(e){ console.warn("3D ship view:", e); this.ok = false; return; }
     this.sph = this.buf(s3Sphere()); this.sphN = s3Sphere().length / 3;
-    this.yaw = o.yaw ?? -.7; this.pitch = .38; this.spin = o.spin ?? 1; this.zoom = 1;
+    this.yaw = o.yaw ?? -.7; this.pitch = .38; this.spin = o.spin ?? 1; this.zoom = o.zoom ?? 1;
     this.type = null; this.st = {faces: null, level: null, health: null, ann: {}, on: true};
     this.hit = [0, 0, 0, 0]; this.rip = [0, 0, 1]; this.ripT = 9; this.flash = 0;
     this.cols = null; this.colT = 0; this.last = 0; this.dirty = true;
@@ -669,7 +669,8 @@ class ShipView {
     this.cv.addEventListener("pointerdown", e => { pd = {x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch}; this.cv.setPointerCapture(e.pointerId); this.held = true; });
     this.cv.addEventListener("pointermove", e => { if(!pd) return;
       this.yaw = pd.yaw - (e.clientX - pd.x) * .01; this.pitch = Math.max(-1.2, Math.min(1.3, pd.pitch + (e.clientY - pd.y) * .008)); this.kick(); });
-    const up = () => { pd = null; this.held = false; this.idleAt = performance.now(); };
+    const up = e => { if(pd && e.type === "pointerup" && Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 6) this.onTap?.();
+      pd = null; this.held = false; this.idleAt = performance.now(); };
     this.cv.addEventListener("pointerup", up); this.cv.addEventListener("pointercancel", up);
     this.cv.style.touchAction = "none";
   }
@@ -779,7 +780,7 @@ class ShipView {
       gl.uniform3fv(P.u.uRip, this.rip); gl.uniform1f(P.u.uRipT, Math.min(this.ripT, 5));
       // Far side first, then the near side fainter so the ship stays readable through it.
       gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); gl.uniform1f(P.u.uFront, 1); gl.drawArrays(gl.TRIANGLES, 0, this.sphN);
-      gl.cullFace(gl.BACK); gl.uniform1f(P.u.uFront, this.big ? .4 : .55); gl.drawArrays(gl.TRIANGLES, 0, this.sphN);
+      gl.cullFace(gl.BACK); gl.uniform1f(P.u.uFront, this.big ? .22 : .55); gl.drawArrays(gl.TRIANGLES, 0, this.sphN);
       gl.disable(gl.CULL_FACE);
       u3.forEach(l => l != null && gl.disableVertexAttribArray(l));
       gl.depthMask(true);
@@ -791,7 +792,7 @@ class ShipView {
 // Per-ship override of the stand-in model, keyed by class name. "auto" = guess from the name.
 const S3_ALL = {...S3_SHIPS, ...S3_TYPES};
 const s3Over = store.get("ship3dType", {});
-let s3On = store.get("ship3d", true), s3Rail = null, s3Big = null, s3Cls = "", s3Log = [];
+let s3On = store.get("ship3d", true), s3Rail = null, s3Big = null, s3Main = null, s3Cls = "", s3Log = [];
 const S3_SYS = [["thr", "Thrusters"], ["wpn", "Weapons"], ["shld", "Shields"], ["pwr", "Power"], ["cool", "Coolers"], ["qdrv", "Quantum drive"], ["radr", "Radar"]];
 const s3Type = () => { const v = tv("vehicle.state"); const o = s3Over[s3Cls]; return o && S3_ALL[o] ? o : s3TypeFor(s3Cls, v?.type); };
 
@@ -803,6 +804,16 @@ function s3Setup(){
     if(!s3Rail.ok){ host.remove(); s3Rail = null; }
   }
   if(!s3On && s3Rail){ s3Rail.host.remove(); s3Rail = null; }
+  // The big view on the right of the Flight screen. While it's on screen the rail's small bubble steps aside.
+  const st = $("#s3pStage");
+  if(s3On && !s3Main && st){
+    s3Main = new ShipView(st, {big: true, drag: true, spin: .5, zoom: 1.22});
+    if(!s3Main.ok){ s3Main.cv?.remove(); s3Main = null; }
+    else { s3Main.onTap = () => s3Open();
+      if("IntersectionObserver" in window) new IntersectionObserver(es => root.classList.toggle("s3vis", !!s3Main && es.some(e => e.isIntersecting))).observe(st); }
+  }
+  if(!s3On && s3Main){ s3Main.cv.remove(); s3Main = null; root.classList.remove("s3vis"); }
+  root.classList.toggle("s3en", !!s3Main);
   bub?.classList.toggle("s3d", !!s3Rail && !!tv("vehicle.state"));
   $("#s3Toggle") && ($("#s3Toggle").checked = s3On);
 }
@@ -830,6 +841,17 @@ function s3Paint(){
   $("#s3Auto").textContent = "Auto: " + S3_ALL[s3TypeFor(s3Cls, v?.type)].label;
 }
 let s3Prev = null;
+// The Flight screen's ship panel: name, hull and shield faces under the model, and the last hit.
+function s3PaintMain(v){
+  if(!s3Main) return;
+  const sh = v?.shields, fl = sh?.faces || [], names = fl.length === 4 ? ["Front", "Back", "Left", "Right"] : fl.length === 2 ? ["Front", "Back"] : ["Shield"];
+  const cls = f => f == null ? "" : f <= .25 ? "bad" : f <= .5 ? "warn" : "";
+  $("#s3pName").textContent = v ? v.name || v.class_name : "no data";
+  const cells = [["Hull", v?.health, true], ...(fl.length ? fl.map((f, i) => [names[i], f]) : [["Shield", sh?.level]])];
+  $("#s3pK").innerHTML = cells.map(([l, f, hull]) => `<div class="${cls(f)}${hull ? " hull" : ""}"><span class="lab">${l}</span><b class="num">${f == null ? "—" : Math.round(f * 100) + (hull ? "%" : "")}</b></div>`).join("");
+  const h = s3Log[0];
+  $("#s3pLog").innerHTML = h ? `<span class="num">${h.t}</span>${esc(h.txt)}` : `<span class="none">${v ? "No hits yet" : "Board a ship to see it here"}</span>`;
+}
 function s3Live(){
   const v = tv("vehicle.state");
   const cls = v?.class_name || "";
@@ -853,8 +875,8 @@ function s3Live(){
   s3Prev = s;
   $(".rail .bub")?.classList.toggle("s3d", !!s3Rail && !!v);
   const t = s3Type();
-  for(const view of [s3Rail, s3Big]) if(view?.ok){ view.setType(t); view.update(s); }
-  s3Paint();
+  for(const view of [s3Rail, s3Big, s3Main]) if(view?.ok){ view.setType(t); view.update(s); }
+  s3Paint(); s3PaintMain(v);
 }
 if($("#s3")){
   s3Setup();

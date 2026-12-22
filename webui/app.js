@@ -977,7 +977,7 @@ let cur = null, auto = true, gameCtx = null;
 function show(d){
   if(!$("#d-" + d)) return false;
   if(d === cur) return true;
-  const dir = cur ? Math.sign(ORDER.indexOf(d) - ORDER.indexOf(cur)) : 0; cur = d;
+  const dir = cur ? Math.sign(ORDER.indexOf(d) - ORDER.indexOf(cur)) : 0; cur = d; root.dataset.deck = d;
   const deck = $("#d-" + d); deck.style.setProperty("--dir", dir);
   deck.querySelectorAll(".pnl").forEach((p, i) => { p.style.setProperty("--pi", i); p.querySelectorAll(".t,.fl,.stp,.cm,.radar,.kv>div,.loc").forEach((t, j) => t.style.setProperty("--ti", j)); });
   $$(".deck").forEach(x => x.classList.toggle("on", x === deck)); $$("#modes button").forEach(b => b.classList.toggle("on", b.dataset.d === d)); thumb($("#modes"));
@@ -1004,11 +1004,11 @@ function followGame(){
   if(changed && !auto) setAuto(true);
   if(auto && d !== cur){ show(d); if(changed && !first) toast(`→ <b>${CTX[d]}</b>`); }
 }
-const TITLE = {VITALS:"VITALS", SUIT:"SURROUND", ACT:"ACTIONS", SYS:"SYSTEMS", GEAR:"GEAR", CABIN:"CABIN", START:"STARTUP", BYG:"PRE-FLT",
+const TITLE = {SHIP3D:"SHIP", VITALS:"VITALS", SUIT:"SURROUND", ACT:"ACTIONS", SYS:"SYSTEMS", GEAR:"GEAR", CABIN:"CABIN", START:"STARTUP", BYG:"PRE-FLT",
   ASSIST:"ASSIST", LANDING:"LANDING", VIEW:"VIEW", DEFEND:"DEFEND", TARGET:"TARGET", WPNS:"WEAPONS", LASER:"LASER", MODS:"MODULES", SCAN:"SCAN",
   HEADS:"HEADS", BEAM:"BEAM", GIMB:"GIMBAL"};
-const CATS = [["PLYR", ["VITALS", "SUIT", "ACT"]], ["SHIP", ["START", "BYG", "SYS", "GEAR", "CABIN"]], ["FLT", ["ASSIST", "LANDING", "VIEW"]], ["CBT", ["DEFEND", "TARGET", "WPNS"]], ["MINE", ["LASER", "MODS", "SCAN"]], ["SALV", ["HEADS", "BEAM", "GIMB"]]];
-const DECKP = {player:["VITALS", "SUIT", "ACT"], ship:["SYS", "GEAR", "CABIN"], start:["START", "BYG", "SYS"], flight:["ASSIST", "LANDING", "VIEW"],
+const CATS = [["PLYR", ["VITALS", "SUIT", "ACT"]], ["SHIP", ["START", "BYG", "SYS", "GEAR", "CABIN"]], ["FLT", ["ASSIST", "LANDING", "SHIP3D", "VIEW"]], ["CBT", ["DEFEND", "TARGET", "WPNS"]], ["MINE", ["LASER", "MODS", "SCAN"]], ["SALV", ["HEADS", "BEAM", "GIMB"]]];
+const DECKP = {player:["VITALS", "SUIT", "ACT"], ship:["SYS", "GEAR", "CABIN"], start:["START", "BYG", "SYS"], flight:["ASSIST", "LANDING", "SHIP3D"],
   combat:["DEFEND", "TARGET", "WPNS"], mining:["LASER", "MODS", "SCAN"], salvage:["HEADS", "BEAM", "GIMB"]};
 const catOfPage = p => CATS.find(c => c[1].includes(p))[0];
 const homes = new Map(); $$("main [data-page]").forEach(p => { const c = document.createComment(p.dataset.page); p.before(c); homes.set(p, c); });
