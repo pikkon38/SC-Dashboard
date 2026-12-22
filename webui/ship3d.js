@@ -123,10 +123,11 @@ function s3Mesh(){
     // Cylinder along z (engines, gun barrels, pods), l = half length, r at the back, r2 at the front.
     // Thruster parts get a recessed nozzle at the back.
     // axis: "y" stands it upright (turret rings, domes), with the "front" end on top.
+    // axis: "x" lays it sideways (wheels, axles), with the "front" end to the right.
     cyl(x, y, z, r, l, p, o = {}){
-      const n = Math.max(o.n ?? 20, 12), r2 = o.r2 ?? r, up = o.axis === "y";
-      const T = v => up ? [v[0], y + (v[2] - z), z - (v[1] - y)] : v;
-      const TN = v => up ? [v[0], v[2], -v[1]] : v;
+      const n = Math.max(o.n ?? 20, 12), r2 = o.r2 ?? r, up = o.axis === "y" || o.axis === "x", sx = o.axis === "x";
+      const T = v => sx ? [x + (v[2] - z), v[1], z - (v[0] - x)] : up ? [v[0], y + (v[2] - z), z - (v[1] - y)] : v;
+      const TN = v => sx ? [v[2], v[1], -v[0]] : up ? [v[0], v[2], -v[1]] : v;
       const ring2 = (rr, zz) => { const a = [];
         for(let i = 0; i < n; i++){ const t = i / n * Math.PI * 2; a.push(T([x + Math.cos(t) * rr, y + Math.sin(t) * rr, zz])); } return a; };
       const bv = Math.min(r, r2, l) * .18;  // small rounded lip at each end
