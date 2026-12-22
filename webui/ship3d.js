@@ -457,7 +457,7 @@ const S3_SHIPS = {
     });
     M.box(0, -.65, -1, .9, .2, 2, S3P.pwr); M.box(0, .75, -3.5, .7, .2, 1.2, S3P.qdrv);
   }},
-  ironclad: {label: "Drake Ironclad", match: /ironclad/, colors: ["#7a7e82", "#2e3033", "#d8a020"], build(M){
+  ironclad: {label: "Drake Ironclad", match: /ironclad/, colors: ["#8e9296", "#303235", "#d8a020"], build(M){
     // Long flat cargo slab, split bow with two prongs, superstructure aft, three big engines on top.
     M.box(0, 0, -6, 18, 3.2, 44, S3P.hull);                                                        // cargo slab
     M.mirror(() => {
@@ -473,6 +473,13 @@ const S3_SHIPS = {
     M.box(15.5, 6, -42, 4, 3, 9, S3P.radr, {fw: .7});                                           // bridge pod
     M.with("dark", () => { for(const x of [-10, 0, 10]) M.cyl(x, 8.5, -45, 3.6, 12, S3P.thr, {n: 24, r2: 3.2}); });       // engines
     M.cyl(0, 4, 10, 1.6, .4, S3P.wpn, {n: 12}); M.cyl(0, 4, -12, 1.6, .4, S3P.wpn, {n: 12});
+    // Deck detail: cargo grid hatches, two loading cranes, armour ribs down the flanks.
+    M.with("dark", () => { for(const z of [20, 4, -12]) for(const x of [-8, 8]) M.box(x, 3.35, z, 6, .2, 6, S3P.hull); });
+    M.mirror(() => {
+      M.box(13, 5.5, 22, .8, 2.5, .8, S3P.hull); M.bar([13, 7.8, 22], [6, 7.8, 14], .9, .4, S3P.hull);
+      for(const z of [30, 18, 6, -6, -18, -30]) M.box(18.3, .2, z, .6, 2.8, 1.2, S3P.hull);
+      M.with("stripe", () => M.box(18.2, 2.4, 0, .3, .3, 38, S3P.hull));
+    });
     M.box(0, 7.2, -22, 3, .8, 4, S3P.qdrv); M.box(-12, 7.2, -22, 1.5, .8, 6, S3P.shld);
   }},
   liberator: {label: "Anvil Liberator", match: /liberator/, colors: ["#9a8462", "#3e352b", "#d07a2a"], build(M){
