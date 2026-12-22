@@ -135,7 +135,7 @@ class Sim:
                              else T.VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED)
 
             v = f.vehicle.state
-            v.name, v.class_name, v.manufacturer = "Kruger L-22 Alpha Wolf", "KRIG_L22_AlphaWolf", "Kruger Intergalactic"
+            v.name, v.class_name, v.manufacturer = SHIP
             v.type = T.VEHICLE_TYPE_SPACESHIP
             v.lights_enabled = s["lights"]
             v.doors.open_state = T.VehicleDoorState.DOOR_OPEN_STATE_OPENED if s["doors"] else T.VehicleDoorState.DOOR_OPEN_STATE_CLOSED
@@ -315,11 +315,19 @@ def serve(port, passphrase):
     return server, sim
 
 
+# Name, class name and maker of the ship the fake game puts you in (--ship CLASS changes it).
+SHIP = ("Kruger L-22 Alpha Wolf", "KRIG_L22_AlphaWolf", "Kruger Intergalactic")
+
+
 def main():
+    global SHIP
     ap = argparse.ArgumentParser(description="Fake Star Citizen telemetry service")
+    ap.add_argument("--ship", help="class name of the ship to fly, e.g. ANVL_Lightning_F8C")
     ap.add_argument("--port", type=int, default=2942)
     ap.add_argument("--passphrase", default="demo")
     a = ap.parse_args()
+    if a.ship:
+        SHIP = (a.ship.replace("_", " "), a.ship, "")
     server, _ = serve(a.port, a.passphrase)
     print(f"Fake Star Citizen telemetry on 127.0.0.1:{a.port}, passphrase '{a.passphrase}'. Ctrl+C to stop.")
     try:

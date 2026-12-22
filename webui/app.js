@@ -242,6 +242,7 @@ function connectLive(){
 }
 
 function onGameEvent(kind){
+  voiceEvent(kind);
   if(kind === "actor_dead"){ setDead("dead"); if(sd) setSD(false, true); }
   else if(kind === "actor_downed") setDead("downed");
   else if(kind === "actor_respawn" || kind === "actor_spawn" || kind === "actor_enter_seat") setDead(null);
@@ -933,6 +934,8 @@ function paintLive(){
   const ps = JSON.stringify([tv("vehicle.state.power"), tv("vehicle.state.quantum_travel.state")]);
   if(ps !== lastPower){ lastPower = ps; render(); } else paintScreens();
   followGame();
+  extrasLive();
+  try{ s3Live(); }catch(e){ console.warn("3D ship", e); }
 }
 function paintPlayer(a){
   const vt = a?.vitals || {}, st = a?.state || {}, env = a?.environment || {};
@@ -974,7 +977,7 @@ let cur = null, auto = true, gameCtx = null;
 function show(d){
   if(!$("#d-" + d)) return false;
   if(d === cur) return true;
-  const dir = cur ? Math.sign(ORDER.indexOf(d) - ORDER.indexOf(cur)) : 0; cur = d;
+  const dir = cur ? Math.sign(ORDER.indexOf(d) - ORDER.indexOf(cur)) : 0; cur = d; root.dataset.deck = d;
   const deck = $("#d-" + d); deck.style.setProperty("--dir", dir);
   deck.querySelectorAll(".pnl").forEach((p, i) => { p.style.setProperty("--pi", i); p.querySelectorAll(".t,.fl,.stp,.cm,.radar,.kv>div,.loc").forEach((t, j) => t.style.setProperty("--ti", j)); });
   $$(".deck").forEach(x => x.classList.toggle("on", x === deck)); $$("#modes button").forEach(b => b.classList.toggle("on", b.dataset.d === d)); thumb($("#modes"));
@@ -989,22 +992,23 @@ function paintCtx(){
   $("#ctxT").textContent = CTX[d] || "";
   $("#ctxS").textContent = d ? ctxSub(d) : "";
 }
-function setAuto(on){ if(auto === on) return; auto = on; const t = $("#autoTag"); t.textContent = on ? "AUTO" : "MANUAL"; t.classList.toggle("man", !on); bump(t); }
+function setAuto(on){ if(auto === on) return; auto = on; const t = $("#autoTag"); t.textContent = pinned ? "PINNED" : on ? "AUTO" : "MANUAL"; t.classList.toggle("man", !on || !!pinned); bump(t); }
 // A manual pick holds until the game state changes, then the screens follow the game again.
 function followGame(){
   const d = gameDeck();
   if(d == null){ paintCtx(); return; }
   const changed = d !== gameCtx, first = gameCtx == null; gameCtx = d;
   paintCtx();
+  if(pinned) return;  // this screen was pinned to one deck
   if(!store.get("autoView", true)) return;
   if(changed && !auto) setAuto(true);
   if(auto && d !== cur){ show(d); if(changed && !first) toast(`→ <b>${CTX[d]}</b>`); }
 }
-const TITLE = {VITALS:"VITALS", SUIT:"SURROUND", ACT:"ACTIONS", SYS:"SYSTEMS", GEAR:"GEAR", CABIN:"CABIN", START:"STARTUP", BYG:"PRE-FLT",
+const TITLE = {SHIP3D:"SHIP", VITALS:"VITALS", SUIT:"SURROUND", ACT:"ACTIONS", SYS:"SYSTEMS", GEAR:"GEAR", CABIN:"CABIN", START:"STARTUP", BYG:"PRE-FLT",
   ASSIST:"ASSIST", LANDING:"LANDING", VIEW:"VIEW", DEFEND:"DEFEND", TARGET:"TARGET", WPNS:"WEAPONS", LASER:"LASER", MODS:"MODULES", SCAN:"SCAN",
   HEADS:"HEADS", BEAM:"BEAM", GIMB:"GIMBAL"};
-const CATS = [["PLYR", ["VITALS", "SUIT", "ACT"]], ["SHIP", ["START", "BYG", "SYS", "GEAR", "CABIN"]], ["FLT", ["ASSIST", "LANDING", "VIEW"]], ["CBT", ["DEFEND", "TARGET", "WPNS"]], ["MINE", ["LASER", "MODS", "SCAN"]], ["SALV", ["HEADS", "BEAM", "GIMB"]]];
-const DECKP = {player:["VITALS", "SUIT", "ACT"], ship:["SYS", "GEAR", "CABIN"], start:["START", "BYG", "SYS"], flight:["ASSIST", "LANDING", "VIEW"],
+const CATS = [["PLYR", ["VITALS", "SUIT", "ACT"]], ["SHIP", ["START", "BYG", "SYS", "GEAR", "CABIN"]], ["FLT", ["ASSIST", "LANDING", "SHIP3D", "VIEW"]], ["CBT", ["DEFEND", "TARGET", "WPNS"]], ["MINE", ["LASER", "MODS", "SCAN"]], ["SALV", ["HEADS", "BEAM", "GIMB"]]];
+const DECKP = {player:["VITALS", "SUIT", "ACT"], ship:["SYS", "GEAR", "CABIN"], start:["START", "BYG", "SYS"], flight:["ASSIST", "LANDING", "SHIP3D"],
   combat:["DEFEND", "TARGET", "WPNS"], mining:["LASER", "MODS", "SCAN"], salvage:["HEADS", "BEAM", "GIMB"]};
 const catOfPage = p => CATS.find(c => c[1].includes(p))[0];
 const homes = new Map(); $$("main [data-page]").forEach(p => { const c = document.createComment(p.dataset.page); p.before(c); homes.set(p, c); });
@@ -1132,6 +1136,7 @@ document.addEventListener("click", async e => {
     return;
   }
   if(d.d !== undefined && t.closest("#modes")){ if(show(d.d) && store.get("autoView", true) && gameCtx && d.d !== gameCtx) setAuto(false); else if(d.d === gameCtx) setAuto(true); return; }
+  if(t.id === "ctx" && pinned){ setPin(""); toast("Unpinned: following the game again"); return; }
   if(t.id === "ctx"){ setAuto(true); if(gameCtx && gameCtx !== cur) show(gameCtx); toast(gameCtx ? "Following the game again" : "Waiting for the game: turn on live telemetry for automatic screens"); return; }
   if(t.closest(".vt")) return;  // pips: handled by the drag code
   if(d.skin){ setSkin(d.skin); return; }
@@ -1288,7 +1293,8 @@ setTheme(qs.get("theme") || store.get("lookTheme", "dark"));
 setSkin(qs.get("skin") || store.get("look", "soft"));
 setAccent(store.get("accent", "auto"));
 buildPower(); fillProfile(); paintSD();
-show(qs.get("d") || store.get("lastDeck", "flight"));
+show(pinned || qs.get("d") || store.get("lastDeck", "flight"));
+if(pinned){ auto = false; paintPin(); }
 addEventListener("beforeunload", () => store.set("lastDeck", cur));
 paintLive(); weigh();
 requestAnimationFrame(() => drawIn($(".rail")));
