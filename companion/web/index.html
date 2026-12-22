@@ -4459,6 +4459,134 @@ const S3_SHIPS = {
     });
     M.box(0, -.6, 0, .5, .07, 1.0, S3P.pwr); M.box(0, .6, -2.4, .3, .07, .5, S3P.qdrv);
   }},
+
+  /* ---------- Batch 3 ---------- */
+  redeemer: {label: "Aegis Redeemer", match: /redeemer/, colors: ["#8e9398", "#2f3338", "#c8322a"], build(M){
+    // Gunship: thick body with a turret disc on each flank, slim tail boom with an X tail, engine pods on struts.
+    M.loft([[-4.4, .3, .3, .5], [-2.5, .55, .45, .35], [-.5, .65, .7, .1], [1.0, 1.05, .8, 0], [2.5, .85, .7, -.05], [3.6, .6, .5, -.15], [4.45, .2, .18, -.25]], S3P.hull, {k: .7});
+    M.with("glass", () => M.loft([[2.6, .35, .2, .6], [3.6, .35, .22, .4], [4.3, .15, .1, .05]], S3P.radr, {k: .6}));
+    M.with("dark", () => { M.cyl(0, .85, 0, .45, .15, S3P.wpn, {axis: "y"}); M.cyl(0, -.85, 3.0, .4, .15, S3P.wpn, {axis: "y"}); });
+    M.mirror(() => {
+      M.with("dark", () => M.cyl(1.0, 0, .9, .5, .12, S3P.shld, {axis: "y", n: 24}));
+      M.box(1.75, 0, -.35, .25, .78, 1.7, S3P.thr);
+      M.cyl(1.75, .35, -2.1, .2, .1, S3P.thr); M.cyl(1.75, -.35, -2.1, .2, .1, S3P.thr);
+      M.bar([.9, 0, .4], [1.6, 0, .2], .5, .12, S3P.hull); M.bar([.9, 0, -1.2], [1.6, 0, -1.2], .5, .12, S3P.hull);
+      for(const s of [1, -1]) M.plate([[.3, .2 * s, -2.9], [1.3, 1.3 * s, -3.9], [1.3, 1.3 * s, -4.4], [.3, .2 * s, -4.1]], .06, S3P.shld);
+      M.with("stripe", () => M.box(.67, .3, 1.8, .03, .08, .9, S3P.hull));
+      M.box(.6, -.3, 2.4, .2, .15, .5, S3P.cool);
+    });
+    M.box(0, -.75, 1.0, .4, .07, .9, S3P.pwr); M.box(0, .75, -1.5, .25, .07, .6, S3P.qdrv);
+  }},
+  asgard: {label: "Anvil Asgard", match: /asgard/, colors: ["#e3e3e0", "#33363b", "#d8a020"], build(M){
+    // Dropship: wide flat body, dorsal turret ring, cargo hump aft, engine pods on four swept pylons.
+    M.loft([[-3.3, 1.0, .65, .1], [-2.0, 1.05, .75, .2], [0, 1.45, .75, .05], [2.0, 1.55, .72, 0], [3.4, 1.45, .62, -.05], [4.1, .9, .45, -.15], [4.45, .45, .3, -.2]], S3P.hull, {k: .82});
+    M.with("glass", () => M.box(0, .15, 4.35, .4, .2, .12, S3P.radr, {fw: .8}));
+    M.with("dark", () => M.cyl(0, .75, 1.05, .6, .1, S3P.wpn, {axis: "y", n: 24}));
+    M.box(0, 1.1, -1.2, .85, .5, 1.1, S3P.hull, {tw: .85});
+    M.with("dark", () => M.box(0, .75, -1.2, 1.0, .06, .9, S3P.hull));
+    M.mirror(() => {
+      M.plate([[1.3, .2, 1.7], [2.6, .25, 1.6], [2.6, .25, 1.1], [1.3, .2, .6]], .07, S3P.hull);
+      M.box(2.1, .1, 2.2, .3, .3, .6, S3P.thr); M.cyl(2.1, .1, 1.55, .22, .08, S3P.thr);
+      M.plate([[.9, .2, .4], [2.5, .25, -.2], [2.5, .25, -.9], [.9, .2, -.9]], .08, S3P.hull);
+      M.box(2.65, .2, -.8, .32, .32, .6, S3P.thr); M.cyl(2.65, .2, -1.45, .24, .08, S3P.thr);
+      M.with("dark", () => M.plate([[1.2, .4, -2.5], [2.3, .9, -2.8], [2.3, .9, -3.3], [1.2, .4, -3.3]], .06, S3P.shld, "x"));
+      M.cyl(.7, .1, -3.4, .35, .15, S3P.thr);
+      M.with("stripe", () => M.box(1.46, .3, 2.6, .03, .08, .5, S3P.hull));
+      M.with("dark", () => M.cyl(.9, -.6, 3.6, .07, .6, S3P.wpn, {n: 8}));
+      M.box(1.3, .3, -1.8, .2, .2, .4, S3P.cool);
+    });
+    M.box(0, -.75, 0, .7, .07, 1.5, S3P.pwr); M.box(0, .8, 2.4, .4, .07, .5, S3P.qdrv);
+  }},
+  valkyrie: {label: "Anvil Valkyrie", match: /valkyrie/, colors: ["#6f7a86", "#2d3238", "#d8a020"], build(M){
+    // Big dropship: long wide hull, huge dorsal turret ring, swept wings, VTOL pods fore and aft, tall rear fins.
+    M.loft([[-4.0, 1.4, .65, .05], [-2.0, 1.55, .72, .1], [0, 1.65, .75, .05], [2.5, 1.75, .72, 0], [3.6, 1.55, .62, -.05], [4.2, .8, .4, -.15], [4.45, .35, .25, -.2]], S3P.hull, {k: .85});
+    M.with("glass", () => M.box(0, .1, 4.35, .35, .2, .12, S3P.radr, {fw: .8}));
+    M.with("dark", () => M.cyl(0, .75, .3, .9, .08, S3P.wpn, {axis: "y", n: 32}));
+    M.cyl(0, .85, .3, .45, .1, S3P.radr, {axis: "y", n: 20});
+    M.box(0, .95, -2.1, .9, .3, 1.0, S3P.hull, {tw: .85});
+    M.mirror(() => {
+      M.plate([[1.7, .1, .6], [3.15, .0, -.4], [3.15, .0, -1.0], [1.7, .1, -1.1]], .09, S3P.hull);
+      M.box(2.4, .1, 1.8, .35, .35, .7, S3P.thr); M.cyl(2.4, .1, 1.05, .25, .08, S3P.thr);
+      M.box(1.85, .1, -2.05, .3, .3, .85, S3P.thr); M.cyl(1.85, .1, -2.95, .22, .08, S3P.thr);
+      M.with("dark", () => M.plate([[1.1, .5, -3.4], [2.4, 1.1, -3.6], [2.4, 1.1, -4.2], [1.1, .5, -4.2]], .07, S3P.shld, "x"));
+      M.cyl(.6, .1, -4.05, .35, .1, S3P.thr);
+      M.with("stripe", () => M.box(1.7, .4, 2.6, .04, .06, .8, S3P.hull));
+      M.with("dark", () => M.cyl(.9, -.6, 3.8, .08, .6, S3P.wpn, {n: 8}));
+      M.box(1.4, .5, -.9, .2, .15, .4, S3P.cool);
+    });
+    M.box(0, -.75, 0, .8, .07, 1.6, S3P.pwr); M.box(0, .75, 2.4, .4, .07, .5, S3P.qdrv);
+  }},
+  defender: {label: "Banu Defender", match: /defender/, colors: ["#c8b183", "#4a4436", "#3fa8d8"], build(M){
+    // Organic fighter: compact body at the back, two long curved arms reaching forward past the nose.
+    M.loft([[-4.1, .4, .25, .1], [-3.3, .8, .35, .1], [-1.6, .95, .4, .05], [-.6, .85, .38, 0], [-.2, .5, .25, 0]], S3P.hull, {k: .45});
+    M.with("glass", () => M.mirror(() => M.loft([[-1.4, .22, .15, .32], [-.7, .22, .15, .3], [-.35, .12, .08, .2]], S3P.radr, {x: .35})));
+    M.mirror(() => {
+      M.loft([[-3.4, .3, .25, -.05], [-1.5, .4, .3, -.1], [.5, .35, .28, -.15], [2.5, .32, .25, -.15], [4.0, .25, .2, -.12], [4.5, .1, .1, -.1]], S3P.hull, {x: 1.45, k: .5});
+      M.with("dark", () => M.loft([[-1.0, .1, .32, -.1], [2.0, .1, .28, -.15], [3.8, .06, .2, -.12]], S3P.hull, {x: 1.3, k: .6}));
+      M.with("stripe", () => M.cyl(1.45, -.12, 4.45, .14, .05, S3P.thr));
+      M.cyl(.45, .05, -4.15, .18, .12, S3P.thr);
+      M.with("dark", () => M.cyl(1.1, -.2, 1.0, .06, .9, S3P.wpn, {n: 8}));
+      M.box(.9, 0, -2.4, .2, .15, .4, S3P.cool);
+    });
+    M.box(0, -.3, -2.2, .4, .05, .8, S3P.pwr); M.box(0, .32, -2.6, .3, .05, .5, S3P.qdrv);
+  }},
+  talon: {label: "Esperia Talon", match: /talon/, colors: ["#6fa6b8", "#24292e", "#5fbf5a"], build(M){
+    // Xi'an-styled fighter: slim needle body, blocky side pods, green swept wings and a fan of white spines behind.
+    M.loft([[-.9, .38, .4, 0], [1.0, .45, .45, 0], [3.0, .38, .35, -.05], [4.0, .25, .2, -.1], [4.45, .06, .06, -.12]], S3P.hull, {k: .65});
+    M.with("glass", () => M.loft([[1.3, .2, .15, .4], [2.6, .22, .16, .35], [3.4, .1, .08, .2]], S3P.radr, {k: .6}));
+    M.mirror(() => {
+      M.box(1.6, 0, 2.4, .9, .45, 1.3, S3P.hull, {fw: .7, fh: .8});
+      M.with("dark", () => M.box(1.6, .42, 2.4, .7, .05, 1.0, S3P.cool));
+      M.with("stripe", () => M.plate([[1.6, .05, 1.2], [4.1, -.1, -1.4], [4.1, -.1, -2.4], [1.8, .05, .3]], .05, S3P.shld));
+      for(let i = 0; i < 5; i++) M.cyl(.9 + i * .3, .1, -.6 - i * .2, .03, 1.2 + i * .05, S3P.thr, {n: 6});
+      M.with("dark", () => M.cyl(.85, -.05, -1.6, .07, 2.8, S3P.wpn, {n: 8}));
+      M.cyl(.5, 0, -1.0, .22, .2, S3P.thr);
+    });
+    M.box(0, -.45, 1.5, .25, .05, .8, S3P.pwr); M.box(0, .45, 0, .2, .05, .5, S3P.qdrv);
+  }},
+  glaive: {label: "Esperia Glaive / Vanduul Scythe", match: /glaive|scythe/, colors: ["#8a2c24", "#3a3634", "#d8a020"], build(M){
+    // Vanduul fighter: short body, two big curved blade wings drooping to the sides, heavy cannons alongside.
+    M.loft([[-3.5, .55, .35, .1], [-2.0, .65, .45, .1], [-.5, .6, .45, .05], [1.0, .4, .3, 0], [1.9, .15, .12, -.05]], S3P.hull, {k: .5});
+    M.with("glass", () => M.loft([[.6, .2, .15, .35], [1.4, .18, .12, .22], [1.9, .06, .05, .1]], S3P.radr, {k: .6}));
+    M.mirror(() => {
+      M.plate([[.6, -.1, 1.0], [3.1, -.9, 4.4], [3.15, -.9, 2.4], [.6, -.1, -1.8]], .12, S3P.hull);
+      M.with("stripe", () => M.plate([[1.2, -.25, .8], [2.6, -.75, 3.4], [2.6, -.75, 2.6], [1.2, -.25, -.4]], .13, S3P.hull));
+      M.with("dark", () => M.cyl(1.65, -.3, 2.4, .2, 2.1, S3P.wpn, {n: 12}));
+      M.cyl(.4, .05, -3.6, .22, .3, S3P.thr);
+      M.with("dark", () => { for(let i = 0; i < 4; i++) M.box(1.0 + i * .2, .1, -1.0 - i * .4, .05, .2, .18, S3P.shld); });
+      M.box(.7, .2, -1.5, .2, .15, .4, S3P.cool);
+    });
+    M.box(0, -.35, -1.5, .3, .05, .8, S3P.pwr); M.box(0, .45, -2, .25, .05, .5, S3P.qdrv);
+  }},
+  razor: {label: "Mirai Razor", match: /razor/, colors: ["#2f8fd8", "#2b2f36", "#e0782a"], build(M){
+    // Racer: long needle nose, sleek body, big engine at the back, small canards and rear wings.
+    M.loft([[-4.4, .85, .4, .05], [-2.5, 1.2, .5, .05], [-.5, 1.1, .55, .1], [1.5, 1.1, .5, .05], [2.6, .55, .35, 0], [3.6, .25, .2, -.05], [4.45, .06, .06, -.05]], S3P.hull, {k: .55});
+    M.with("glass", () => M.loft([[.6, .3, .2, .5], [1.6, .3, .22, .4], [2.4, .12, .08, .2]], S3P.radr, {k: .6}));
+    M.with("dark", () => M.cyl(0, .05, -2.9, .45, 1.4, S3P.thr, {r2: .4}));
+    M.with("stripe", () => M.cyl(0, .05, -4.35, .5, .05, S3P.thr));
+    M.mirror(() => {
+      M.plate([[.25, 0, 4.0], [1.4, .1, 3.7], [1.4, .1, 3.4], [.25, 0, 3.4]], .04, S3P.shld);
+      M.plate([[.9, .2, -2.9], [2.9, .8, -3.5], [2.9, .8, -4.2], [.9, .2, -4.3]], .05, S3P.shld);
+      M.with("dark", () => M.box(1.15, 0, .3, .05, .15, 1.6, S3P.hull));
+      M.box(1.0, .2, -1.0, .15, .1, .4, S3P.cool);
+    });
+    M.box(0, -.48, 0, .4, .04, 1.0, S3P.pwr); M.box(0, .5, -1.2, .3, .04, .5, S3P.qdrv);
+  }},
+  m50: {label: "Origin M50 / M80", match: /_m50|_m80|m50|m80/, colors: ["#d63a30", "#2e3136", "#eeeeec"], build(M){
+    // Racer: arrow nose, wide flat body with twin engines buried in the back, short forward-raked wings.
+    M.loft([[-4.3, 1.2, .45, .05], [-2.5, 1.25, .5, .05], [-.5, 1.2, .5, .05], [1.5, 1.15, .45, 0], [3.0, .7, .3, -.05], [3.8, .35, .18, -.1], [4.4, .1, .06, -.12]], S3P.hull, {k: .6});
+    M.with("stripe", () => M.loft([[1.6, .9, .1, .3], [3.0, .6, .08, .18], [4.2, .12, .04, .02]], S3P.hull, {k: .8}));
+    M.with("glass", () => M.loft([[1.0, .3, .2, .48], [2.0, .3, .22, .4], [2.7, .12, .08, .25]], S3P.radr, {k: .6}));
+    M.mirror(() => {
+      M.with("dark", () => M.box(.45, .2, -2.0, .4, .3, 1.2, S3P.thr));
+      M.cyl(.45, 0, -4.35, .3, .1, S3P.thr);
+      M.plate([[1.1, 0, 0], [3.8, -.1, -.5], [3.8, -.1, -1.9], [1.1, 0, -2.4]], .07, S3P.hull);
+      M.with("stripe", () => M.plate([[1.6, -.01, -.3], [3.6, -.1, -.7], [3.6, -.1, -1.0], [1.6, -.01, -.9]], .08, S3P.hull));
+      M.with("dark", () => M.plate([[.9, .4, -3.2], [1.1, 1.0, -3.9], [1.1, 1.0, -4.3], [.9, .4, -4.3]], .04, S3P.shld, "x"));
+      M.with("dark", () => M.cyl(1.6, -.3, .2, .05, .5, S3P.wpn, {n: 8}));
+    });
+    M.box(0, -.48, 0, .4, .04, 1.0, S3P.pwr); M.box(0, .5, -1.5, .3, .04, .5, S3P.qdrv);
+  }},
 };
 
 // Pick a stand-in type from the ship's class name (e.g. "AEGS_Gladius").
