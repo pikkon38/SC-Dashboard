@@ -83,8 +83,9 @@ css = '\n'.join([
     rd('css/app.css'),
 ])
 START = '/* ================= start ================= */'
-APP = rd('app.js').replace(START, rd('extras.js') + '\n' + rd('ship3d.js') + '\n' + START)
-assert rd('extras.js') in APP and rd('ship3d.js') in APP
+SHIP3D = rd('ship3d.js').replace('  /*@MODELS@*/', rd('ship3d_models.js').strip())  # more ship models, kept in their own file
+APP = rd('app.js').replace(START, rd('extras.js') + '\n' + SHIP3D + '\n' + START)
+assert rd('extras.js') in APP and SHIP3D in APP
 html = f'''<!doctype html>
 <html lang="en" data-skin="soft" data-fam="soft" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
