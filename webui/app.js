@@ -935,6 +935,7 @@ function paintLive(){
   if(ps !== lastPower){ lastPower = ps; render(); } else paintScreens();
   followGame();
   extrasLive();
+  try{ s3Live(); }catch(e){ console.warn("3D ship", e); }
 }
 function paintPlayer(a){
   const vt = a?.vitals || {}, st = a?.state || {}, env = a?.environment || {};

@@ -401,6 +401,7 @@
           <option value="#ffab1f">Drake amber</option><option value="#eef4ff">Origin white</option>
           <option value="#1ee8ff">RSI cyan</option><option value="#5b9dff">Crusader blue</option>
           <option value="#ff5a36">Kruger red</option><option value="#c06bff">Esperia violet</option><option value="#9cff3d">MISC lime</option></select></div>
+        <div class="field one"><label><input type="checkbox" id="s3Toggle"> 3D ship in the shield panel (tap it for full ship status)</label></div>
         <div class="field"><label>Power plant pips</label><input type="number" min="1" max="60" id="pTotal"></div>
         <table>
           <thead><tr><th>System</th><th>Show</th><th>Min</th><th>Max</th><th>After reset</th></tr></thead>
@@ -495,5 +496,21 @@
     <button class="t c" id="pinWin"><b>New window</b><small>Opens it on its own</small></button>
     <button class="t c" id="pinCopy"><b>Copy link</b><small>For a second device</small></button>
   </div>
+</div></div>
+<div class="scrim" id="s3"><div class="sheet s3s">
+  <div class="h"><b>SHIP STATUS</b><span class="lab" id="s3Name">No ship</span></div>
+  <div class="s3b">
+    <div class="s3stage" id="s3Stage"><div class="s3v" id="s3Views">
+      <button class="mini" data-v="-0.75,0.4">3/4</button><button class="mini" data-v="1.5708,0.02">SIDE</button><button class="mini" data-v="0.0001,1.45">TOP</button><button class="mini" data-v="3.1416,0.05">REAR</button></div>
+      <small class="s3hint">Drag to turn</small></div>
+    <div class="s3side">
+      <div class="s3k"><span class="lab">Hull</span><b class="num" id="s3Hull">—</b></div>
+      <div class="lab sec">Shield faces</div><div class="s3f" id="s3Faces"></div>
+      <div class="lab sec">Systems</div><div class="s3sys" id="s3Sys"></div>
+      <div class="lab sec">Hits</div><div class="s3log" id="s3Log"></div>
+      <div class="field s3m"><label>Model <em id="s3Auto"></em></label><select id="s3Type"></select></div>
+    </div>
+  </div>
+  <p class="note s3n">Hull is one overall number from the game, so scorching shows how hurt the ship is, not where. The hit side comes from which shield face dropped. Ships are simplified models made for this app.</p>
 </div></div>
 <div class="toast" id="toast"></div>

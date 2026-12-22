@@ -83,8 +83,8 @@ css = '\n'.join([
     rd('css/app.css'),
 ])
 START = '/* ================= start ================= */'
-APP = rd('app.js').replace(START, rd('extras.js') + '\n' + START)
-assert rd('extras.js') in APP
+APP = rd('app.js').replace(START, rd('extras.js') + '\n' + rd('ship3d.js') + '\n' + START)
+assert rd('extras.js') in APP and rd('ship3d.js') in APP
 html = f'''<!doctype html>
 <html lang="en" data-skin="soft" data-fam="soft" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
