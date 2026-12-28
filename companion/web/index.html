@@ -6140,7 +6140,9 @@ class ShipView {
    turning red as it drops, shrinking and fading away until nothing is left at 0%. One bubble, or a part per
    side, as the ship really has (the number of sides comes from the game's live data). */
 // Wiki pictures from above have the nose on the left, so they're turned a quarter clockwise. These ones differ.
-const S3_PIC_TURN = {syulen: -90, apollo: -90};
+// How far to turn a raw cut-out so the nose points up. Wiki "Above" pictures are nose-left (90 by default);
+// a 3/4 picture (used only where no top view exists) is turned so its nose points up, which keeps the shield sides right.
+const S3_PIC_TURN = {syulen: -90, apollo: -90, santok: -90, ironclad: 125};
 const s3PicTurn = store.get("shipPicTurn", {});
 const s3Pics = new Map();
 // Ratings from the game files per ship class: [hull HP, armor HP, physical damage taken x, energy damage taken x,
@@ -6161,7 +6163,7 @@ function s3Cut(img){
   const el = edge.map(i => lum[i]).sort((a, b) => a - b), med = el[el.length >> 1];
   const ec = [0, 1, 2].map(c => edge.map(i => px[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
   const dark = med < 60, T = Math.min(60, Math.max(20, med + 16));
-  const isBg = i => dark ? lum[i] < T : Math.abs(px[i * 4] - ec[0]) + Math.abs(px[i * 4 + 1] - ec[1]) + Math.abs(px[i * 4 + 2] - ec[2]) < 60;
+  const isBg = i => px[i * 4 + 3] < 40 || (dark ? lum[i] < T : Math.abs(px[i * 4] - ec[0]) + Math.abs(px[i * 4 + 1] - ec[1]) + Math.abs(px[i * 4 + 2] - ec[2]) < 60);
   const bg = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
   for(const i of edge) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
   for(let x = 0; x < w; x++) for(const i of [x, (h - 1) * w + x]) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
@@ -6193,8 +6195,16 @@ function s3Cut(img){
 }
 const s3Turn = (src, deg) => {
   deg = ((deg % 360) + 360) % 360; if(!deg) return src;
-  const side = deg % 180 !== 0, o = Object.assign(document.createElement("canvas"), {width: side ? src.height : src.width, height: side ? src.width : src.height});
-  const c = o.getContext("2d"); c.translate(o.width / 2, o.height / 2); c.rotate(deg * Math.PI / 180); c.drawImage(src, -src.width / 2, -src.height / 2); return o;
+  const r = deg * Math.PI / 180, cs = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  const o = Object.assign(document.createElement("canvas"), {width: Math.round(src.width * cs + src.height * sn), height: Math.round(src.width * sn + src.height * cs)});
+  const c = o.getContext("2d", {willReadFrequently: true}); c.translate(o.width / 2, o.height / 2); c.rotate(r); c.drawImage(src, -src.width / 2, -src.height / 2);
+  if(deg % 90 === 0) return o;
+  // any other angle leaves empty corners: crop back to the ship
+  const d = c.getImageData(0, 0, o.width, o.height).data; let x0 = o.width, y0 = o.height, x1 = 0, y1 = 0;
+  for(let y = 0; y < o.height; y++) for(let x = 0; x < o.width; x++) if(d[(y * o.width + x) * 4 + 3] > 40){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  if(x1 <= x0) return o;
+  const t = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1});
+  t.getContext("2d").drawImage(o, x0, y0, t.width, t.height, 0, 0, t.width, t.height); return t;
 };
 // The ship's cut-out from above, nose up. Resolves to null when there's no picture (no PC link, or the wiki has none).
 function s3Pic(key, name){
@@ -6210,7 +6220,7 @@ function s3Pic(key, name){
     if(!img) return null;
     if(r.headers.get("X-Cutout") === "1"){ const c = Object.assign(document.createElement("canvas"), {width: img.naturalWidth, height: img.naturalHeight}); c.getContext("2d").drawImage(img, 0, 0); return c; }
     const top = (r.headers.get("X-View") || "top") === "top";   // other views (3/4, side) are shown as they are
-    const cut = s3Turn(s3Cut(img), top ? (S3_PIC_TURN[key] ?? 90) : 0);
+    const cut = s3Turn(s3Cut(img), S3_PIC_TURN[key] ?? (top ? 90 : 0));
     cut.toBlob(b => b && fetch(`/api/shippic?key=${key}&pin=${pin}`, {method: "POST", body: b}).catch(() => {}), "image/png");
     return cut;
   })().catch(() => null);

@@ -25,7 +25,7 @@ def run():
             return JPG, "image/jpeg"
         if url.startswith(shippics.API) and "Ironclad" in url:
             return json.dumps({"query": {"pages": {"1": {"images": [
-                {"title": "File:Ironclad interior - cockpit.jpg"}, {"title": "File:Ironclad in hangar - Isometric.jpg"}]}}}}).encode(), "application/json"
+                {"title": "File:Ironclad interior - cockpit.jpg"}, {"title": "File:Ironclad in hangar - Isometric.jpg"}, {"title": "File:Ironclad on a cliff top at night.jpg"}]}}}}).encode(), "application/json"
         if url == shippics.media_url("Ironclad in hangar - Isometric.jpg"):
             return JPG, "image/jpeg"
         if url == shippics.media_url("Pulse in space - Isometric.jpg"):
@@ -41,8 +41,10 @@ def run():
         assert p.get("avenger", "Aegis Avenger Titan")[0] == JPG and len(calls) == n, "second load comes from the PC"
         assert p.get("perseus", "RSI Perseus")[0] == JPG, "found through the wiki's picture list"
         assert p.view("perseus") == "top"
-        assert p.get("ironclad", "Drake Ironclad")[0] == JPG and p.view("ironclad") == "iso", "no top view: another picture"
-        assert p.get("pulse", "Mirai Pulse")[0] == JPG and p.view("pulse") == "iso", "isometric name guess"
+        assert p.get("ironclad", "Drake Ironclad") is None, "only pictures from above"
+        assert p.get("pulse", "Mirai Pulse") is None
+        q = shippics.ShipPics(os.path.join(d, "b"), fetch=fetch, table={"ironclad": ["Ironclad in hangar - Isometric.jpg"]})
+        assert q.get("ironclad", "Drake Ironclad")[0] == JPG and q.view("ironclad") == "iso", "3/4 picture from the table"
         assert p.get("nothing", "Foo Bar") is None
         n = len(calls)
         assert p.get("nothing", "Foo Bar") is None and len(calls) == n, "a miss is remembered"

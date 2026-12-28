@@ -26,7 +26,6 @@ MAKERS = ("Aegis", "Anvil", "Aopoa", "Argo", "Banu", "C.O.", "Consolidated Outla
           "Gatac", "Greycat", "Grey's", "Kruger", "MISC", "Mirai", "Origin", "RSI", "Roberts Space Industries",
           "Tumbril", "Vanduul")
 # Wiki pictures are named "<Ship> in space - Above.jpg" with a few spellings.
-ISO_PATTERNS = ("{n} in space - Isometric.jpg", "{n} in Space - Isometric.jpg")
 PATTERNS = ("{n} in space - Above.jpg", "{n} in Space - Above.jpg", "{n} in space -Above.jpg", "{n} in space - Above.png")
 
 TABLE_PATH = os.path.join(getattr(__import__("sys"), "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), "shippics.json")
@@ -95,10 +94,9 @@ class ShipPics:
                     names.append(fn)
         return names
 
-    # Picture kinds, best first. A top-down picture fits the shield best; the others are a fallback
-    # for ships the wiki has no top view of (they're shown as they are, not turned).
-    VIEWS = (("top", r"\b(above|top|overhead)\b"), ("iso", r"\bisometric\b"), ("side", r"\b(port|starboard|side|profile)\b"),
-             ("other", r"\bin space\b"))
+    # The search only takes pictures from straight above. 3/4 pictures come only from the checked table
+    # (shippics.json), because each one needs its own turn so the shield sides line up (S3_PIC_TURN in the web UI).
+    VIEWS = (("top", r"\b(above|overhead|top[- ]?down|top view)\b"),)
     SKIP = r"line drawing|interior|holosuite|cockpit|seat|bed|\.svg$|\.gif$|logo|comm[- ]link|brochure|pledge|thumbnail"
 
     def _wiki_search(self, name):
@@ -148,6 +146,7 @@ class ShipPics:
                 return None
             names = self.candidates(key, name)
             found = None
+            view = "top"
             for fn in names:
                 try:
                     data, ctype = self.fetch(media_url(fn), MAX_RAW)
@@ -155,12 +154,12 @@ class ShipPics:
                     data = None
                 if data and (ctype or "").startswith("image/"):
                     found = (data, ctype)
+                    if re.search(r"isometric", fn, re.I):   # a 3/4 picture, listed only where no top view exists
+                        view = "iso"
                     break
-            view = "top"
             if not found:
                 fn, v = self._wiki_search(name)
                 tries = [(fn, v)] if fn else []
-                tries += [(p.format(n=n), "iso") for n in short_names(name) for p in ISO_PATTERNS]
                 for fn, v in tries:
                     try:
                         data, ctype = self.fetch(media_url(fn), MAX_RAW)

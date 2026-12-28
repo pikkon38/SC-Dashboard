@@ -1,10 +1,10 @@
 SC Dashboard 2.3: see your real ship inside its shield.
 
-- The ship panel on the Flight screen now shows a top-down picture of the real ship inside a glowing energy shield. The first time you fly a ship, the app downloads its picture from the Star Citizen Wiki onto your PC and cuts the ship out. The pictures stay on your PC: they're never part of the app or an update. 94 of the 120 ships have one; the rest show the app's own model from above.
+- The ship panel on the Flight screen now shows a top-down picture of the real ship inside a glowing energy shield. The first time you fly a ship, the app downloads its picture from the Star Citizen Wiki onto your PC and cuts the ship out. The pictures stay on your PC: they're never part of the app or an update. 103 of the 120 ships have a picture from above; the Ironclad uses a 3/4 picture turned nose-up so its shield sides line up; the rest show a plain outline of the ship.
 - Shields work like in the game: blue at full, turning red as they drop, shrinking and fading until nothing is left. Ships with four shield sides show each side on its own and ripple on the side that took a hit. Ships with one shield bubble flash the whole bubble.
 - Hull and armor: live hull health, plus the ship's armor rating from the game files (the game doesn't send a live armor value). Tap the panel for the full breakdown: hull HP left, armor HP, damage taken through armor, and the smallest shots the armor deflects.
 - Picture turned the wrong way? Ship status has Turn picture and Get picture again.
-- Every ship and vehicle in the game also has its own model, used when there's no picture (and in the small shield dial). Fix: the Aurora Mk II and the Constellation Mk V no longer borrow the older Aurora and Constellation models.
+- The 3D ship view is gone: it's pictures only now.
 - Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. SC Dashboard is an unofficial fan-made tool.
 
 Also in 2.2: a live 3D view of your ship and its shields.
