@@ -290,7 +290,7 @@ const S3_TYPES = {
 // Ship-specific models, built in metres from top, side and front reference views (our own simplified
 // shapes, not the game's models). Nose towards +z, x = right, y = up.
 const S3_SHIPS = {
-  f8c: {label: "Anvil F8C Lightning", match: /f8c|f8_|lightning/, colors: ["#c9ccd0", "#34383f", "#d0302a"], build(M){
+  f8c: {label: "Anvil F8C Lightning", match: /f8c|f8_|lightning/, colors: ["#b0b2b4", "#2a2c2e", "#b0302a"], build(M){
     // Fuselage: long low dart, cockpit forward, deepest around the dorsal turret.
     M.loft([[-10.6, 1.3, .45, .3], [-8, 2.2, .85, .25], [-4, 2.5, 1.7, .05], [0, 2.1, 2.1, .15], [4, 1.8, 2.05, 0],
       [8, 1.15, 1.5, -.3], [11, .75, .6, -.85], [13, .14, .14, -1.2]], S3P.hull, {k: .62});
@@ -346,7 +346,7 @@ const S3_SHIPS = {
     M.box(0, -1.6, 1, 1.1, .4, 2.2, S3P.pwr);
     M.box(0, 1.25, -6.5, .9, .35, 1.6, S3P.qdrv);
   }},
-  arrow: {label: "Anvil Arrow", match: /arrow/, colors: ["#8e9399", "#2f3338", "#c8322a"], build(M){
+  arrow: {label: "Anvil Arrow", match: /arrow/, colors: ["#8a8d90", "#2b2e31", "#c8322a"], build(M){
     // Flying-wing dart: wide swept delta, slim spine, one big engine, canted V tails.
     M.loft([[-4.9, .45, .45, .15], [-2.9, .9, .6, .2], [1, 1.5, .75, .2], [5, 1.15, .65, .1], [8.5, .55, .4, -.05], [9.9, .12, .12, -.1]], S3P.hull, {k: .5});
     M.with("glass", () => M.loft([[2.5, .45, .25, .9], [5.5, .55, .35, .75], [7.6, .25, .15, .45]], S3P.radr));   // canopy
@@ -367,7 +367,7 @@ const S3_SHIPS = {
     M.box(0, -.55, .5, .6, .2, 1.3, S3P.pwr); M.box(0, .75, -1.5, .45, .2, .8, S3P.qdrv);
     M.cyl(0, 1.1, .3, .45, .12, S3P.wpn, {n: 10});
   }},
-  f7cm: {label: "Anvil F7C-M Super Hornet", match: /f7c_?m|super_?hornet|hornet/, colors: ["#d3d5d8", "#3a3e45", "#c8322a"], build(M){
+  f7cm: {label: "Anvil F7C-M Super Hornet", match: /f7c_?m|super_?hornet|hornet/, colors: ["#b8b8b8", "#2a2c2e", "#8a8e92"], build(M){
     // Boxy nose, round hub with a ball turret, swept wings, twin tail booms joined by a stabiliser.
     M.loft([[-.5, 2.6, 1.6, 0], [4, 1.5, 1.5, -.1], [11, 1.25, 1.25, -.3], [13.8, .9, .7, -.5], [14.2, .5, .4, -.55]], S3P.hull, {k: .3});
     M.with("glass", () => M.loft([[6.4, .8, .3, 1.2], [9.5, .95, .45, 1.05], [11.8, .6, .2, .7]], S3P.radr));   // canopy
@@ -392,7 +392,7 @@ const S3_SHIPS = {
     M.plate([[-3.9, 2.2, -10.1], [3.9, 2.2, -10.1], [3.9, 2.2, -11], [-3.9, 2.2, -11]], .14, S3P.hull);
     M.box(0, -1.4, 1.5, 1.2, .3, 2, S3P.pwr); M.box(0, .9, -3.5, .8, .3, 1.1, S3P.qdrv);
   }},
-  freelancer: {label: "MISC Freelancer MIS", match: /freelancer/, colors: ["#66703f", "#34372f", "#e09a20"], build(M){
+  freelancer: {label: "MISC Freelancer MIS", match: /freelancer/, colors: ["#7a7c5e", "#3a3c30", "#c8a030"], build(M){
     // Rounded tube hull, wider cargo section aft, engine nacelles on the flanks with drooping wings.
     M.loft([[-18.4, 3.4, 2.6, -.2], [-4, 3.7, 3.0, -.2], [2, 3.2, 2.9, 0], [9, 3.0, 2.7, .1], [14, 2.6, 2.3, .1], [17.5, 1.9, 1.6, -.2], [19, .9, .8, -.4]], S3P.hull, {k: .78});
     M.with("glass", () => M.loft([[13.5, 1.3, .5, 2.1], [16.2, 1.2, .5, 1.6], [18, .6, .3, .8]], S3P.radr));   // canopy
@@ -412,7 +412,7 @@ const S3_SHIPS = {
     });
     M.box(0, -2.9, 3, 1.4, .3, 3.2, S3P.pwr); M.box(0, 2.7, 6, .8, .35, 1.4, S3P.qdrv);
   }},
-  hermes: {label: "RSI Hermes", match: /hermes/, colors: ["#5a84ad", "#2a3a4c", "#e2c22a"], build(M){
+  hermes: {label: "RSI Hermes", match: /hermes/, colors: ["#6a8eb0", "#22303c", "#c8d0d8"], build(M){
     // Wide lozenge hull, blunt bow, narrow aft spine, two engine nacelles on pylons.
     M.loft([[-35.5, 5, 2.5, .8], [-20, 6.2, 3.6, .5], [-14, 9, 4.6, .3], [2, 15, 5, 0], [12, 16.5, 5, 0], [27, 12, 4.6, 0], [33, 9, 3.6, -.3], [36.5, 5.5, 1.8, -.5]], S3P.hull, {k: .3});
     M.box(0, -5.4, -1, 6.5, .8, 21, S3P.pwr);                                                         // keel
@@ -431,7 +431,7 @@ const S3_SHIPS = {
       M.cyl(26.5, 2.5, -20, .25, 6, S3P.shld, {n: 6});                                                  // antenna rails
     });
   }},
-  perseus: {label: "RSI Perseus", match: /perseus/, colors: ["#a2a8ae", "#33373d", "#c8322a"], build(M){
+  perseus: {label: "RSI Perseus", match: /perseus/, colors: ["#8a8e94", "#2a2c30", "#b0302a"], build(M){
     // Long arrowhead gunship: pointed bow, side gun decks, swept fins, tall bridge, four stacked nacelles.
     M.loft([[-45, 8, 5, 0], [-22, 10, 6, 0], [-5, 15, 6.5, 0], [10, 14, 6, 0], [30, 9, 5, 0], [44, 4, 3, -.5], [50, .5, .5, -1]], S3P.hull, {k: .35});
     M.box(0, 8, -8, 5, 2.4, 17, S3P.radr, {tw: .8, fw: .8});                                          // bridge superstructure
@@ -454,7 +454,7 @@ const S3_SHIPS = {
       M.plate([[13, -6.6, -30], [14, -11, -34], [14, -11, -38], [13, -6.6, -40]], .3, S3P.shld, "x");  // fins bottom
     });
   }},
-  eclipse: {label: "Aegis Eclipse", match: /eclipse/, colors: ["#6e7278", "#34373c", "#c8322a"], build(M){
+  eclipse: {label: "Aegis Eclipse", match: /eclipse/, colors: ["#5a5e64", "#202224", "#3a6ab0"], build(M){
     // Stealth bomber: flat delta with an open cut-out behind each leading edge, slim centre body.
     M.loft([[-6.9, 1.5, .55, .1], [-4, 2.25, .8, .15], [0, 2.25, .85, .1], [3.5, 1.8, .7, 0], [5.5, 1.0, .5, -.1], [6.75, .25, .2, -.2]], S3P.hull, {k: .3});
     M.with("glass", () => M.loft([[2.5, .55, .2, .7], [4.4, .5, .25, .5], [5.6, .2, .1, .25]], S3P.radr));
