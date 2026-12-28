@@ -1,9 +1,11 @@
-SC Dashboard 2.3: every ship and vehicle in the game has its own 3D model.
+SC Dashboard 2.3: see your real ship inside its shield.
 
-- The live 3D ship view now knows all 120 hulls in the current game files, which covers all 322 ships, variants, special editions and ground vehicles (power suits aside). No more stand-ins: whatever you climb into, from a Pulse or a Cyclone to an Idris, Javelin or Mauler, shows its own model with its own paint.
-- New since 2.2 (74 hulls): Redeemer, Asgard, Valkyrie, Defender, Talon, Glaive and Scythe, Razor, M50 and M80, Tiburon, Idris, Raft, SRV, Moth, Intrepid, Clipper, Golem, Prowler, Stinger, Syulen, Fortune, Fury, Hull B, Starfarer, Starlite, Guardian, 100 series, 600i, 890 Jump, Aurora Mk II, Mantis, Salvation, Shiv, Reliant, MPUV, Marauder, Pitbull, Blade, Railen, Basher, L-21 and L-22 Wolf, Hull A, Paladin, 85X, Khartu-al, P-52 Merlin and P-72 Archimedes, S-65 Stingray, Javelin, Apollo, Galaxy, Meteor, Constellation Mk V Centaurus, Skylark, Drake Command Module, Mauler, Hyun, Tyilui, San'tok.yai, and the ground vehicles: Nova, Storm, Cyclone, Ursa, Lynx, HM6, CSV, Mule, Greycat STV / MDC / MTC, PTV, ROC and UTV, Nox, Dragonfly, HoverQuad, Pulse and X1.
-- Fix: the Aurora Mk II and the Constellation Mk V no longer borrow the older Aurora and Constellation models.
-- The models are simplified versions made for this app: Star Citizen's own models and art can't be used. A few ships with no good reference pictures (such as the Javelin, Galaxy and some Gatac and Vanduul ships) are rougher likenesses.
+- The ship panel on the Flight screen now shows a top-down picture of the real ship inside a glowing energy shield. The first time you fly a ship, the app downloads its picture from the Star Citizen Wiki onto your PC and cuts the ship out. The pictures stay on your PC: they're never part of the app or an update. 94 of the 120 ships have one; the rest show the app's own model from above.
+- Shields work like in the game: blue at full, turning red as they drop, shrinking and fading until nothing is left. Ships with four shield sides show each side on its own and ripple on the side that took a hit. Ships with one shield bubble flash the whole bubble.
+- Hull and armor: live hull health, plus the ship's armor rating from the game files (the game doesn't send a live armor value). Tap the panel for the full breakdown: hull HP left, armor HP, damage taken through armor, and the smallest shots the armor deflects.
+- Picture turned the wrong way? Ship status has Turn picture and Get picture again.
+- Every ship and vehicle in the game also has its own model, used when there's no picture (and in the small shield dial). Fix: the Aurora Mk II and the Constellation Mk V no longer borrow the older Aurora and Constellation models.
+- Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC. SC Dashboard is an unofficial fan-made tool.
 
 Also in 2.2: a live 3D view of your ship and its shields.
 
