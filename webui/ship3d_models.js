@@ -781,21 +781,27 @@
     M.box(0, -.32, 0, .7, .04, 1.6, S3P.pwr); M.box(0, .32, -1.0, .4, .04, .6, S3P.qdrv);
   }},
   idris: {label: "Aegis Idris", match: /idris/, colors: ["#b89a60", "#3a4448", "#5a6a70"], build(M){
-    // Frigate: long arrowhead bow, broad midsection braced by arms, big engine nacelles aft, bridge tower at the stern.
-    M.loft([[-4.4, .7, .45, .1], [-3.0, .8, .55, .15], [-1.0, 1.4, .6, .1], [.5, 1.15, .5, 0], [2.5, 1.2, .5, 0], [3.5, .9, .45, -.05], [4.5, .05, .1, -.1]], S3P.hull, {k: .72});
-    M.with("dark", () => M.loft([[-2.5, .45, .15, .55], [1.5, .6, .15, .5], [3.3, .35, .1, .42]], S3P.hull, {k: .85}));
-    M.box(0, .9, -1.5, .6, .45, 1.1, S3P.hull, {tw: .8});
-    M.with("dark", () => M.cyl(0, .6, -3.2, .45, .1, S3P.shld, {axis: "y", n: 24}));
-    M.box(0, 1.2, -3.9, .2, .6, .25, S3P.radr);
+    // Frigate: a long flat-decked hull with an arrowhead bow, armour shoulders that widen aft, four big engines in
+    // stacked pairs on outriggers at the stern sides, a bridge arch across the deck and a raised bridge block.
+    M.prism([[-.6, -4.45], [.6, -4.45], [1.0, -3.8], [1.25, -2.8], [1.25, 2.6], [.7, 3.8], [0, 4.5], [-.7, 3.8], [-1.25, 2.6], [-1.25, -2.8], [-1.0, -3.8]], -.65, .15, S3P.hull, .04);
+    M.with("dark", () => M.prism([[-.5, -4.3], [.5, -4.3], [1.0, -3.0], [1.0, 2.4], [.5, 3.6], [-.5, 3.6], [-1.0, 2.4], [-1.0, -3.0]], .15, .32, S3P.hull, .06));
+    M.with("dark", () => M.prism([[-.9, -3.5], [.9, -3.5], [1.1, -1.0], [1.1, 2.4], [.4, 3.8], [-.4, 3.8], [-1.1, 2.4], [-1.1, -1.0]], -.82, -.65, S3P.cool, .06));
+    M.prism([[-.45, -2.4], [.45, -2.4], [.5, -.9], [.3, -.5], [-.3, -.5], [-.5, -.9]], .32, .66, S3P.radr, .1);
+    M.with("glass", () => M.box(0, .52, -.55, .25, .06, .03, S3P.radr));
+    M.with("dark", () => M.cyl(0, .3, -3.5, .35, .06, S3P.shld, {axis: "y", n: 24}));
+    M.box(0, .7, -3.9, .03, .45, .03, S3P.radr);
+    // bridge arch from shoulder to shoulder
+    M.mirror(() => { M.bar([1.5, .25, -.9], [.8, .7, -.9], .18, .14, S3P.hull); M.bar([.8, .7, -.9], [0, .78, -.9], .18, .14, S3P.hull); });
     M.mirror(() => {
-      M.with("dark", () => M.bar([1.0, .1, -.2], [1.9, .1, -1.3], .5, .2, S3P.hull));
-      M.cyl(2.2, .1, -2.2, .4, .85, S3P.thr); M.with("dark", () => M.cyl(2.2, .1, -3.1, .35, .08, S3P.thr));
-      M.cyl(1.4, .1, 1.5, .18, .5, S3P.thr);
-      M.with("stripe", () => M.box(1.2, .45, 1.5, .05, .06, 1.5, S3P.hull));
-      M.with("dark", () => { M.cyl(.6, .65, 2.8, .1, .1, S3P.wpn, {axis: "y"}); M.cyl(.6, .7, 3.1, .04, .35, S3P.wpn, {n: 6}); });
-      M.box(1.0, .4, -.5, .25, .2, .5, S3P.cool);
+      M.prism([[1.2, -3.2], [1.9, -2.8], [1.95, -.9], [1.2, -.2]], -.5, .2, S3P.hull, .06);
+      M.with("stripe", () => M.prism([[1.3, -2.6], [1.85, -2.4], [1.85, -1.2], [1.3, -.8]], .2, .25, S3P.hull, 0));
+      for(const y of [.35, -.2]) { M.cyl(2.15, y, -2.1, .27, .9, S3P.thr, {n: 16}); M.with("dark", () => M.cyl(2.15, y, -3.02, .22, .05, S3P.thr)); }
+      M.cyl(1.4, -.1, 1.6, .17, .45, S3P.thr, {n: 12}); M.with("dark", () => M.cyl(1.4, -.1, 1.12, .13, .04, S3P.thr));
+      M.with("dark", () => { M.cyl(.7, .3, 2.6, .12, .08, S3P.wpn, {axis: "y", n: 12}); M.cyl(.7, .36, 2.9, .04, .3, S3P.wpn, {n: 6}); });
+      M.with("dark", () => { M.cyl(1.0, .3, -1.6, .12, .08, S3P.wpn, {axis: "y", n: 12}); M.cyl(1.0, .36, -1.3, .04, .3, S3P.wpn, {n: 6}); });
+      M.with("dark", () => M.box(1.26, -.2, 1.0, .03, .2, 1.2, S3P.hull));
     });
-    M.box(0, -.55, .5, .8, .06, 2.0, S3P.pwr); M.box(0, .55, .8, .4, .06, .8, S3P.qdrv);
+    M.box(0, -.7, .5, .6, .03, 1.5, S3P.pwr); M.box(0, .3, 1.2, .4, .03, .8, S3P.qdrv);
   }},
   raft: {label: "Argo RAFT", match: /raft/, colors: ["#d0602a", "#2a2420", "#e0dcd0"], build(M){
     // Hauler: big boxy cab up front, open cargo frame behind it with containers slung underneath, four engine pods.
@@ -895,7 +901,7 @@
       M.plate([[.8, .3, 2.9], [3.0, .9, 2.9], [3.0, .9, 1.1], [.8, .3, 1.1]], .14, S3P.hull);
       M.cyl(3.35, .95, 1.25, .45, 1.95, S3P.thr, {r2: .4});
       M.with("stripe", () => M.box(3.35, 1.42, 1.25, .2, .03, 1.5, S3P.hull));
-      M.plate([[.55, .3, -3.5], [1.75, 1.0, -3.6], [1.75, 1.0, -4.4], [.55, .3, -4.2]], .06, S3P.shld, "x");
+      M.plate([[.2, -.7, -3.3], [1.2, -1.15, -3.5], [1.2, -1.15, -4.4], [.2, -.75, -4.2]], .06, S3P.shld, "x");
       M.with("dark", () => { for(let i = 0; i < 3; i++) M.cyl(1.4 + i * .3, .3, -.5 - i * .3, .04, 1.6, S3P.shld, {n: 6}); });
       M.with("dark", () => M.cyl(.6, -.9, 1.5, .25, .1, S3P.thr));
       M.box(.7, .4, -1.5, .2, .2, .5, S3P.cool);
@@ -920,13 +926,14 @@
   }},
   syulen: {label: "Gatac Syulen", match: /syulen/, colors: ["#8a8e94", "#2a2c30", "#c03040"], build(M){
     // Xi'an starter: rounded body, three swept wings set 120 degrees apart around the tail (one up, two down).
-    M.loft([[-4.4, .7, .7, 0], [-1.5, .8, .8, 0], [.5, .7, .7, 0], [2.8, .65, .6, 0], [4.0, .5, .45, 0], [4.45, .25, .25, 0]], S3P.hull, {k: .55});
+    M.loft([[-4.0, .5, .5, 0], [-2.0, .85, .8, 0], [.5, 1.0, .85, 0], [2.6, 1.45, .8, 0], [3.8, 1.35, .7, 0], [4.45, .7, .4, 0]], S3P.hull, {k: .55});
     M.with("glass", () => M.loft([[2.6, .35, .2, .55], [3.6, .35, .2, .45], [4.3, .15, .1, .2]], S3P.radr, {k: .6}));
-    const wing = (a, p) => { const c = Math.cos(a), s = Math.sin(a), at = r => [r * c, r * s];
-      const [x0, y0] = at(.65), [x1, y1] = at(5.0);
-      M.hex([[x0 - .08 * s, y0 + .08 * c, -.2], [x1 - .03 * s, y1 + .03 * c, -2.0], [x1 - .03 * s, y1 + .03 * c, -2.9], [x0 - .08 * s, y0 + .08 * c, -3.4],
-             [x0 + .08 * s, y0 - .08 * c, -.2], [x1 + .03 * s, y1 - .03 * c, -2.0], [x1 + .03 * s, y1 - .03 * c, -2.9], [x0 + .08 * s, y0 - .08 * c, -3.4]], p); };
-    wing(Math.PI / 2, S3P.shld); wing(Math.PI / 2 + 2.094, S3P.hull); wing(Math.PI / 2 - 2.094, S3P.hull);
+    const wing = (a, p, R = 6.0) => { const c = Math.cos(a), s = Math.sin(a), at = r => [r * c, r * s];
+      const [x0, y0] = at(.75), [x1, y1] = at(R);
+      M.hex([[x0 - .25 * s, y0 + .25 * c, .3], [x1 - .08 * s, y1 + .08 * c, -.3], [x1 - .08 * s, y1 + .08 * c, -1.2], [x0 - .25 * s, y0 + .25 * c, -3.8],
+             [x0 + .25 * s, y0 - .25 * c, .3], [x1 + .08 * s, y1 - .08 * c, -.3], [x1 + .08 * s, y1 - .08 * c, -1.2], [x0 + .25 * s, y0 - .25 * c, -3.8]], p); };
+    wing(Math.PI / 2, S3P.shld);
+    M.with("dark", () => { for(const a of [-Math.PI / 2, Math.PI / 2 + 1.047, Math.PI / 2 - 1.047]) wing(a, S3P.cool, 2.6); }); wing(Math.PI / 2 + 2.094, S3P.hull); wing(Math.PI / 2 - 2.094, S3P.hull);
     M.with("stripe", () => M.mirror(() => M.box(.68, .1, 1.0, .03, .1, 1.2, S3P.hull)));
     M.with("dark", () => M.cyl(0, 0, -4.45, .45, .08, S3P.thr));
     M.mirror(() => { M.with("dark", () => M.cyl(.45, -.4, 3.2, .05, .5, S3P.wpn, {n: 8})); M.box(.55, .4, -1.0, .15, .15, .4, S3P.cool); });
