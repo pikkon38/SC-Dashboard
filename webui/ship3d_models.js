@@ -1175,18 +1175,25 @@
     M.box(0, -1.55, 0, 1.2, .05, 2.0, S3P.pwr); M.box(0, 1.55, -2.5, .8, .05, .8, S3P.qdrv); M.box(0, 0, -3.85, 1.0, .8, .05, S3P.shld);
   }},
   blade: {label: "Esperia Blade", match: /vncl_blade|espr_blade/, colors: ["#3e3e41", "#1c1c1e", "#c23a2a"], build(M){
-    // Vanduul light fighter: thin spine, two long curved blade wings sweeping forward past the nose.
-    M.loft([[-4.5, .5, .4, 0], [-2.0, .7, .55, 0], [1.0, .55, .5, 0], [3.0, .3, .3, 0], [4.0, .08, .08, 0]], S3P.hull, {k: .6});
-    M.with("stripe", () => M.box(0, .45, -.5, .2, .1, 1.5, S3P.radr));
+    // Vanduul light fighter: a ribbed spine with a narrow head, and two huge crescent wings that leave the hull
+    // behind the cockpit, bow outward and curve forward until their tips are level with the nose.
+    M.loft([[-4.4, .35, .3, .05], [-3.0, .6, .45, .05], [-1.0, .7, .55, 0], [1.2, .55, .5, 0], [2.8, .4, .38, -.05], [3.6, .25, .25, -.1], [4.0, .06, .06, -.1]], S3P.hull, {k: .55});
+    M.with("dark", () => { for(let z = -2.6; z < 2.0; z += .7) M.box(0, .5, z, .45, .06, .12, S3P.hull); });
+    M.with("stripe", () => M.box(0, .3, 3.0, .12, .2, .3, S3P.radr));
     M.mirror(() => {
-      M.plate([[.5, 0, -1.5], [2.6, -.1, -.8], [3.4, -.1, 1.5], [3.0, -.1, 1.2]], .14, S3P.hull, "y", .2);
-      M.plate([[3.0, -.1, 1.2], [3.4, -.1, 1.5], [3.0, -.1, 4.5], [2.8, -.1, 4.0]], .1, S3P.shld, "y", .2);
-      M.plate([[.6, 0, -1.4], [2.4, -.1, -2.8], [3.2, -.1, -4.5], [.5, 0, -3.5]], .12, S3P.hull, "y", .2);
-      M.with("dark", () => M.cyl(.45, 0, -4.55, .25, .06, S3P.thr));
-      M.with("dark", () => M.cyl(2.0, -.25, .5, .07, .8, S3P.wpn, {n: 8}));
-      M.with("dark", () => M.box(.7, .2, -2.5, .2, .1, .6, S3P.cool));
+      // crescent: points along a curve from the root to the tip, each with a chord and a thickness
+      const pts = [];
+      for(let i = 0; i <= 10; i++){ const t = i / 10, a = Math.PI * (.95 - .9 * t);
+        pts.push({x: .5 + 3.1 * Math.sin(Math.PI * t * .9) + .4 * t, z: -1.2 - 2.6 * Math.sin(Math.PI * t * .55) + 6.2 * t * t, y: -.1 - .5 * t, c: .9 * (1 - t) + .12, h: .12 * (1 - t) + .03}); }
+      for(let i = 0; i < pts.length - 1; i++){ const a = pts[i], b = pts[i + 1];
+        const q = (p, dy) => [[p.x - p.c * .25, p.y - p.h + dy, p.z - p.c * .5], [p.x + p.c * .25, p.y - p.h + dy, p.z - p.c * .5], [p.x + p.c * .1, p.y - p.h + dy, p.z + p.c * .5], [p.x - p.c * .1, p.y - p.h + dy, p.z + p.c * .5]];
+        const top = p => q(p, 2 * p.h), bot = p => q(p, 0);
+        M.with(i > 6 ? "stripe" : "light", () => M.hex([bot(a)[0], bot(b)[0], bot(b)[3], bot(a)[3], top(a)[0], top(b)[0], top(b)[3], top(a)[3]].map((v, k) => v), S3P.shld)); }
+      M.with("dark", () => M.cyl(.4, .05, -4.45, .22, .06, S3P.thr));
+      M.with("dark", () => M.cyl(.9, -.25, 1.6, .07, .7, S3P.wpn, {n: 8}));
+      M.with("dark", () => M.box(.55, .2, -2.6, .15, .12, .7, S3P.cool));
     });
-    M.box(0, -.55, -1, .35, .04, 1.0, S3P.pwr); M.box(0, .5, -3, .3, .04, .5, S3P.qdrv);
+    M.box(0, -.5, -1, .35, .04, 1.0, S3P.pwr); M.box(0, .48, -3.4, .25, .04, .4, S3P.qdrv);
   }},
   railen: {label: "Gatac Railen", match: /railen/, colors: ["#56607a", "#262a36", "#b45cae"], build(M){
     // Xi'an-built hauler: four huge blade wings in an X at the bow, a slim central body with big side rings,
@@ -1340,19 +1347,21 @@
     });
     M.box(0, -.5, -2.5, .4, .04, .8, S3P.pwr); M.box(0, .5, -3.5, .3, .04, .4, S3P.qdrv);
   }},
-  stingray: {label: "Kruger S-65 Stingray", match: /stingray/, colors: ["#d0d2d4", "#2c2f33", "#ff5a36"], build(M){
-    // Heavy fighter: flat ray-shaped body blending into wide wings, raised cockpit, long tail spine with twin engines.
-    M.loft([[-3.0, .8, .6, 0], [-1.0, 1.4, .75, 0], [1.0, 1.2, .7, 0], [3.0, .8, .55, -.05], [4.5, .2, .15, -.1]], S3P.hull, {k: .5});
-    M.with("glass", () => M.loft([[1.5, .45, .3, .6], [2.8, .45, .3, .5], [3.8, .15, .1, .2]], S3P.radr, {k: .55}));
-    M.with("stripe", () => M.box(0, .8, -.5, .3, .04, 1.5, S3P.hull));
+  stingray: {label: "Kruger S-65 Stingray", match: /stingray/, colors: ["#c8432e", "#2c2f33", "#e7a64a"], build(M){
+    // Manta-shaped heavy fighter: one wide flying wing whose straight leading edges run from the nose out to
+    // long upswept tips, a dark bubble canopy humped in the middle, and twin engines tucked underneath.
     M.mirror(() => {
-      M.plate([[1.0, 0, 2.6], [4.2, -.2, -.5], [4.0, -.2, -1.8], [1.0, 0, -2.5]], .2, S3P.hull, "y", .5);
-      M.with("dark", () => M.plate([[2.5, -.05, 1.0], [4.1, -.2, -.5], [4.0, -.2, -1.0], [2.5, -.05, -.4]], .22, S3P.shld, "y", .3));
-      M.with("dark", () => M.cyl(3.6, -.35, .4, .1, 1.0, S3P.wpn, {n: 10}));
-      M.box(.8, 0, -3.6, .45, .45, 1.0, S3P.thr); M.with("dark", () => M.cyl(.8, 0, -4.6, .32, .06, S3P.thr));
-      M.plate([[.6, .4, -2.4], [1.4, 1.5, -3.6], [1.4, 1.5, -4.1], [.6, .4, -4.2]], .07, S3P.cool, "x");
+      M.hex([[0, -.25, 3.2], [5.6, .25, -1.8], [5.4, .3, -2.6], [0, -.25, -2.0], [0, .2, 3.4], [5.6, .4, -1.7], [5.4, .42, -2.6], [0, .45, -2.0]], S3P.hull);
+      M.with("dark", () => M.hex([[3.6, .2, -.3], [5.4, .4, -1.7], [5.3, .44, -2.3], [3.6, .3, -1.1], [3.6, .33, -.3], [5.4, .46, -1.7], [5.3, .48, -2.3], [3.6, .38, -1.1]], S3P.shld));
+      M.with("stripe", () => M.bar([.6, .3, 2.6], [5.0, .45, -1.6], .08, .04, S3P.hull));
+      M.with("dark", () => M.cyl(.55, -.5, -1.2, .35, 1.3, S3P.thr));
+      M.with("dark", () => M.cyl(.55, -.5, -2.55, .3, .06, S3P.thr));
+      M.with("dark", () => M.cyl(1.6, -.2, 1.4, .08, .6, S3P.wpn, {n: 8}));
+      M.with("dark", () => M.box(2.4, .42, -1.2, .4, .05, .3, S3P.cool));
     });
-    M.box(0, -.75, 0, .7, .05, 1.4, S3P.pwr); M.box(0, .75, -2.2, .4, .05, .6, S3P.qdrv);
+    M.with("dark", () => M.loft([[-2.0, .6, .3, .35], [-.8, 1.4, .7, .45], [.6, 1.3, .75, .45], [1.8, .9, .55, .35], [2.8, .4, .3, .2]], S3P.hull, {k: .7}));
+    M.with("glass", () => M.loft([[.6, .45, .55, .65], [1.6, .4, .45, .6], [2.4, .15, .2, .4]], S3P.radr, {k: .8}));
+    M.box(0, -.3, 0, .6, .05, 1.2, S3P.pwr); M.box(0, 1.05, -.8, .35, .04, .4, S3P.qdrv);
   }},
   nox: {label: "Aopoa Nox", match: /xian_nox|_nox/, colors: ["#5b5e63", "#24262a", "#d8a060"], build(M){
     // Xi'an hover bike: long blade nose, slim body with the seat in the middle, swept side fins and a glowing tail.
@@ -1473,32 +1482,40 @@
     });
     M.box(0, -.5, 0, .5, .04, 1.4, S3P.pwr); M.box(0, 1.0, -2.8, .4, .04, .6, S3P.qdrv);
   }},
-  centaurus: {label: "RSI Constellation Mk V Centaurus", match: /constellation_mk5|centaurus/, colors: ["#a3a8ae", "#33373d", "#2f7fd8"], build(M){
-    // New Constellation: broad flat-nosed hull, cockpit glass across the bow, twin long engine booms and a top turret.
-    M.loft([[-3.0, 1.3, .7, 0], [-1.0, 1.6, .8, 0], [1.5, 1.5, .75, 0], [3.4, 1.1, .6, -.05], [4.4, .6, .35, -.1]], S3P.hull, {k: .4});
-    M.with("glass", () => M.loft([[3.2, .9, .3, .35], [4.0, .75, .25, .2], [4.45, .4, .12, .05]], S3P.radr, {k: .5}));
-    M.with("stripe", () => M.mirror(() => M.box(1.5, .2, .5, .04, .08, 2.0, S3P.hull)));
+  centaurus: {label: "RSI Constellation Mk V Centaurus", match: /constellation_mk5|centaurus/, colors: ["#7f858c", "#2d3136", "#d8812f"], build(M){
+    // New-generation Constellation: a long angular wedge built from stacked armour layers, pointed at the bow and
+    // widening aft, with stepped slabs on the flanks, a turret bump on top and engine blocks at the stern.
+    M.prism([[-1.6, -4.5], [1.6, -4.5], [2.0, -2.0], [1.7, 1.5], [.9, 3.6], [0, 4.5], [-.9, 3.6], [-1.7, 1.5], [-2.0, -2.0]], -.55, .35, S3P.hull, .03);
+    M.prism([[-1.3, -4.3], [1.3, -4.3], [1.5, -1.5], [1.1, 1.6], [.4, 3.2], [-.4, 3.2], [-1.1, 1.6], [-1.5, -1.5]], .35, .75, S3P.hull, .06);
+    M.with("dark", () => M.prism([[-.8, -3.8], [.8, -3.8], [.9, -.5], [.4, 1.6], [-.4, 1.6], [-.9, -.5]], .75, 1.0, S3P.shld, .1));
+    M.with("glass", () => M.prism([[-.5, 2.4], [.5, 2.4], [.3, 3.4], [-.3, 3.4]], .55, .82, S3P.radr, .1));
     M.mirror(() => {
-      M.loft([[-4.5, .5, .45, 0], [-2.5, .55, .5, 0], [-.5, .45, .45, 0], [.2, .2, .2, 0]], S3P.hull, {x: 1.5, k: .65});
-      M.with("dark", () => M.cyl(1.5, 0, -4.55, .38, .06, S3P.thr));
-      M.plate([[1.4, .2, 1.8], [2.6, 0, .8], [2.6, 0, -.6], [1.4, .2, -1.2]], .14, S3P.hull);
-      M.with("dark", () => M.cyl(2.4, -.2, 1.0, .08, .7, S3P.wpn, {n: 8}));
-      M.with("dark", () => M.box(.8, .72, -1.5, .3, .05, .6, S3P.cool));
+      M.prism([[1.7, -4.2], [2.6, -3.6], [2.7, -1.0], [2.2, .6], [1.8, .4]], -.45, .2, S3P.hull, .05);
+      M.with("stripe", () => M.prism([[2.0, -3.0], [2.62, -2.8], [2.65, -1.4], [2.1, -1.4]], .2, .26, S3P.hull, 0));
+      M.with("dark", () => M.box(1.2, -.1, -4.55, .5, .3, .08, S3P.thr));
+      M.with("dark", () => M.box(2.2, -.15, -4.0, .3, .2, .1, S3P.thr));
+      M.with("dark", () => M.cyl(1.4, -.25, 3.0, .07, .7, S3P.wpn, {n: 8}));
+      M.with("dark", () => M.box(1.45, .5, -2.4, .12, .12, .8, S3P.cool));
     });
-    M.with("dark", () => { M.cyl(0, .85, .8, .4, .12, S3P.wpn, {axis: "y", n: 24}); M.cyl(-.15, 1.0, 1.4, .05, .5, S3P.wpn, {n: 6}); M.cyl(.15, 1.0, 1.4, .05, .5, S3P.wpn, {n: 6}); });
-    M.box(0, -.75, .5, .9, .04, 1.5, S3P.pwr); M.box(0, .78, -1.8, .5, .04, .7, S3P.qdrv);
+    M.with("dark", () => { M.cyl(0, 1.05, .3, .4, .1, S3P.wpn, {axis: "y", n: 20}); M.cyl(-.12, 1.15, .9, .05, .5, S3P.wpn, {n: 6}); M.cyl(.12, 1.15, .9, .05, .5, S3P.wpn, {n: 6}); });
+    M.box(0, -.6, 0, .9, .04, 1.6, S3P.pwr); M.box(0, 1.02, -2.4, .4, .04, .6, S3P.qdrv);
   }},
-  skylark: {label: "RSI Skylark", match: /skylark/, colors: ["#d5d8db", "#2e3238", "#2f7fd8"], build(M){
-    // Tiny shuttle: a rounded glass-nosed pod with short stub wings and twin engines.
-    M.loft([[-4.2, 1.6, 1.4, 0], [-2.0, 2.2, 1.7, 0], [1.0, 2.1, 1.6, 0], [3.0, 1.6, 1.3, -.05], [4.4, .7, .6, -.1]], S3P.hull, {k: .7});
-    M.with("glass", () => M.loft([[1.6, 1.3, 1.0, .55], [3.2, 1.1, .9, .3], [4.3, .5, .4, .05]], S3P.radr, {k: .6}));
-    M.with("stripe", () => M.box(0, 1.6, -1.5, .9, .05, 1.5, S3P.hull));
+  skylark: {label: "RSI Skylark", match: /skylark/, colors: ["#c94b2c", "#2b2e33", "#e8a23c"], build(M){
+    // Small runabout: a forked bow (two long prongs either side of a dark sunken nose), a glass cabin roof with a
+    // hexagonal panel on top, side pods running aft to blocky engines and small landing legs.
+    M.prism([[-1.0, -3.6], [1.0, -3.6], [1.2, -1.0], [.8, 1.6], [-.8, 1.6], [-1.2, -1.0]], -.5, .5, S3P.hull, .08);
+    M.with("glass", () => M.prism([[-.75, -.8], [.75, -.8], [.6, 1.9], [-.6, 1.9]], .3, .65, S3P.radr, .15));
+    M.with("dark", () => M.prism([[-.45, -2.6], [.45, -2.6], [.6, -1.6], [.45, -.9], [-.45, -.9], [-.6, -1.6]], .5, .6, S3P.shld, .05));
+    M.with("dark", () => M.prism([[-.5, 1.6], [.5, 1.6], [.35, 3.0], [-.35, 3.0]], -.45, .1, S3P.hull, .1));
     M.mirror(() => {
-      M.plate([[2.0, -.3, 1.0], [4.2, -.5, -.3], [4.2, -.5, -1.4], [2.0, -.3, -2.2]], .2, S3P.hull);
-      M.cyl(1.2, -.4, -3.6, .6, .9, S3P.thr); M.with("dark", () => M.cyl(1.2, -.4, -4.5, .45, .06, S3P.thr));
-      M.with("dark", () => M.box(2.2, .5, -.5, .05, .4, .8, S3P.cool));
+      M.prism([[.9, -3.2], [1.5, -3.0], [1.6, 1.0], [1.15, 4.4], [.85, 4.0], [.8, 1.6]], -.45, .25, S3P.hull, .06);
+      M.with("stripe", () => M.prism([[1.2, -2.6], [1.55, -2.5], [1.55, .8], [1.2, .8]], .25, .3, S3P.hull, 0));
+      M.box(1.55, 0, -3.7, .35, .3, .55, S3P.thr); M.with("dark", () => M.box(1.55, 0, -4.3, .25, .2, .06, S3P.thr));
+      M.with("dark", () => M.bar([1.3, -.45, .5], [1.5, -.9, .3], .08, .08, S3P.hull));
+      M.with("dark", () => M.bar([1.3, -.45, -2.5], [1.5, -.9, -2.7], .08, .08, S3P.hull));
+      M.with("dark", () => M.box(1.62, .05, -1.5, .04, .2, .7, S3P.cool));
     });
-    M.box(0, -1.65, -.5, 1.0, .05, 1.5, S3P.pwr); M.box(0, 1.68, 1.0, .5, .05, .5, S3P.qdrv); M.box(0, -1.2, 2.5, .6, .1, .5, S3P.shld);
+    M.box(0, -.52, -1.0, .7, .04, 1.2, S3P.pwr); M.box(0, .62, -3.0, .4, .04, .4, S3P.qdrv);
   }},
   cmdmod: {label: "Drake Command Module", match: /drak_command_module|command_module/, colors: ["#6f6a5e", "#2a2a28", "#d6a21e"], build(M){
     // Detachable bridge: heavy armoured box with a wide slit cockpit, docking clamps on the back and small thrusters.
