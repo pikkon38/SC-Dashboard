@@ -1397,21 +1397,24 @@
 
   /* ---------- Batch 9 ---------- */
   javelin: {label: "Aegis Javelin", match: /javelin/, colors: ["#8e9398", "#30333a", "#c8ccd2"], build(M){
-    // Destroyer: long armoured slab with a wedge bow, stepped bridge tower aft, engine nacelles along the stern, turrets everywhere.
-    M.loft([[-4.5, 1.0, .7, 0], [-3.0, 1.15, .8, 0], [1.0, 1.1, .8, 0], [3.2, .8, .6, -.05], [4.5, .25, .3, -.15]], S3P.hull, {k: .25});
-    M.box(0, .95, -2.6, .7, .25, 1.4, S3P.hull, {fw: .8});
-    M.box(0, 1.35, -3.0, .4, .2, .6, S3P.radr, {fw: .8});
-    M.with("glass", () => M.box(0, 1.45, -2.45, .3, .05, .05, S3P.radr));
-    M.with("stripe", () => M.mirror(() => M.box(1.1, .2, 0, .03, .1, 3.0, S3P.hull)));
-    for(const z of [2.5, 1.2, -.2]) M.with("dark", () => { M.cyl(0, .85, z, .25, .08, S3P.wpn, {axis: "y", n: 16}); M.cyl(0, .95, z + .4, .04, .35, S3P.wpn, {n: 6}); });
+    // Destroyer: a long arrowhead built from stacked, chamfered armour layers, narrow at the bow and widest at the
+    // stern, swept fins out to the sides aft, engine pods along the stern, a bridge block and turrets on the spine.
+    M.prism([[-1.5, -4.5], [1.5, -4.5], [1.9, -2.6], [1.6, .5], [.9, 3.0], [.3, 4.5], [-.3, 4.5], [-.9, 3.0], [-1.6, .5], [-1.9, -2.6]], -.45, .2, S3P.hull, .03);
+    M.prism([[-1.2, -4.3], [1.2, -4.3], [1.45, -2.2], [1.15, .8], [.5, 3.0], [-.5, 3.0], [-1.15, .8], [-1.45, -2.2]], .2, .5, S3P.hull, .05);
+    M.prism([[-.7, -4.0], [.7, -4.0], [.85, -1.5], [.5, 1.2], [-.5, 1.2], [-.85, -1.5]], .5, .75, S3P.hull, .06);
+    M.prism([[-.45, -3.6], [.45, -3.6], [.5, -2.0], [-.5, -2.0]], .75, 1.05, S3P.radr, .1);
+    M.with("glass", () => M.box(0, .95, -1.98, .35, .05, .03, S3P.radr));
+    M.with("dark", () => M.prism([[-1.0, -4.0], [1.0, -4.0], [1.2, -1.0], [-1.2, -1.0]], -.6, -.45, S3P.cool, .05));
     M.mirror(() => {
-      M.box(1.25, -.1, -3.6, .35, .4, 1.0, S3P.thr);
-      for(const y of [.15, -.35]) M.with("dark", () => M.cyl(1.25, y, -4.62, .18, .04, S3P.thr));
-      M.with("dark", () => M.cyl(.5, 0, -4.55, .25, .05, S3P.thr));
-      for(const z of [1.8, .4, -1.0]) M.with("dark", () => M.cyl(1.1, -.3, z, .12, .05, S3P.wpn, {axis: "x", n: 12}));
-      M.with("dark", () => M.box(.8, -.8, -1.0, .3, .05, 1.2, S3P.cool));
+      M.with("stripe", () => M.prism([[1.4, -2.0], [1.88, -2.3], [1.7, .2], [1.35, .4]], .2, .24, S3P.hull, 0));
+      M.prism([[1.7, -4.0], [3.1, -4.3], [3.2, -3.8], [1.85, -2.2]], -.1, .05, S3P.shld, .05);
+      M.prism([[1.1, -4.6], [1.8, -4.6], [1.9, -3.0], [1.2, -2.8]], -.35, .25, S3P.thr, .08);
+      for(const y of [.05, -.2]) M.with("dark", () => M.cyl(1.5, y, -4.66, .14, .04, S3P.thr));
+      M.with("dark", () => M.cyl(.5, -.05, -4.55, .2, .05, S3P.thr));
+      for(const z of [2.0, .6, -.8]) M.with("dark", () => M.cyl(1.35, -.15, z, .1, .05, S3P.wpn, {axis: "x", n: 10}));
     });
-    M.box(0, -.82, .5, .6, .04, 1.5, S3P.pwr); M.box(0, -.82, -2.6, .5, .04, .8, S3P.qdrv); M.box(0, .82, 3.2, .4, .04, .6, S3P.shld);
+    for(const z of [2.2, .6, -1.0]) M.with("dark", () => { M.cyl(0, z > 1 ? .55 : .8, z, .22, .07, S3P.wpn, {axis: "y", n: 16}); M.cyl(0, z > 1 ? .62 : .87, z + .35, .035, .3, S3P.wpn, {n: 6}); });
+    M.box(0, -.6, .5, .6, .03, 1.4, S3P.pwr); M.box(0, .78, -3.0, .4, .03, .5, S3P.qdrv); M.box(0, .52, 2.6, .3, .03, .4, S3P.shld);
   }},
   apollo: {label: "RSI Apollo", match: /rsi_apollo/, colors: ["#c8433b", "#2a2c30", "#e8e6e2"], build(M){
     // Medical ship: wide flat lozenge hull with a rounded glass bow, a narrower squared-off stern section, and two
@@ -1532,18 +1535,27 @@
     M.box(0, -1.12, 0, 1.4, .04, 2.0, S3P.pwr); M.box(0, 1.12, 2.4, .8, .04, .6, S3P.qdrv);
   }},
   mauler: {label: "Vanduul Mauler", match: /mauler/, colors: ["#3a3a3d", "#1a1a1c", "#c23a2a"], build(M){
-    // Vanduul destroyer: long dark blade-shaped hull, raked spikes along the spine, forward-swept fins and glowing engines.
-    M.loft([[-4.5, .9, .9, 0], [-2.5, 1.2, 1.1, 0], [.5, 1.0, 1.0, 0], [2.5, .65, .7, -.05], [4.5, .05, .1, -.2]], S3P.hull, {k: .2});
-    M.with("stripe", () => M.box(0, .9, 0, .15, .1, 2.5, S3P.radr));
-    for(const z of [1.5, .0, -1.5, -3.0]) M.plate([[0, .9, z + .5], [0, 2.0, z - .6], [0, 2.0, z - .9], [0, .9, z - .5]], .12, S3P.shld, "x");
+    // Vanduul warship: a long dark ribbed spine with a hooked head, two curved horns sweeping forward over it,
+    // and a fan of long thin blade arms reaching out to each side, with an engine pod hung under each fan.
+    M.loft([[-4.5, .25, .25, 0], [-3.0, .55, .6, 0], [-.5, .7, .75, 0], [2.0, .55, .6, .05], [3.6, .35, .4, .1], [4.4, .1, .12, 0]], S3P.hull, {k: .55});
+    M.with("dark", () => { for(let z = -3.0; z < 3.0; z += .55) M.box(0, .6, z, .5, .1, .08, S3P.hull); });
+    M.with("stripe", () => M.box(0, .15, 4.1, .12, .1, .2, S3P.radr));
     M.mirror(() => {
-      M.plate([[1.0, 0, 1.0], [2.6, -.3, 2.4], [2.4, -.3, 1.7], [1.1, 0, -1.0]], .18, S3P.hull, "y", .2);
-      M.plate([[1.1, 0, -2.0], [2.8, -.4, -1.6], [2.4, -.4, -2.6], [1.0, 0, -4.0]], .18, S3P.hull, "y", .2);
-      M.plate([[.6, -.9, -1.0], [1.4, -2.0, -2.0], [1.2, -2.0, -2.4], [.5, -.9, -3.0]], .12, S3P.cool, "x");
-      for(const y of [.4, -.4]) M.with("stripe", () => M.cyl(.6, y, -4.55, .25, .05, S3P.thr));
-      for(const z of [3.0, 1.8, .6]) M.with("dark", () => M.cyl(.75, .6, z, .15, .1, S3P.wpn, {axis: "y", n: 10}));
+      // horn: a bar chain arching up and forward from mid-spine
+      const horn = [[.4, .4, -1.0], [.9, 1.1, .2], [1.0, 1.4, 1.6], [.7, 1.3, 2.9], [.35, 1.0, 3.8]];
+      for(let i = 0; i < horn.length - 1; i++) M.bar(horn[i], horn[i + 1], .22 - i * .04, .18 - i * .03, S3P.shld);
+      // fan of arms: thin blades from the flank out to long points
+      for(const [z0, tx, tz, ty] of [[.6, 4.3, 1.6, .3], [0, 4.6, .2, .1], [-.6, 4.5, -1.2, -.1], [-1.2, 4.1, -2.6, -.3]]) {
+        M.bar([.6, 0, z0], [2.2, ty * .5, (z0 + tz) / 2], .16, .1, S3P.hull);
+        M.bar([2.2, ty * .5, (z0 + tz) / 2], [tx, ty, tz], .08, .05, S3P.hull);
+      }
+      M.loft([[-2.0, .2, .25, -.7], [-1.2, .45, .45, -.7], [.2, .4, .4, -.7], [1.0, .15, .15, -.7]], S3P.thr, {x: 2.0, k: .6});
+      M.with("stripe", () => M.cyl(2.0, -.7, -2.05, .18, .04, S3P.thr));
+      M.with("stripe", () => M.cyl(.3, 0, -4.5, .16, .04, S3P.thr));
+      M.with("dark", () => M.cyl(.7, -.3, 2.6, .07, .6, S3P.wpn, {n: 8}));
+      M.with("dark", () => M.box(.55, .35, -2.0, .12, .15, .6, S3P.cool));
     });
-    M.box(0, -.95, 0, .7, .05, 1.5, S3P.pwr); M.box(0, -.95, -2.6, .5, .05, .7, S3P.qdrv);
+    M.box(0, -.72, 0, .4, .04, 1.2, S3P.pwr); M.box(0, .7, -2.6, .3, .04, .4, S3P.qdrv);
   }},
 
   /* ---------- Batch 10 ---------- */
