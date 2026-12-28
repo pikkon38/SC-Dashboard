@@ -31,6 +31,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import telemetry
+import shippics
 
 VERSION = "0.0.0-dev"  # set from the release tag when the installer is built
 IS_WINDOWS = sys.platform == "win32"
@@ -818,6 +819,7 @@ class Handler(SimpleHTTPRequestHandler):
     sender = None
     watcher = None
     telemetry = None
+    pics = None
     pin = ""
     _tel_ship = None
 
@@ -840,6 +842,37 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _shippic(self):
+        """The ship's top-down picture, from DATA_DIR/shippics (downloaded there the first time)."""
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        key, name = q.get("key", [""])[0], q.get("name", [""])[0][:80]
+        if q.get("forget"):
+            if self.pics: self.pics.forget(key)
+        got = self.pics.get(key, name) if self.pics else None
+        if not got:
+            return self._json(404, {"error": "no picture"})
+        data, ctype, cut = got
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Cutout", "1" if cut else "0")
+        self.send_header("X-View", self.pics.view(key))
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _shippic_save(self):
+        """Keeps the cut-out the dashboard made, next to the downloaded picture."""
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            length = 0
+        if not self.pics or length <= 0 or length > shippics.MAX_CUT:
+            return self._json(400, {"error": "bad picture"})
+        ok = self.pics.save_cut(q.get("key", [""])[0], self.rfile.read(length))
+        return self._json(200 if ok else 400, {"ok": ok})
 
     def _authorized(self):
         if not self.pin:
@@ -930,6 +963,8 @@ class Handler(SimpleHTTPRequestHandler):
                     "telemetry": tel.info() if tel else {"status": "unavailable"},
                     "apiActions": api_actions(tel),
                 })
+            if self.path.startswith("/api/shippic?"):
+                return self._shippic()
             if self.path == "/api/binds":
                 data = load_binds()
                 for name, act in data.get("actions", {}).items():
@@ -942,6 +977,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not self._authorized():
             return self._json(401, {"error": "pin"})
+        if self.path.startswith("/api/shippic?"):
+            return self._shippic_save()
         try:
             length = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(length) or b"{}")
@@ -1050,6 +1087,7 @@ def start(port=8770, pin="", dry_run=False, log="", telemetry_pass="", telemetry
     Handler.voice = Voice()
     Handler.pin = pin
     Handler.watcher = ShipWatcher(log)
+    Handler.pics = shippics.ShipPics(DATA_DIR)
     global GAME_BINDS
     GAME_BINDS = GameBinds(Handler.watcher.path)
     game_dir = os.path.dirname(Handler.watcher.path) if Handler.watcher.path else next(

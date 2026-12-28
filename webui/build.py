@@ -83,7 +83,7 @@ css = '\n'.join([
     rd('css/app.css'),
 ])
 START = '/* ================= start ================= */'
-SHIP3D = rd('ship3d.js').replace('  /*@MODELS@*/', rd('ship3d_models.js').strip())  # more ship models, kept in their own file
+SHIP3D = rd('ship3d.js').replace('  /*@MODELS@*/', rd('ship3d_models.js').strip()).replace('/*@STATS@*/{}', rd('ship_stats.json').strip())  # more ship models, kept in their own file; hull/armor ratings from the game files
 APP = rd('app.js').replace(START, rd('extras.js') + '\n' + SHIP3D + '\n' + START)
 assert rd('extras.js') in APP and SHIP3D in APP
 html = f'''<!doctype html>

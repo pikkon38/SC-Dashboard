@@ -202,6 +202,11 @@ class Sim:
             v.shields.level = 0.4 + 0.6 * (0.5 + 0.5 * math.cos(t / 3)) if fight else 1.0
             v.shields.faces.extend([max(0.0, min(1.0, v.shields.level + d)) for d in
                                     (0.1, -0.35 * fight, 0.0, -0.15 * fight)])
+            fixed = fixed_faces()
+            if fixed:
+                del v.shields.faces[:]
+                v.shields.faces.extend(fixed)
+                v.shields.level = sum(fixed) / len(fixed)
             v.health = 0.93 if not fight else 0.93 - 0.002 * (cyc - 20)
             v.master_mode.mode = s["master"]
             v.master_mode.spooled = now - s["master_at"] > 2.5
@@ -319,15 +324,33 @@ def serve(port, passphrase):
 SHIP = ("Kruger L-22 Alpha Wolf", "KRIG_L22_AlphaWolf", "Kruger Intergalactic")
 
 
+FACES_FILE = None
+
+
+def fixed_faces():
+    """Shield levels from --faces-file (e.g. "1" or "1,.5,.2,0"), read each frame so tests can change them."""
+    if not FACES_FILE:
+        return None
+    try:
+        with open(FACES_FILE) as f:
+            vals = [max(0.0, min(1.0, float(x))) for x in f.read().replace(" ", "").split(",") if x]
+        return vals if len(vals) in (1, 2, 4) else None
+    except (OSError, ValueError):
+        return None
+
+
 def main():
-    global SHIP
+    global SHIP, FACES_FILE
     ap = argparse.ArgumentParser(description="Fake Star Citizen telemetry service")
     ap.add_argument("--ship", help="class name of the ship to fly, e.g. ANVL_Lightning_F8C")
     ap.add_argument("--port", type=int, default=2942)
     ap.add_argument("--passphrase", default="demo")
+    ap.add_argument("--name", help="ship name the game shows, e.g. 'Aegis Avenger Titan'")
+    ap.add_argument("--faces-file", help="file with fixed shield levels, e.g. '1' (one bubble) or '1,.5,.2,0' (front, back, left, right)")
     a = ap.parse_args()
+    FACES_FILE = a.faces_file
     if a.ship:
-        SHIP = (a.ship.replace("_", " "), a.ship, "")
+        SHIP = (a.name or a.ship.replace("_", " "), a.ship, "")
     server, _ = serve(a.port, a.passphrase)
     print(f"Fake Star Citizen telemetry on 127.0.0.1:{a.port}, passphrase '{a.passphrase}'. Ctrl+C to stop.")
     try:

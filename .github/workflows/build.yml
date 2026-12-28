@@ -49,7 +49,9 @@ jobs:
         shell: bash
         env:
           SC_DASH_DATA: ${{ runner.temp }}/scdata2
-        run: python companion/test_telemetry.py
+        run: |
+          python companion/test_telemetry.py
+          python companion/test_shippics.py
 
       - name: Build app
         shell: bash
@@ -58,7 +60,7 @@ jobs:
           python tray/icon.py build/icon.ico
           pyinstaller --noconfirm --clean --windowed --name "SC Dashboard" --icon build/icon.ico \
             --paths companion --paths tray \
-            --add-data "companion/web;web" --add-data "companion/keybinds.json;." \
+            --add-data "companion/web;web" --add-data "companion/keybinds.json;." --add-data "companion/shippics.json;." \
             --paths companion/gen --collect-submodules sc.game.telemetry.v1 --collect-all grpc \
             --hidden-import pystray._win32 \
             tray/sc_dashboard_tray.py

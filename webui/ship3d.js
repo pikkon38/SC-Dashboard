@@ -93,6 +93,17 @@ function s3Mesh(){
       const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
       for(const f of faces) M.face(f.map(i => c[i]), ctr, p);
     },
+    // Faceted slab: a convex outline [[x, z], ...] seen from above, from height y0 to y1. Both caps are shrunk
+    // towards the middle by bev (0..1 of the way) on the outside, which gives the edges a chamfer.
+    prism(pts, y0, y1, p, bev = .06){
+      const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cz = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+      const ym = (y0 + y1) / 2, sh = (q, k) => [cx + (q[0] - cx) * (1 - k), cz + (q[1] - cz) * (1 - k)];
+      const rings = [[y0, bev], [y0 + (y1 - y0) * .2, 0], [y1 - (y1 - y0) * .2, 0], [y1, bev]].map(([y, k]) => pts.map(q => { const r = sh(q, k); return [r[0], y, r[1]]; }));
+      const ctr = [cx, ym, cz];
+      M.face(rings[0], ctr, p); M.face(rings[3], ctr, p);
+      for(let r = 0; r < 3; r++) for(let i = 0; i < pts.length; i++){ const j = (i + 1) % pts.length;
+        M.face([rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i]], ctr, p); }
+    },
     face(vs, ctr, p){
       const n = cross(sub(vs[1], vs[0]), sub(vs[2], vs[0]));
       const out = sub(vs[0], ctr);
@@ -123,10 +134,11 @@ function s3Mesh(){
     // Cylinder along z (engines, gun barrels, pods), l = half length, r at the back, r2 at the front.
     // Thruster parts get a recessed nozzle at the back.
     // axis: "y" stands it upright (turret rings, domes), with the "front" end on top.
+    // axis: "x" lays it sideways (wheels, axles), with the "front" end to the right.
     cyl(x, y, z, r, l, p, o = {}){
-      const n = Math.max(o.n ?? 20, 12), r2 = o.r2 ?? r, up = o.axis === "y";
-      const T = v => up ? [v[0], y + (v[2] - z), z - (v[1] - y)] : v;
-      const TN = v => up ? [v[0], v[2], -v[1]] : v;
+      const n = Math.max(o.n ?? 20, 12), r2 = o.r2 ?? r, up = o.axis === "y" || o.axis === "x", sx = o.axis === "x";
+      const T = v => sx ? [x + (v[2] - z), v[1], z - (v[0] - x)] : up ? [v[0], y + (v[2] - z), z - (v[1] - y)] : v;
+      const TN = v => sx ? [v[2], v[1], -v[0]] : up ? [v[0], v[2], -v[1]] : v;
       const ring2 = (rr, zz) => { const a = [];
         for(let i = 0; i < n; i++){ const t = i / n * Math.PI * 2; a.push(T([x + Math.cos(t) * rr, y + Math.sin(t) * rr, zz])); } return a; };
       const bv = Math.min(r, r2, l) * .18;  // small rounded lip at each end
@@ -278,7 +290,7 @@ const S3_TYPES = {
 // Ship-specific models, built in metres from top, side and front reference views (our own simplified
 // shapes, not the game's models). Nose towards +z, x = right, y = up.
 const S3_SHIPS = {
-  f8c: {label: "Anvil F8C Lightning", match: /f8c|f8_|lightning/, colors: ["#c9ccd0", "#34383f", "#d0302a"], build(M){
+  f8c: {label: "Anvil F8C Lightning", match: /f8c|f8_|lightning/, colors: ["#b0b2b4", "#2a2c2e", "#b0302a"], build(M){
     // Fuselage: long low dart, cockpit forward, deepest around the dorsal turret.
     M.loft([[-10.6, 1.3, .45, .3], [-8, 2.2, .85, .25], [-4, 2.5, 1.7, .05], [0, 2.1, 2.1, .15], [4, 1.8, 2.05, 0],
       [8, 1.15, 1.5, -.3], [11, .75, .6, -.85], [13, .14, .14, -1.2]], S3P.hull, {k: .62});
@@ -334,7 +346,7 @@ const S3_SHIPS = {
     M.box(0, -1.6, 1, 1.1, .4, 2.2, S3P.pwr);
     M.box(0, 1.25, -6.5, .9, .35, 1.6, S3P.qdrv);
   }},
-  arrow: {label: "Anvil Arrow", match: /arrow/, colors: ["#8e9399", "#2f3338", "#c8322a"], build(M){
+  arrow: {label: "Anvil Arrow", match: /arrow/, colors: ["#8a8d90", "#2b2e31", "#c8322a"], build(M){
     // Flying-wing dart: wide swept delta, slim spine, one big engine, canted V tails.
     M.loft([[-4.9, .45, .45, .15], [-2.9, .9, .6, .2], [1, 1.5, .75, .2], [5, 1.15, .65, .1], [8.5, .55, .4, -.05], [9.9, .12, .12, -.1]], S3P.hull, {k: .5});
     M.with("glass", () => M.loft([[2.5, .45, .25, .9], [5.5, .55, .35, .75], [7.6, .25, .15, .45]], S3P.radr));   // canopy
@@ -355,7 +367,7 @@ const S3_SHIPS = {
     M.box(0, -.55, .5, .6, .2, 1.3, S3P.pwr); M.box(0, .75, -1.5, .45, .2, .8, S3P.qdrv);
     M.cyl(0, 1.1, .3, .45, .12, S3P.wpn, {n: 10});
   }},
-  f7cm: {label: "Anvil F7C-M Super Hornet", match: /f7c_?m|super_?hornet|hornet/, colors: ["#d3d5d8", "#3a3e45", "#c8322a"], build(M){
+  f7cm: {label: "Anvil F7C-M Super Hornet", match: /f7c_?m|super_?hornet|hornet/, colors: ["#b8b8b8", "#2a2c2e", "#8a8e92"], build(M){
     // Boxy nose, round hub with a ball turret, swept wings, twin tail booms joined by a stabiliser.
     M.loft([[-.5, 2.6, 1.6, 0], [4, 1.5, 1.5, -.1], [11, 1.25, 1.25, -.3], [13.8, .9, .7, -.5], [14.2, .5, .4, -.55]], S3P.hull, {k: .3});
     M.with("glass", () => M.loft([[6.4, .8, .3, 1.2], [9.5, .95, .45, 1.05], [11.8, .6, .2, .7]], S3P.radr));   // canopy
@@ -380,7 +392,7 @@ const S3_SHIPS = {
     M.plate([[-3.9, 2.2, -10.1], [3.9, 2.2, -10.1], [3.9, 2.2, -11], [-3.9, 2.2, -11]], .14, S3P.hull);
     M.box(0, -1.4, 1.5, 1.2, .3, 2, S3P.pwr); M.box(0, .9, -3.5, .8, .3, 1.1, S3P.qdrv);
   }},
-  freelancer: {label: "MISC Freelancer MIS", match: /freelancer/, colors: ["#66703f", "#34372f", "#e09a20"], build(M){
+  freelancer: {label: "MISC Freelancer MIS", match: /freelancer/, colors: ["#7a7c5e", "#3a3c30", "#c8a030"], build(M){
     // Rounded tube hull, wider cargo section aft, engine nacelles on the flanks with drooping wings.
     M.loft([[-18.4, 3.4, 2.6, -.2], [-4, 3.7, 3.0, -.2], [2, 3.2, 2.9, 0], [9, 3.0, 2.7, .1], [14, 2.6, 2.3, .1], [17.5, 1.9, 1.6, -.2], [19, .9, .8, -.4]], S3P.hull, {k: .78});
     M.with("glass", () => M.loft([[13.5, 1.3, .5, 2.1], [16.2, 1.2, .5, 1.6], [18, .6, .3, .8]], S3P.radr));   // canopy
@@ -400,7 +412,7 @@ const S3_SHIPS = {
     });
     M.box(0, -2.9, 3, 1.4, .3, 3.2, S3P.pwr); M.box(0, 2.7, 6, .8, .35, 1.4, S3P.qdrv);
   }},
-  hermes: {label: "RSI Hermes", match: /hermes/, colors: ["#5a84ad", "#2a3a4c", "#e2c22a"], build(M){
+  hermes: {label: "RSI Hermes", match: /hermes/, colors: ["#6a8eb0", "#22303c", "#c8d0d8"], build(M){
     // Wide lozenge hull, blunt bow, narrow aft spine, two engine nacelles on pylons.
     M.loft([[-35.5, 5, 2.5, .8], [-20, 6.2, 3.6, .5], [-14, 9, 4.6, .3], [2, 15, 5, 0], [12, 16.5, 5, 0], [27, 12, 4.6, 0], [33, 9, 3.6, -.3], [36.5, 5.5, 1.8, -.5]], S3P.hull, {k: .3});
     M.box(0, -5.4, -1, 6.5, .8, 21, S3P.pwr);                                                         // keel
@@ -419,7 +431,7 @@ const S3_SHIPS = {
       M.cyl(26.5, 2.5, -20, .25, 6, S3P.shld, {n: 6});                                                  // antenna rails
     });
   }},
-  perseus: {label: "RSI Perseus", match: /perseus/, colors: ["#a2a8ae", "#33373d", "#c8322a"], build(M){
+  perseus: {label: "RSI Perseus", match: /perseus/, colors: ["#8a8e94", "#2a2c30", "#b0302a"], build(M){
     // Long arrowhead gunship: pointed bow, side gun decks, swept fins, tall bridge, four stacked nacelles.
     M.loft([[-45, 8, 5, 0], [-22, 10, 6, 0], [-5, 15, 6.5, 0], [10, 14, 6, 0], [30, 9, 5, 0], [44, 4, 3, -.5], [50, .5, .5, -1]], S3P.hull, {k: .35});
     M.box(0, 8, -8, 5, 2.4, 17, S3P.radr, {tw: .8, fw: .8});                                          // bridge superstructure
@@ -442,7 +454,7 @@ const S3_SHIPS = {
       M.plate([[13, -6.6, -30], [14, -11, -34], [14, -11, -38], [13, -6.6, -40]], .3, S3P.shld, "x");  // fins bottom
     });
   }},
-  eclipse: {label: "Aegis Eclipse", match: /eclipse/, colors: ["#6e7278", "#34373c", "#c8322a"], build(M){
+  eclipse: {label: "Aegis Eclipse", match: /eclipse/, colors: ["#5a5e64", "#202224", "#3a6ab0"], build(M){
     // Stealth bomber: flat delta with an open cut-out behind each leading edge, slim centre body.
     M.loft([[-6.9, 1.5, .55, .1], [-4, 2.25, .8, .15], [0, 2.25, .85, .1], [3.5, 1.8, .7, 0], [5.5, 1.0, .5, -.1], [6.75, .25, .2, -.2]], S3P.hull, {k: .3});
     M.with("glass", () => M.loft([[2.5, .55, .2, .7], [4.4, .5, .25, .5], [5.6, .2, .1, .25]], S3P.radr));
@@ -531,6 +543,12 @@ function s3Model(type){
   if(s3Cache[type]) return s3Cache[type];
   const def = S3_SHIPS[type] || S3_TYPES[type] || S3_TYPES.fighter, M = s3Mesh(); def.build(M);
   const {pos, nor, part} = M;
+  if(def.flip){  // model was built nose-backwards: turn it round (mirror z, keep the triangles facing out)
+    for(let i = 2; i < pos.length; i += 3){ pos[i] = -pos[i]; nor[i] = -nor[i]; }
+    for(let t = 0; t < pos.length; t += 9) for(let k = 0; k < 3; k++){
+      [pos[t + 3 + k], pos[t + 6 + k]] = [pos[t + 6 + k], pos[t + 3 + k]]; [nor[t + 3 + k], nor[t + 6 + k]] = [nor[t + 6 + k], nor[t + 3 + k]];
+    }
+  }
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for(let i = 0; i < pos.length; i += 3) for(let k = 0; k < 3; k++){ mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); }
   // Scale to fit a unit box, so every model draws at the same size whatever units it was built in.
@@ -540,18 +558,21 @@ function s3Model(type){
   // Feature edges: an edge shared by two triangles meeting at a sharp angle, or used by only one.
   const q = v => v.toFixed(4), E = new Map();
   for(let t = 0; t < pos.length / 9; t++){
+    // compare face normals (not the smoothed corner normals), so the diagonals of flat quads never count as sharp
+    const o = t * 9, u = [pos[o + 3] - pos[o], pos[o + 4] - pos[o + 1], pos[o + 5] - pos[o + 2]], w = [pos[o + 6] - pos[o], pos[o + 7] - pos[o + 1], pos[o + 8] - pos[o + 2]];
+    let fn = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const fl = Math.hypot(fn[0], fn[1], fn[2]) || 1; fn = fn.map(v => v / fl);
     for(let e = 0; e < 3; e++){
       const a = t * 3 + e, b = t * 3 + (e + 1) % 3;
       const ka = q(pos[a * 3]) + "," + q(pos[a * 3 + 1]) + "," + q(pos[a * 3 + 2]), kb = q(pos[b * 3]) + "," + q(pos[b * 3 + 1]) + "," + q(pos[b * 3 + 2]);
       const key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-      const n = [nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]];
+      const n = fn;
       const ex = E.get(key);
       if(ex){ ex.ns.push(n); } else E.set(key, {a, b, ns: [n], p: part[a]});
     }
   }
   const lp = [], lpart = [];
   for(const e of E.values()){
-    const sharp = e.ns.length < 2 || e.ns.some((n, i) => i && n[0] * e.ns[0][0] + n[1] * e.ns[0][1] + n[2] * e.ns[0][2] < .5);
+    const sharp = e.ns.length < 2 || e.ns.some((n, i) => i && Math.abs(n[0] * e.ns[0][0] + n[1] * e.ns[0][1] + n[2] * e.ns[0][2]) < .7);
     if(!sharp) continue;
     for(const v of [e.a, e.b]){ lp.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); lpart.push(e.p); }
   }
@@ -602,17 +623,26 @@ mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3
 vec4 part(float k){vec4 r=uPart[0];for(int i=1;i<8;i++){if(abs(k-float(i))<.5)r=uPart[i];}return r;}
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
 float tone=floor((vK+.5)/10.);float pk=vK-tone*10.;
-vec3 L=normalize(vec3(.4,.8,.45));vec3 L2=normalize(vec3(-.6,-.2,-.5));
+vec3 L=normalize(vec3(.4,.8,.45));vec3 L2=normalize(vec3(-.5,-.55,-.4));
 float d=max(dot(n,L),0.);float d2=max(dot(n,L2),0.);float fr=pow(1.-max(dot(n,vV),0.),2.5);
 vec3 H=normalize(L+vV);float sp=pow(max(dot(n,H),0.),tone>2.5?90.:28.);
 // panel seams: a grid on the two axes facing the camera most, cells shaded a little differently
 vec3 an=abs(n);vec2 uv=an.x>an.y&&an.x>an.z?vP.zy:(an.y>an.z?vP.xz:vP.xy);uv*=vec2(3.,4.5);
 vec2 g=abs(fract(uv)-.5);float cell=h3(vec3(floor(uv),tone));
 float seam=smoothstep(.485,.495,g.x)*step(.4,h3(vec3(floor(uv)+.5,1.)))+smoothstep(.485,.495,g.y)*step(.3,cell);
+// second, finer level of panel lines inside some of the big panels, plus small hatches and grime
+vec2 uv2=uv*2.6;vec2 g2=abs(fract(uv2)-.5);float c2=h3(vec3(floor(uv2),tone+3.));
+float seam2=(smoothstep(.47,.49,g2.x)*step(.55,c2)+smoothstep(.47,.49,g2.y)*step(.62,h3(vec3(floor(uv2)+.3,2.))))*step(.35,cell);
+vec2 f2=fract(uv2)-.5;float hatch=step(.93,c2)*step(abs(f2.x),.28)*step(abs(f2.y),.18)*step(.5,fract((f2.x+.28)*9.));
+float grime=n3(vP*7.)*.6+n3(vP*23.)*.4;
+// panel edges catch the light on one side and fall in shadow on the other (fake bevel)
+float bev=(smoothstep(.43,.485,g.x)-smoothstep(.485,.5,g.x))*sign(fract(uv.x)-.5)+(smoothstep(.43,.485,g.y)-smoothstep(.485,.5,g.y))*sign(fract(uv.y)-.5);
 vec3 alb=tone<.5?uTone[0]:(tone<1.5?uTone[1]:(tone<2.5?uTone[2]:vec3(.03,.05,.08)));
-alb*=.94+.1*cell;if(tone<2.5)alb*=1.-min(seam,1.)*.3;
-vec3 amb=mix(vec3(.10,.11,.14),vec3(.30,.33,.38),n.y*.5+.5)*mix(uBase*2.,vec3(1.),.6);
-vec3 c=alb*(amb+vec3(1.,.97,.92)*d*.95+vec3(.35,.45,.6)*d2*.35)*uLight;
+alb*=.93+.12*cell;
+if(tone<2.5){alb*=1.-min(seam,1.)*.42;alb*=1.-min(seam2,1.)*.22;alb*=1.-hatch*.35;alb*=.9+.14*grime;alb*=1.+bev*.06;}
+vec3 amb=mix(vec3(.22,.23,.26),vec3(.30,.33,.38),n.y*.5+.5)*mix(uBase*2.,vec3(1.),.6);
+vec3 c=alb*(amb+vec3(1.,.97,.92)*d*.95+vec3(.55,.6,.7)*d2*.75)*uLight;
+c+=alb*max(dot(n,vV),0.)*.32*uLight; // soft headlight so every angle reads, underside included
 c+=vec3(1.)*sp*(tone>2.5?.9:.22)*uLight;
 c+=uA*fr*(tone>2.5?.25:.35)*uOn;
 vec4 p=part(pk);
@@ -827,6 +857,279 @@ class ShipView {
 }
 
 /* ---------- wiring ---------- */
+/* ---------- 2.3 top-down ship picture inside its shield ----------
+   The ship panel shows the real ship from above. Its picture is a screenshot owned by Cloud Imperium, so it is
+   never shipped with the app: the PC app downloads it from the Star Citizen Wiki into your data folder on first
+   use, this page cuts the ship out of the background and sends the cut-out back to the PC to keep. Ships with no
+   picture show the hand-made model from above instead. The shield is drawn the way the game shows it: blue
+   turning red as it drops, shrinking and fading away until nothing is left at 0%. One bubble, or a part per
+   side, as the ship really has (the number of sides comes from the game's live data). */
+// Wiki pictures from above have the nose on the left, so they're turned a quarter clockwise. These ones differ.
+// How far to turn a raw cut-out so the nose points up. Wiki "Above" pictures are nose-left (90 by default);
+// a 3/4 picture (used only where no top view exists) is turned so its nose points up, which keeps the shield sides right.
+const S3_PIC_TURN = {syulen: -90, apollo: -90, santok: -90, ironclad: 125};
+const s3PicTurn = store.get("shipPicTurn", {});
+const s3Pics = new Map();
+// Ratings from the game files per ship class: [hull HP, armor HP, physical damage taken x, energy damage taken x,
+// physical deflection, energy deflection, 1 = four-sided shield]. The game's live data has no armor value, only
+// one overall hull health, so these are the ship's ratings, not what's left.
+const S3_STATS = /*@STATS@*/{};
+const s3Stats = cls => S3_STATS[cls] || S3_STATS[Object.keys(S3_STATS).find(k => k.toLowerCase() === (cls || "").toLowerCase())] || null;
+const s3K = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
+function s3Cut(img){
+  const big = Math.max(img.naturalWidth, img.naturalHeight), sc = Math.min(1, 1400 / big);
+  const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+  const cv = Object.assign(document.createElement("canvas"), {width: w, height: h}), cx = cv.getContext("2d", {willReadFrequently: true});
+  cx.drawImage(img, 0, 0, w, h);
+  const id = cx.getImageData(0, 0, w, h), px = id.data, N = w * h;
+  const lum = new Float32Array(N); for(let i = 0; i < N; i++) lum[i] = .3 * px[i * 4] + .59 * px[i * 4 + 1] + .11 * px[i * 4 + 2];
+  // The background is what touches the picture's edge: dark space (stars are skipped around) or a plain backdrop.
+  const edge = []; for(let x = 0; x < w; x += 3) edge.push(x, (h - 1) * w + x); for(let y = 0; y < h; y += 3) edge.push(y * w, y * w + w - 1);
+  const el = edge.map(i => lum[i]).sort((a, b) => a - b), med = el[el.length >> 1];
+  const ec = [0, 1, 2].map(c => edge.map(i => px[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
+  const dark = med < 60, T = Math.min(60, Math.max(20, med + 16));
+  const isBg = i => px[i * 4 + 3] < 40 || (dark ? lum[i] < T : Math.abs(px[i * 4] - ec[0]) + Math.abs(px[i * 4 + 1] - ec[1]) + Math.abs(px[i * 4 + 2] - ec[2]) < 60);
+  const bg = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+  for(const i of edge) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  for(let x = 0; x < w; x++) for(const i of [x, (h - 1) * w + x]) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  for(let y = 0; y < h; y++) for(const i of [y * w, y * w + w - 1]) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  while(qh < qt){ const i = q[qh++], x = i % w;
+    for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if(j >= 0 && j < N && !bg[j] && isBg(j)){ bg[j] = 1; q[qt++] = j; } }
+  // Peel off the dark glow and shadow hugging the outline (a few pixels deep, dark pixels only).
+  for(let k = 0; k < 7; k++){ const peel = [];
+    for(let i = w; i < N - w; i++){ if(bg[i] || lum[i] > T + 22) continue;
+      if(bg[i - 1] || bg[i + 1] || bg[i - w] || bg[i + w]) peel.push(i); }
+    if(!peel.length) break; for(const i of peel) bg[i] = 1; }
+  // Keep the biggest piece (the ship); stars and specks go.
+  const lab = new Int32Array(N); let best = 0, bestN = 0, n = 0;
+  for(let s = 0; s < N; s++){ if(bg[s] || lab[s]) continue; n++; let c = 0; qh = qt = 0; q[qt++] = s; lab[s] = n;
+    while(qh < qt){ const i = q[qh++], x = i % w; c++;
+      for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if(j >= 0 && j < N && !bg[j] && !lab[j]){ lab[j] = n; q[qt++] = j; } }
+    if(c > bestN){ bestN = c; best = n; } }
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  const a = new Uint8Array(N);
+  for(let i = 0; i < N; i++) if(lab[i] === best){ a[i] = 255; const x = i % w, y = (i / w) | 0; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  for(let i = 0; i < N; i++){ // soft 1 px edge
+    if(!a[i]) { px[i * 4 + 3] = 0; continue; }
+    const x = i % w, nb = (x > 0 && !a[i - 1]) + (x < w - 1 && !a[i + 1]) + (i >= w && !a[i - w]) + (i + w < N && !a[i + w]);
+    px[i * 4 + 3] = nb ? 150 : 255; }
+  cx.putImageData(id, 0, 0);
+  const out = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1});
+  out.getContext("2d").drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+const s3Turn = (src, deg) => {
+  deg = ((deg % 360) + 360) % 360; if(!deg) return src;
+  const r = deg * Math.PI / 180, cs = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+  const o = Object.assign(document.createElement("canvas"), {width: Math.round(src.width * cs + src.height * sn), height: Math.round(src.width * sn + src.height * cs)});
+  const c = o.getContext("2d", {willReadFrequently: true}); c.translate(o.width / 2, o.height / 2); c.rotate(r); c.drawImage(src, -src.width / 2, -src.height / 2);
+  if(deg % 90 === 0) return o;
+  // any other angle leaves empty corners: crop back to the ship
+  const d = c.getImageData(0, 0, o.width, o.height).data; let x0 = o.width, y0 = o.height, x1 = 0, y1 = 0;
+  for(let y = 0; y < o.height; y++) for(let x = 0; x < o.width; x++) if(d[(y * o.width + x) * 4 + 3] > 40){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  if(x1 <= x0) return o;
+  const t = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1});
+  t.getContext("2d").drawImage(o, x0, y0, t.width, t.height, 0, 0, t.width, t.height); return t;
+};
+// The ship's cut-out from above, nose up. Resolves to null when there's no picture (no PC link, or the wiki has none).
+function s3Pic(key, name){
+  if(!key || S3_TYPES[key]) return Promise.resolve(null);
+  if(s3Pics.has(key)) return s3Pics.get(key);
+  const pr = (async () => {
+    const pin = encodeURIComponent(store.get("pin", ""));
+    const r = await fetch(`/api/shippic?key=${key}&name=${encodeURIComponent(name || "")}&pin=${pin}`).catch(() => null);
+    if(!r || !r.ok) return null;
+    const blob = await r.blob(), url = URL.createObjectURL(blob);
+    const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+    URL.revokeObjectURL(url);
+    if(!img) return null;
+    if(r.headers.get("X-Cutout") === "1"){ const c = Object.assign(document.createElement("canvas"), {width: img.naturalWidth, height: img.naturalHeight}); c.getContext("2d").drawImage(img, 0, 0); return c; }
+    const top = (r.headers.get("X-View") || "top") === "top";   // other views (3/4, side) are shown as they are
+    const cut = s3Turn(s3Cut(img), S3_PIC_TURN[key] ?? (top ? 90 : 0));
+    cut.toBlob(b => b && fetch(`/api/shippic?key=${key}&pin=${pin}`, {method: "POST", body: b}).catch(() => {}), "image/png");
+    return cut;
+  })().catch(() => null);
+  s3Pics.set(key, pr);
+  pr.then(c => { if(!c) setTimeout(() => s3Pics.delete(key), 60000); });   // try again later (PC app may come up)
+  return pr;
+}
+// Fallback when there's no picture at all: a plain flat outline of the ship from above
+// (the model's silhouette, filled flat with a light edge; the 3D model itself isn't shown).
+const s3Snaps = {};
+function s3Snap(type){
+  if(s3Snaps[type] !== undefined) return s3Snaps[type];
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-2000px;top:0;width:700px;height:700px";
+  document.body.appendChild(host);
+  let out = null;
+  try{
+    const v = new ShipView(host, {spin: 0, zoom: 1.1});
+    if(v.ok){ v.vis = false; v.setType(type); v.yaw = Math.PI; v.pitch = 1.5; v.draw(0);
+      const c = Object.assign(document.createElement("canvas"), {width: v.cv.width, height: v.cv.height}), x = c.getContext("2d", {willReadFrequently: true});
+      x.drawImage(v.cv, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+      for(let y = 0; y < c.height; y++) for(let i = 0; i < c.width; i++) if(d[(y * c.width + i) * 4 + 3] > 20){ if(i < x0) x0 = i; if(i > x1) x1 = i; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      if(x1 > x0){
+        const R = Math.max(2, Math.round(Math.max(x1 - x0, y1 - y0) / 80)), w = x1 - x0 + 2 * R + 1, h = y1 - y0 + 2 * R + 1; out = Object.assign(document.createElement("canvas"), {width: w, height: h});
+        const o = out.getContext("2d"), im = o.createImageData(w, h), q = im.data;
+        const inn = (i, y) => { i += x0 - R; y += y0 - R; return i >= 0 && y >= 0 && i < c.width && y < c.height && d[(y * c.width + i) * 4 + 3] > 20; };
+        for(let y = 0; y < h; y++) for(let i = 0; i < w; i++){
+          if(!inn(i, y)) continue;
+          let edge = false;
+          for(let k = -R; k <= R && !edge; k += R) for(let m = -R; m <= R; m += R) if(!inn(i + k, y + m)){ edge = true; break; }
+          const j = (y * w + i) * 4;
+          if(edge){ q[j] = 170; q[j + 1] = 190; q[j + 2] = 210; q[j + 3] = 235; } else { q[j] = 46; q[j + 1] = 54; q[j + 2] = 64; q[j + 3] = 230; }
+        }
+        o.putImageData(im, 0, 0);
+      }
+      v.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+  }catch(e){ console.warn("ship model snapshot:", e); }
+  host.remove();
+  return s3Snaps[type] = out;
+}
+class ShipTop {
+  constructor(host, o = {}){
+    this.host = host; this.small = !!o.small; this.ok = true;
+    this.cv = document.createElement("canvas"); this.cv.className = "s3cv s3top"; host.appendChild(this.cv);
+    this.x = this.cv.getContext("2d");
+    this.st = {faces: null, level: null, health: null, ann: {}, on: true};
+    this.hit = [0, 0, 0, 0]; this.whole = 0; this.hull = 0; this.ring = 9; this.ringAt = 0;
+    this.shown = [null, null, null, null]; this.img = null; this.key = null; this.type = null;
+    this.vis = true;
+    if("IntersectionObserver" in window) new IntersectionObserver(es => { this.vis = es.some(e => e.isIntersecting); if(this.vis) this.kick(); }).observe(host);
+    if("ResizeObserver" in window) new ResizeObserver(() => this.kick()).observe(host);
+    this.cv.addEventListener("click", () => this.onTap?.());
+    this.kick();
+  }
+  setType(t, name){
+    const key = t + "|" + (name || "");
+    if(key === this.key) return;
+    this.key = key; this.type = t; this.img = null; this.isPic = false;
+    const model = () => { if(this.type === t && !this.isPic){ this.img = s3Snap(t); this.kick(); } };
+    model();
+    s3Pic(t, name).then(c => { if(this.type !== t || !c) return; this.img = s3Turn(c, s3PicTurn[t] || 0); this.isPic = true; this.kick(); });
+  }
+  turn(){ this.img = this.img && s3Turn(this.img, 90); this.kick(); }
+  update(s){
+    const p = this.st;
+    const n = s.faces?.length || 0;
+    if(n && p.faces?.length === n) s.faces.forEach((f, i) => { if((p.faces[i] ?? f) - f > .015){ if(n === 1) this.whole = 1; else this.hit[i] = 1; } });
+    if(s.health != null && p.health != null && s.health < p.health - .002){ this.hull = 1; if(!n || s.faces.every(f => f < .02)) this.whole = Math.max(this.whole, .6); }
+    if(this.whole === 1){ this.ring = 0; }
+    this.st = s; this.kick();
+  }
+  kick(){ if(!this.raf) this.raf = requestAnimationFrame(t => this.frame(t)); }
+  frame(t){
+    this.raf = 0;
+    if(document.hidden || !this.vis || !this.cv.isConnected) return;
+    if(this.last && t - this.last < 40){ this.kick(); return; }
+    const dt = Math.min(.1, (t - (this.last || t)) / 1000); this.last = t;
+    for(let i = 0; i < 4; i++) this.hit[i] = Math.max(0, this.hit[i] - dt * 1.4);
+    this.whole = Math.max(0, this.whole - dt * 1.4); this.hull = Math.max(0, this.hull - dt * 2); this.ring += dt;
+    const moving = this.draw(t / 1000, dt);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(moving || this.hit.some(h => h > 0) || this.whole > 0 || this.hull > 0 || (!reduce && !this.small)) this.kick();
+  }
+  // Level -> colour: blue when full, through violet to red as it drops (as the game's shield display does).
+  static col(l){ const a = [70, 180, 255], b = [255, 50, 60], k = Math.pow(1 - l, 1.3); return a.map((v, i) => Math.round(v + (b[i] - v) * k)); }
+  hexTex(rw, rh){
+    const k = rw + "x" + rh;
+    if(this.hexK === k) return this.hexC;
+    const c = Object.assign(document.createElement("canvas"), {width: Math.ceil(rw * 2), height: Math.ceil(rh * 2)}), x = c.getContext("2d");
+    const s = Math.max(9, Math.min(rw, rh) / 7), hw = s * Math.sqrt(3) / 2;
+    x.strokeStyle = "#fff"; x.lineWidth = Math.max(1, s / 14); x.beginPath();
+    for(let row = -1, y = 0; y < c.height + s * 2; row++, y = row * s * 1.5) for(let col = -1; col * hw * 2 < c.width + hw * 2; col++){
+      const cx = col * hw * 2 + (row & 1 ? hw : 0), cy = y;
+      for(let j = 0; j < 6; j++){ const a = Math.PI / 3 * j + Math.PI / 6, X = cx + Math.cos(a) * s, Y = cy + Math.sin(a) * s; j ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.closePath(); }
+    x.stroke();
+    // brighter towards the edge, like looking through the side of a bubble
+    x.globalCompositeOperation = "destination-in"; x.save(); x.translate(rw, rh); x.scale(1, rh / rw);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, rw); g.addColorStop(0, "rgba(255,255,255,.04)"); g.addColorStop(.55, "rgba(255,255,255,.18)"); g.addColorStop(.9, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,.95)");
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, rw, 0, Math.PI * 2); x.fill(); x.restore();
+    this.hexK = k; return this.hexC = c;
+  }
+  draw(time, dt){
+    const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(cv.clientWidth * dpr)), H = Math.max(1, Math.round(cv.clientHeight * dpr));
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+    const st = this.st, img = this.img, on = st.on !== false;
+    const faces = st.faces?.length ? st.faces.map(f => Math.max(0, Math.min(1, f ?? 0))) : st.level != null ? [Math.max(0, Math.min(1, st.level))] : null;
+    const n = faces ? ([1, 2, 4].includes(faces.length) ? faces.length : 1) : 0;
+    // ease the drawn level towards the real one so drops read as the shield shrinking
+    let moving = false;
+    const lv = faces ? faces.slice(0, n).map((f, i) => { const s = this.shown[i] ?? f; const v = s + (f - s) * Math.min(1, dt * 5); if(Math.abs(v - f) > .002) moving = true; return this.shown[i] = v; }) : [];
+    const lab = this.small ? 0 : 30 * dpr;
+    const cx = W / 2, cy = H / 2 + (n === 1 && lab ? -lab * .35 : 0);
+    const maxRx = W / 2 - (n > 1 ? lab * 1.6 : lab * .4) - 4 * dpr, maxRy = H / 2 - (n === 1 ? lab * 1.1 : lab) - 4 * dpr;
+    // ship size so its full shield has plenty of room around it
+    if(maxRx < 12 || maxRy < 12) return false;
+    const iw = img?.width || 1, ih = img?.height || 2;
+    const sc = img ? Math.min(maxRy / (ih / 2 * 1.45), maxRx / Math.max(iw / 2 * 1.45, ih / 2 * 1.45 * .72)) : 1;
+    const sw = iw * sc, sh = ih * sc;
+    const RY = sh / 2 * 1.45, RX = Math.max(sw / 2 * 1.45, RY * .72);
+    // the shield at 0% would sit on the ship's outline
+    const minX = sw / 2 * 1.05, minY = sh / 2 * 1.04;
+    const T = n === 4 ? [[0, 0], [180, 1], [270, 2], [90, 3]] : n === 2 ? [[0, 0], [180, 1]] : [[0, 0]];   // [screen angle, face index]
+    const span = n === 4 ? 90 : n === 2 ? 180 : 360, gap = n > 1 ? 2.5 : 0;
+    const tex = this.hexTex(RX, RY);
+    const sector = (a0, a1, rx, ry) => { x.beginPath(); if(span < 360) x.moveTo(cx, cy); x.ellipse(cx, cy, rx, ry, 0, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); x.closePath(); };
+    const shield = () => { if(!n) return; for(const [ang, i] of T){
+      const v = lv[i], h = n === 1 ? this.whole : this.hit[i];
+      if(v <= .005 && h <= 0) continue;
+      const c = ShipTop.col(v), rgb = c.join(","), k = on ? 1 : .45;
+      const rx = minX + (RX - minX) * Math.sqrt(v), ry = minY + (RY - minY) * Math.sqrt(v);
+      const flick = v < .25 ? .75 + .25 * Math.sin(time * 23 + i * 2) * Math.sin(time * 7.3) : 1;
+      const al = Math.min(1, (.2 + .8 * Math.pow(v, .8)) * flick * k);
+      const a0 = ang - span / 2 + gap, a1 = ang + span / 2 - gap;
+      x.save(); sector(a0, a1, rx, ry); x.clip();
+      // inner glow
+      x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
+      const g = x.createRadialGradient(0, 0, rx * .45, 0, 0, rx); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.75, `rgba(${rgb},${.1 * al})`); g.addColorStop(1, `rgba(${rgb},${.42 * al + .4 * h})`);
+      x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
+      // hex energy pattern, tinted
+      x.globalAlpha = Math.min(1, al * (.55 + .12 * Math.sin(time * 1.7 + i)) + h * .8);
+      x.drawImage(tex, cx - rx, cy - ry, rx * 2, ry * 2);
+      x.globalCompositeOperation = "source-atop"; x.globalAlpha = 1; x.fillStyle = h > .05 ? `rgb(${c.map(u => Math.round(u + (255 - u) * h * .7)).join(",")})` : `rgb(${rgb})`;
+      x.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+      x.restore();
+      // rim
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180);
+      x.strokeStyle = `rgba(${h > .05 ? "255,255,255" : rgb},${Math.min(1, al + h)})`; x.lineWidth = (1 + 3 * v + 3 * h) * dpr * (this.small ? .6 : 1);
+      x.shadowColor = `rgba(${rgb},${al})`; x.shadowBlur = (6 + 14 * v + 20 * h) * dpr * (this.small ? .5 : 1); x.stroke(); x.restore();
+      // a hit on a side: rings spreading from where it struck
+      if(h > 0 && n > 1){ const r = (1 - h), px = cx + Math.sin(ang * Math.PI / 180) * rx, py = cy - Math.cos(ang * Math.PI / 180) * ry;
+        x.save(); sector(a0, a1, rx * 1.02, ry * 1.02); x.clip();
+        for(let j = 0; j < 3; j++){ const rr = (r + j * .12) * Math.min(rx, ry) * .9; if(rr <= 0) continue;
+          x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${h * (1 - j * .3) * .8})`; x.lineWidth = 2.5 * dpr; x.stroke(); }
+        x.restore(); }
+    }
+    // a hit on a one-bubble ship: the whole bubble flashes and a ring runs out from the middle (no side is known)
+    if(n === 1 && this.whole > 0 && lv[0] > .005){ const v = lv[0], rx = minX + (RX - minX) * Math.sqrt(v), ry = minY + (RY - minY) * Math.sqrt(v), k = Math.min(1, this.ring / .7);
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx * (.55 + .45 * k), ry * (.55 + .45 * k), 0, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${this.whole * .7})`; x.lineWidth = 3 * dpr; x.shadowColor = "#fff"; x.shadowBlur = 16 * dpr; x.stroke(); x.restore(); }
+    };
+    // shield first, the ship on top
+    x.globalAlpha = 1; shield();
+    if(img){
+      x.save(); x.globalAlpha = on ? 1 : .6;
+      if(this.hull > 0){ x.shadowColor = `rgba(255,60,60,${this.hull})`; x.shadowBlur = 30 * dpr * this.hull; }
+      x.drawImage(img, cx - sw / 2, cy - sh / 2, sw, sh); x.restore();
+      if(this.hull > 0){ x.save(); x.globalAlpha = this.hull * .35; x.globalCompositeOperation = "source-atop"; x.fillStyle = "#ff3030"; x.fillRect(cx - sw / 2, cy - sh / 2, sw, sh); x.restore(); }
+    }
+    // labels: the level of each side next to it, or the one bubble's level under it
+    if(lab && n){
+      x.save(); x.font = `700 ${Math.round(17 * dpr)}px Inter, system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+      for(const [ang, i] of T){ const v = faces[i], c = ShipTop.col(v);
+        const rx = Math.max(minX + (RX - minX), RX), ry = RY, d = 18 * dpr;
+        let px = cx + Math.sin(ang * Math.PI / 180) * (rx + d * 1.6), py = cy - Math.cos(ang * Math.PI / 180) * (ry + d);
+        if(n === 1){ px = cx; py = cy + RY + d * 1.1; }
+        x.fillStyle = v <= .005 ? "rgba(255,80,80,.9)" : `rgb(${c.join(",")})`;
+        x.fillText(v <= .005 ? (n === 1 ? "SHIELD DOWN" : "DOWN") : (n === 1 ? "SHIELD " : "") + Math.round(v * 100) + "%", px, py); }
+      x.restore();
+    }
+    return moving;
+  }
+}
+
 // Per-ship override of the stand-in model, keyed by class name. "auto" = guess from the name.
 const S3_ALL = {...S3_SHIPS, ...S3_TYPES};
 const s3Over = store.get("ship3dType", {});
@@ -838,16 +1141,15 @@ function s3Setup(){
   const bub = $(".rail .bub");
   if(s3On && !s3Rail && bub){
     const host = document.createElement("div"); host.className = "s3h"; bub.insertBefore(host, $(".core", bub));
-    s3Rail = new ShipView(host, {spin: 1});
+    s3Rail = new ShipTop(host, {small: true});
     if(!s3Rail.ok){ host.remove(); s3Rail = null; }
   }
   if(!s3On && s3Rail){ s3Rail.host.remove(); s3Rail = null; }
   // The big view on the right of the Flight screen. While it's on screen the rail's small bubble steps aside.
   const st = $("#s3pStage");
   if(s3On && !s3Main && st){
-    s3Main = new ShipView(st, {big: true, drag: true, spin: .5, zoom: 1.22});
-    if(!s3Main.ok){ s3Main.cv?.remove(); s3Main = null; }
-    else { s3Main.onTap = () => s3Open();
+    s3Main = new ShipTop(st);
+    { s3Main.onTap = () => s3Open();
       if("IntersectionObserver" in window) new IntersectionObserver(es => root.classList.toggle("s3vis", !!s3Main && es.some(e => e.isIntersecting))).observe(st); }
   }
   if(!s3On && s3Main){ s3Main.cv.remove(); s3Main = null; root.classList.remove("s3vis"); }
@@ -857,8 +1159,7 @@ function s3Setup(){
 }
 function s3Open(){
   if(!s3Big){
-    s3Big = new ShipView($("#s3Stage"), {big: true, drag: true, spin: .6});
-    if(!s3Big.ok){ $("#s3Stage").innerHTML = `<p class="note">This browser can't draw 3D (WebGL is off).</p>`; }
+    s3Big = new ShipTop($("#s3Stage"));
   }
   $("#s3").classList.add("on");
   s3Paint(); s3Big.kick?.();
@@ -870,6 +1171,14 @@ function s3Paint(){
   $("#s3Name").textContent = v ? v.name || v.class_name : "No ship";
   $("#s3Hull").textContent = v?.health != null ? pct(v.health) : "—";
   $("#s3Hull").className = "num " + (v?.health == null ? "" : v.health <= .25 ? "bad" : v.health <= .5 ? "warn" : "");
+  const r = s3Stats(v?.class_name), f = x => x == null ? "—" : Math.round(x).toLocaleString();
+  $("#s3Arm").innerHTML = r ? [
+      ["Hull now", v?.health != null && r[0] ? `${f(v.health * r[0])} of ${f(r[0])} HP` : f(r[0]) + " HP"],
+      ["Armor rating", f(r[1]) + " HP"],
+      ["Damage through armor", `physical ×${r[2] ?? "—"} · energy ×${r[3] ?? "—"}`],
+      ["Deflects shots under", `physical ${f(r[4])} · energy ${f(r[5])}`],
+      ["Shield", r[6] ? "four sides" : "one bubble"]].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")
+    : `<div><span>${v ? "No ratings for this ship" : "No ship"}</span></div>`;
   const fl = sh?.faces || [], names = fl.length === 4 ? ["Front", "Back", "Left", "Right"] : fl.length === 2 ? ["Front", "Back"] : ["Bubble"];
   $("#s3Faces").innerHTML = fl.length ? fl.map((f, i) => `<div class="${f <= .25 ? "bad" : f <= .5 ? "warn" : ""}"><span class="lab">${names[i] || i + 1}</span><b class="num">${Math.round(f * 100)}</b></div>`).join("")
     : `<div><span class="lab">${v ? "No shields" : "No data"}</span><b class="num">—</b></div>`;
@@ -886,7 +1195,9 @@ function s3PaintMain(v){
   const cls = f => f == null ? "" : f <= .25 ? "bad" : f <= .5 ? "warn" : "";
   $("#s3pName").textContent = v ? v.name || v.class_name : "no data";
   const cells = [["Hull", v?.health, true], ...(fl.length ? fl.map((f, i) => [names[i], f]) : [["Shield", sh?.level]])];
-  $("#s3pK").innerHTML = cells.map(([l, f, hull]) => `<div class="${cls(f)}${hull ? " hull" : ""}"><span class="lab">${l}</span><b class="num">${f == null ? "—" : Math.round(f * 100) + (hull ? "%" : "")}</b></div>`).join("");
+  const r = s3Stats(v?.class_name);
+  $("#s3pK").innerHTML = cells.map(([l, f, hull]) => `<div class="${hull ? cls(f) + " hull" : ""}"><span class="lab">${l}</span><b class="num"${!hull && f != null ? ` style="color:rgb(${ShipTop.col(Math.max(0, Math.min(1, f))).join(",")})"` : ""}>${f == null ? "—" : Math.round(f * 100) + (hull ? "%" : "")}</b></div>`).join("")
+    + (r && r[1] ? `<div class="arm" title="The ship's armor rating from the game files. The game doesn't send how much armor is left."><span class="lab">Armor</span><b class="num">${s3K(r[1])}</b><small>rating</small></div>` : "");
   const h = s3Log[0];
   $("#s3pLog").innerHTML = h ? `<span class="num">${h.t}</span>${esc(h.txt)}` : `<span class="none">${v ? "No hits yet" : "Board a ship to see it here"}</span>`;
 }
@@ -913,7 +1224,7 @@ function s3Live(){
   s3Prev = s;
   $(".rail .bub")?.classList.toggle("s3d", !!s3Rail && !!v);
   const t = s3Type();
-  for(const view of [s3Rail, s3Big, s3Main]) if(view?.ok){ view.setType(t); view.update(s); }
+  for(const view of [s3Rail, s3Big, s3Main]) if(view?.ok){ view.setType(t, v?.name || ""); view.update(s); }
   s3Paint(); s3PaintMain(v);
 }
 if($("#s3")){
@@ -926,6 +1237,11 @@ if($("#s3")){
     if(e.target.value === "auto") delete s3Over[s3Cls]; else s3Over[s3Cls] = e.target.value;
     store.set("ship3dType", s3Over); s3Live(); });
   $("#s3Toggle")?.addEventListener("change", e => { s3On = e.target.checked; store.set("ship3d", s3On); s3Setup(); s3Live(); });
-  $$("#s3Views button").forEach(b => b.addEventListener("click", () => { if(!s3Big?.ok) return;
-    const [y, p] = b.dataset.v.split(",").map(Number); s3Big.yaw = y; s3Big.pitch = p; s3Big.idleAt = performance.now(); s3Big.kick(); }));
+  // The picture sits nose-up; if one comes out turned, a tap fixes it for good (kept on this device, per ship).
+  $("#s3Turn")?.addEventListener("click", () => { const t = s3Type(); if(!s3Main?.isPic && !s3Big?.isPic) return toast("This ship has no picture: it shows a plain outline.");
+    s3PicTurn[t] = ((s3PicTurn[t] || 0) + 90) % 360; store.set("shipPicTurn", s3PicTurn); for(const view of [s3Rail, s3Big, s3Main]) view?.isPic && view.turn(); });
+  $("#s3Refetch")?.addEventListener("click", async () => { const t = s3Type(), pin = encodeURIComponent(store.get("pin", ""));
+    await fetch(`/api/shippic?key=${t}&forget=1&pin=${pin}`).catch(() => {}); s3Pics.delete(t);
+    for(const view of [s3Rail, s3Big, s3Main]) if(view) view.key = null; s3Live(); toast("Getting the picture again"); });
 }
+
