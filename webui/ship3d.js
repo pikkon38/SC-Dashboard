@@ -934,7 +934,8 @@ function s3Pic(key, name){
     URL.revokeObjectURL(url);
     if(!img) return null;
     if(r.headers.get("X-Cutout") === "1"){ const c = Object.assign(document.createElement("canvas"), {width: img.naturalWidth, height: img.naturalHeight}); c.getContext("2d").drawImage(img, 0, 0); return c; }
-    const cut = s3Turn(s3Cut(img), S3_PIC_TURN[key] ?? 90);
+    const top = (r.headers.get("X-View") || "top") === "top";   // other views (3/4, side) are shown as they are
+    const cut = s3Turn(s3Cut(img), top ? (S3_PIC_TURN[key] ?? 90) : 0);
     cut.toBlob(b => b && fetch(`/api/shippic?key=${key}&pin=${pin}`, {method: "POST", body: b}).catch(() => {}), "image/png");
     return cut;
   })().catch(() => null);
@@ -942,7 +943,8 @@ function s3Pic(key, name){
   pr.then(c => { if(!c) setTimeout(() => s3Pics.delete(key), 60000); });   // try again later (PC app may come up)
   return pr;
 }
-// Fallback: the hand-made model from straight above, drawn once into a picture.
+// Fallback when there's no picture at all: a plain flat outline of the ship from above
+// (the model's silhouette, filled flat with a light edge; the 3D model itself isn't shown).
 const s3Snaps = {};
 function s3Snap(type){
   if(s3Snaps[type] !== undefined) return s3Snaps[type];
@@ -956,7 +958,19 @@ function s3Snap(type){
       x.drawImage(v.cv, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
       for(let y = 0; y < c.height; y++) for(let i = 0; i < c.width; i++) if(d[(y * c.width + i) * 4 + 3] > 20){ if(i < x0) x0 = i; if(i > x1) x1 = i; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-      if(x1 > x0){ out = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1}); out.getContext("2d").drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height); }
+      if(x1 > x0){
+        const R = Math.max(2, Math.round(Math.max(x1 - x0, y1 - y0) / 80)), w = x1 - x0 + 2 * R + 1, h = y1 - y0 + 2 * R + 1; out = Object.assign(document.createElement("canvas"), {width: w, height: h});
+        const o = out.getContext("2d"), im = o.createImageData(w, h), q = im.data;
+        const inn = (i, y) => { i += x0 - R; y += y0 - R; return i >= 0 && y >= 0 && i < c.width && y < c.height && d[(y * c.width + i) * 4 + 3] > 20; };
+        for(let y = 0; y < h; y++) for(let i = 0; i < w; i++){
+          if(!inn(i, y)) continue;
+          let edge = false;
+          for(let k = -R; k <= R && !edge; k += R) for(let m = -R; m <= R; m += R) if(!inn(i + k, y + m)){ edge = true; break; }
+          const j = (y * w + i) * 4;
+          if(edge){ q[j] = 170; q[j + 1] = 190; q[j + 2] = 210; q[j + 3] = 235; } else { q[j] = 46; q[j + 1] = 54; q[j + 2] = 64; q[j + 3] = 230; }
+        }
+        o.putImageData(im, 0, 0);
+      }
       v.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
   }catch(e){ console.warn("ship model snapshot:", e); }
   host.remove();
@@ -1214,7 +1228,7 @@ if($("#s3")){
     store.set("ship3dType", s3Over); s3Live(); });
   $("#s3Toggle")?.addEventListener("change", e => { s3On = e.target.checked; store.set("ship3d", s3On); s3Setup(); s3Live(); });
   // The picture sits nose-up; if one comes out turned, a tap fixes it for good (kept on this device, per ship).
-  $("#s3Turn")?.addEventListener("click", () => { const t = s3Type(); if(!s3Main?.isPic && !s3Big?.isPic) return toast("This ship has no picture: it shows the model.");
+  $("#s3Turn")?.addEventListener("click", () => { const t = s3Type(); if(!s3Main?.isPic && !s3Big?.isPic) return toast("This ship has no picture: it shows a plain outline.");
     s3PicTurn[t] = ((s3PicTurn[t] || 0) + 90) % 360; store.set("shipPicTurn", s3PicTurn); for(const view of [s3Rail, s3Big, s3Main]) view?.isPic && view.turn(); });
   $("#s3Refetch")?.addEventListener("click", async () => { const t = s3Type(), pin = encodeURIComponent(store.get("pin", ""));
     await fetch(`/api/shippic?key=${t}&forget=1&pin=${pin}`).catch(() => {}); s3Pics.delete(t);

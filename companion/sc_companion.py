@@ -857,6 +857,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Cutout", "1" if cut else "0")
+        self.send_header("X-View", self.pics.view(key))
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

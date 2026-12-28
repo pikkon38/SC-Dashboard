@@ -23,6 +23,13 @@ def run():
                 {"title": "File:Perseus - Line Drawing - Above.png"}, {"title": "File:Perseus in space -Above.jpg"}]}}}}).encode(), "application/json"
         if url == shippics.media_url("Perseus in space -Above.jpg"):
             return JPG, "image/jpeg"
+        if url.startswith(shippics.API) and "Ironclad" in url:
+            return json.dumps({"query": {"pages": {"1": {"images": [
+                {"title": "File:Ironclad interior - cockpit.jpg"}, {"title": "File:Ironclad in hangar - Isometric.jpg"}]}}}}).encode(), "application/json"
+        if url == shippics.media_url("Ironclad in hangar - Isometric.jpg"):
+            return JPG, "image/jpeg"
+        if url == shippics.media_url("Pulse in space - Isometric.jpg"):
+            return JPG, "image/jpeg"
         raise OSError("404")
 
     with tempfile.TemporaryDirectory() as d:
@@ -33,6 +40,9 @@ def run():
         n = len(calls)
         assert p.get("avenger", "Aegis Avenger Titan")[0] == JPG and len(calls) == n, "second load comes from the PC"
         assert p.get("perseus", "RSI Perseus")[0] == JPG, "found through the wiki's picture list"
+        assert p.view("perseus") == "top"
+        assert p.get("ironclad", "Drake Ironclad")[0] == JPG and p.view("ironclad") == "iso", "no top view: another picture"
+        assert p.get("pulse", "Mirai Pulse")[0] == JPG and p.view("pulse") == "iso", "isometric name guess"
         assert p.get("nothing", "Foo Bar") is None
         n = len(calls)
         assert p.get("nothing", "Foo Bar") is None and len(calls) == n, "a miss is remembered"
