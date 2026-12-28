@@ -93,6 +93,17 @@ function s3Mesh(){
       const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
       for(const f of faces) M.face(f.map(i => c[i]), ctr, p);
     },
+    // Faceted slab: a convex outline [[x, z], ...] seen from above, from height y0 to y1. Both caps are shrunk
+    // towards the middle by bev (0..1 of the way) on the outside, which gives the edges a chamfer.
+    prism(pts, y0, y1, p, bev = .06){
+      const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cz = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+      const ym = (y0 + y1) / 2, sh = (q, k) => [cx + (q[0] - cx) * (1 - k), cz + (q[1] - cz) * (1 - k)];
+      const rings = [[y0, bev], [y0 + (y1 - y0) * .2, 0], [y1 - (y1 - y0) * .2, 0], [y1, bev]].map(([y, k]) => pts.map(q => { const r = sh(q, k); return [r[0], y, r[1]]; }));
+      const ctr = [cx, ym, cz];
+      M.face(rings[0], ctr, p); M.face(rings[3], ctr, p);
+      for(let r = 0; r < 3; r++) for(let i = 0; i < pts.length; i++){ const j = (i + 1) % pts.length;
+        M.face([rings[r][i], rings[r][j], rings[r + 1][j], rings[r + 1][i]], ctr, p); }
+    },
     face(vs, ctr, p){
       const n = cross(sub(vs[1], vs[0]), sub(vs[2], vs[0]));
       const out = sub(vs[0], ctr);
@@ -532,6 +543,12 @@ function s3Model(type){
   if(s3Cache[type]) return s3Cache[type];
   const def = S3_SHIPS[type] || S3_TYPES[type] || S3_TYPES.fighter, M = s3Mesh(); def.build(M);
   const {pos, nor, part} = M;
+  if(def.flip){  // model was built nose-backwards: turn it round (mirror z, keep the triangles facing out)
+    for(let i = 2; i < pos.length; i += 3){ pos[i] = -pos[i]; nor[i] = -nor[i]; }
+    for(let t = 0; t < pos.length; t += 9) for(let k = 0; k < 3; k++){
+      [pos[t + 3 + k], pos[t + 6 + k]] = [pos[t + 6 + k], pos[t + 3 + k]]; [nor[t + 3 + k], nor[t + 6 + k]] = [nor[t + 6 + k], nor[t + 3 + k]];
+    }
+  }
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for(let i = 0; i < pos.length; i += 3) for(let k = 0; k < 3; k++){ mn[k] = Math.min(mn[k], pos[i + k]); mx[k] = Math.max(mx[k], pos[i + k]); }
   // Scale to fit a unit box, so every model draws at the same size whatever units it was built in.

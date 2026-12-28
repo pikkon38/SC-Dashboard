@@ -750,19 +750,19 @@
   /* ---------- Batch 4 ---------- */
   tiburon: {label: "Aegis Tiburon", match: /tiburon/, colors: ["#a2a6aa", "#34383d", "#c8322a"], build(M){
     // Long flat hull with a rounded bow, wing-like turret mounts amidships, engine blocks and a dorsal fin aft.
-    M.loft([[-4.4, .1, .1, 0], [-3.5, .6, .35, 0], [-1.0, 1.0, .45, 0], [.5, 1.3, .5, 0], [2.0, 1.25, .5, 0], [3.5, 1.4, .45, -.05], [4.2, 1.0, .35, -.1], [4.5, .5, .25, -.1]], S3P.hull, {k: .7});
-    M.with("dark", () => M.box(0, .48, 1.5, .4, .06, 2.0, S3P.hull));
+    M.loft([[-4.4, .1, .1, 0], [-3.5, .6, .22, 0], [-1.0, 1.0, .3, 0], [.5, 1.3, .32, 0], [2.0, 1.25, .3, 0], [3.5, 1.4, .25, -.05], [4.2, 1.0, .15, -.1], [4.5, .5, .06, -.12]], S3P.hull, {k: .7});
+    M.with("dark", () => M.box(0, .32, 1.5, .4, .06, 2.0, S3P.hull));
     M.with("glass", () => M.box(0, .3, 3.6, .3, .1, .3, S3P.radr));
     M.mirror(() => {
       M.plate([[1.2, 0, .6], [2.45, -.05, .5], [2.45, -.05, -.4], [1.2, 0, -.8]], .12, S3P.hull);
       M.with("dark", () => M.cyl(2.3, .2, 0, .2, .1, S3P.wpn, {axis: "y"}));
       M.with("dark", () => M.cyl(2.3, .25, .45, .05, .4, S3P.wpn, {n: 8}));
-      M.box(1.0, 0, -2.0, .35, .35, 1.1, S3P.thr); M.cyl(1.0, 0, -3.15, .28, .08, S3P.thr);
+      M.box(1.0, 0, -2.0, .35, .25, 1.1, S3P.thr); M.cyl(1.0, 0, -3.15, .28, .08, S3P.thr);
       M.with("stripe", () => M.box(1.3, .35, 2.4, .03, .05, 1.2, S3P.hull));
       M.box(1.0, .3, 1.0, .2, .15, .4, S3P.cool);
     });
-    M.plate([[0, .4, -1.8], [0, 1.1, -2.6], [0, 1.1, -3.1], [0, .4, -3.3]], .05, S3P.shld, "x");
-    M.box(0, -.5, 0, .7, .06, 1.6, S3P.pwr); M.box(0, .5, -1.0, .4, .06, .6, S3P.qdrv);
+    M.plate([[0, .28, -1.8], [0, .8, -2.6], [0, .8, -3.1], [0, .28, -3.3]], .05, S3P.shld, "x");
+    M.box(0, -.32, 0, .7, .04, 1.6, S3P.pwr); M.box(0, .32, -1.0, .4, .04, .6, S3P.qdrv);
   }},
   idris: {label: "Aegis Idris", match: /idris/, colors: ["#c4a457", "#3f4c58", "#2f3a44"], build(M){
     // Frigate: long arrowhead bow, broad midsection braced by arms, big engine nacelles aft, bridge tower at the stern.
@@ -1530,33 +1530,47 @@
   }},
 
   /* ---------- Batch 10 ---------- */
-  hyun: {label: "Gatac Hyun", match: /gama_hyun/, colors: ["#d9d2c0", "#5a4f40", "#3d8f8a"], build(M){
-    // Xi'an-built ship: tall smooth teardrop hull, a curved head up front, swept fins top and bottom, pod engines.
-    M.loft([[-4.5, 1.4, 1.6, 0], [-2.0, 2.2, 2.6, 0], [1.0, 2.0, 2.4, 0], [3.0, 1.3, 1.6, .2], [4.4, .4, .6, .4]], S3P.hull, {k: .8});
-    M.with("glass", () => M.box(0, .9, 3.6, .5, .25, .4, S3P.radr));
-    M.with("stripe", () => M.mirror(() => M.box(2.05, .3, -.5, .04, .4, 2.0, S3P.hull)));
-    M.plate([[0, 2.3, 1.0], [0, 3.6, -2.5], [0, 3.6, -3.4], [0, 2.0, -3.5]], .2, S3P.shld, "x");
-    M.plate([[0, -2.3, 0], [0, -3.0, -2.5], [0, -3.0, -3.2], [0, -2.0, -3.4]], .2, S3P.cool, "x");
+  hyun: {label: "Gatac Hyun", match: /gama_hyun/, colors: ["#5d616b", "#2a2c32", "#c0607a"], build(M){
+    // Xi'an-built gunship: two huge coffin-shaped armour slabs, one above and one below, clamped round a slim
+    // central body with an angular cockpit nose; engines glow out of the back of the body.
+    // the two armour slabs: a coffin outline, faceted, with a darker inner face
+    const coffin = [[-2.6, -4.4], [2.6, -4.4], [3.6, -1.5], [3.6, 1.0], [2.2, 3.0], [.4, 3.7], [-.4, 3.7], [-2.2, 3.0], [-3.6, 1.0], [-3.6, -1.5]];
+    for(const sy of [1, -1]) {
+      M.prism(coffin, (sy > 0 ? 1.15 : -2.05), (sy > 0 ? 2.05 : -1.15), S3P.hull, .05);
+      M.with("dark", () => M.prism(coffin.map(([x, z]) => [x * .8, z * .85 - .3]), sy > 0 ? 2.05 : -2.15, sy > 0 ? 2.15 : -2.05, S3P.shld, .02));
+      M.with("stripe", () => M.prism([[-.15, -4.3], [.15, -4.3], [.15, 3.5], [-.15, 3.5]], sy > 0 ? 2.15 : -2.2, sy > 0 ? 2.2 : -2.15, S3P.hull, 0));
+    }
+    M.loft([[-4.5, .7, .6, 0], [-2.0, 1.1, 1.0, 0], [1.5, 1.0, .95, 0], [3.0, .7, .6, -.1], [4.2, .45, .35, -.2], [4.5, .2, .15, -.2]], S3P.hull, {k: .1});
+    M.with("glass", () => M.loft([[3.0, .5, .25, .35], [3.9, .4, .2, .15], [4.35, .15, .08, -.05]], S3P.radr, {k: .1}));
+    M.with("stripe", () => M.mirror(() => M.box(1.02, 0, 1.0, .03, .3, 1.6, S3P.hull)));
     M.mirror(() => {
-      M.cyl(2.4, -.4, -3.0, .7, 1.4, S3P.hull, {n: 20, r2: .5});
-      M.with("dark", () => M.cyl(2.4, -.4, -4.45, .5, .08, S3P.thr));
-      M.with("dark", () => M.bar([1.6, -.4, -2.5], [2.0, -.4, -2.5], .3, .3, S3P.hull));
-      M.with("dark", () => M.cyl(1.5, 1.4, 1.5, .2, .1, S3P.wpn, {axis: "y"}));
+      M.with("dark", () => { M.cyl(.6, .35, -4.5, .25, .06, S3P.thr); M.cyl(.6, -.35, -4.5, .25, .06, S3P.thr); });
+      M.bar([.6, .8, .5], [1.6, 1.1, .5], .4, .3, S3P.hull); M.bar([.6, -.8, .5], [1.6, -1.1, .5], .4, .3, S3P.hull);
+      M.with("dark", () => M.cyl(1.4, 0, 2.4, .12, .9, S3P.wpn, {n: 10}));
+      M.with("dark", () => M.box(1.05, 0, -2.0, .1, .5, 1.0, S3P.cool));
     });
-    M.box(0, -2.55, 0, 1.0, .05, 1.5, S3P.pwr); M.box(0, 2.55, -.5, .7, .05, .8, S3P.qdrv);
+    M.box(0, -1.0, -1.0, .6, .05, 1.2, S3P.pwr); M.box(0, 1.0, -1.0, .6, .05, 1.2, S3P.qdrv);
   }},
-  tyilui: {label: "Gatac Tyilui", match: /gama_tyilui/, colors: ["#d9d2c0", "#5a4f40", "#3d8f8a"], build(M){
-    // Xi'an-built big ship: towering rounded hull, a long sloped bow, a crest fin, and four large engine pods in a ring.
-    M.loft([[-4.5, 1.8, 2.4, .2], [-2.0, 2.6, 3.3, .2], [1.0, 2.4, 3.0, 0], [3.0, 1.5, 1.8, -.4], [4.5, .5, .6, -.8]], S3P.hull, {k: .8});
-    M.with("glass", () => M.box(0, .3, 3.9, .5, .2, .4, S3P.radr));
-    M.plate([[0, 3.0, 1.5], [0, 4.2, -1.5], [0, 4.2, -2.8], [0, 3.0, -3.5]], .25, S3P.shld, "x");
-    M.with("stripe", () => M.mirror(() => M.box(2.4, .5, 0, .05, .5, 2.4, S3P.hull)));
+  tyilui: {label: "Gatac Tyilui", match: /gama_tyilui/, colors: ["#6b7468", "#2a2e30", "#a67f55"], build(M){
+    // Xi'an-built yacht, cousin of the Railen: four long blade wings in an X at the bow, a big rounded armoured body
+    // behind them with a ring on each side, and a domed stern.
+    const blade = (sx, sy) => {
+      const L = Math.hypot(4.2, 5.6), d = [4.2 / L * sx, 5.6 / L * sy], n = [-d[1], d[0]], r0 = [.6 * sx, .8 * sy], t = [4.4 * sx, 6.0 * sy];
+      const P = (c, w, z) => [c[0] + n[0] * w, c[1] + n[1] * w, z];
+      const q = dz => [P(r0, 1.0, 4.45 - dz), P(t, .5, 2.6 - dz), P(t, -.5, 2.6 - dz), P(r0, -1.0, 4.45 - dz)];
+      M.hex([...q(.45), ...q(0)], S3P.shld);
+    };
+    for(const sy of [1, -1]) M.mirror(() => M.with("stripe", () => blade(1, sy)));
+    M.loft([[-4.5, .8, .9, -.2], [-3.6, 1.7, 1.8, -.2], [-1.5, 2.1, 2.2, -.2], [1.0, 1.9, 2.1, 0], [2.8, 1.3, 1.6, .2], [4.0, .8, 1.0, .3], [4.5, .4, .5, .3]], S3P.hull, {k: .55});
+    M.with("glass", () => M.box(0, 1.2, 3.9, .45, .25, .3, S3P.radr));
+    M.with("dark", () => M.mirror(() => M.box(2.0, .1, -1.5, .1, 1.0, 1.6, S3P.cool)));
     M.mirror(() => {
-      for(const y of [1.6, -1.6]) { M.cyl(2.8, y, -3.2, .75, 1.3, S3P.hull, {n: 20, r2: .55}); M.with("dark", () => M.cyl(2.8, y, -4.55, .55, .08, S3P.thr)); }
-      M.with("dark", () => M.box(2.5, 0, -1.0, .1, .8, 1.5, S3P.cool));
-      M.with("dark", () => M.cyl(1.8, 2.4, 1.0, .25, .1, S3P.wpn, {axis: "y"}));
+      M.with("stripe", () => M.cyl(2.05, .5, .5, 1.1, .12, S3P.qdrv, {axis: "x", n: 32, r2: .95}));
+      M.with("dark", () => M.cyl(2.15, .5, .5, .5, .1, S3P.qdrv, {axis: "x", n: 24}));
+      M.with("dark", () => M.cyl(1.0, -.8, -4.5, .4, .06, S3P.thr));
+      M.with("dark", () => M.cyl(1.4, 1.9, 1.5, .1, .7, S3P.wpn, {n: 8}));
     });
-    M.box(0, -3.15, 0, 1.2, .06, 1.8, S3P.pwr); M.box(0, 3.1, -.5, .8, .06, .9, S3P.qdrv);
+    M.box(0, -2.3, -1.0, .8, .06, 1.5, S3P.pwr); M.box(0, 2.3, -1.0, .6, .06, 1.0, S3P.qdrv);
   }},
   nova: {label: "Tumbril Nova", match: /tmbl_nova/, colors: ["#6d7059", "#2b2d2f", "#c9a227"], build(M){
     // Tank: angular armoured hull on two big tracks, a turret with a long main gun well forward.
