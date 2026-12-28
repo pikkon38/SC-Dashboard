@@ -558,18 +558,21 @@ function s3Model(type){
   // Feature edges: an edge shared by two triangles meeting at a sharp angle, or used by only one.
   const q = v => v.toFixed(4), E = new Map();
   for(let t = 0; t < pos.length / 9; t++){
+    // compare face normals (not the smoothed corner normals), so the diagonals of flat quads never count as sharp
+    const o = t * 9, u = [pos[o + 3] - pos[o], pos[o + 4] - pos[o + 1], pos[o + 5] - pos[o + 2]], w = [pos[o + 6] - pos[o], pos[o + 7] - pos[o + 1], pos[o + 8] - pos[o + 2]];
+    let fn = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const fl = Math.hypot(fn[0], fn[1], fn[2]) || 1; fn = fn.map(v => v / fl);
     for(let e = 0; e < 3; e++){
       const a = t * 3 + e, b = t * 3 + (e + 1) % 3;
       const ka = q(pos[a * 3]) + "," + q(pos[a * 3 + 1]) + "," + q(pos[a * 3 + 2]), kb = q(pos[b * 3]) + "," + q(pos[b * 3 + 1]) + "," + q(pos[b * 3 + 2]);
       const key = ka < kb ? ka + "|" + kb : kb + "|" + ka;
-      const n = [nor[a * 3], nor[a * 3 + 1], nor[a * 3 + 2]];
+      const n = fn;
       const ex = E.get(key);
       if(ex){ ex.ns.push(n); } else E.set(key, {a, b, ns: [n], p: part[a]});
     }
   }
   const lp = [], lpart = [];
   for(const e of E.values()){
-    const sharp = e.ns.length < 2 || e.ns.some((n, i) => i && n[0] * e.ns[0][0] + n[1] * e.ns[0][1] + n[2] * e.ns[0][2] < .5);
+    const sharp = e.ns.length < 2 || e.ns.some((n, i) => i && Math.abs(n[0] * e.ns[0][0] + n[1] * e.ns[0][1] + n[2] * e.ns[0][2]) < .7);
     if(!sharp) continue;
     for(const v of [e.a, e.b]){ lp.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); lpart.push(e.p); }
   }
@@ -620,17 +623,26 @@ mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3
 vec4 part(float k){vec4 r=uPart[0];for(int i=1;i<8;i++){if(abs(k-float(i))<.5)r=uPart[i];}return r;}
 void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
 float tone=floor((vK+.5)/10.);float pk=vK-tone*10.;
-vec3 L=normalize(vec3(.4,.8,.45));vec3 L2=normalize(vec3(-.6,-.2,-.5));
+vec3 L=normalize(vec3(.4,.8,.45));vec3 L2=normalize(vec3(-.5,-.55,-.4));
 float d=max(dot(n,L),0.);float d2=max(dot(n,L2),0.);float fr=pow(1.-max(dot(n,vV),0.),2.5);
 vec3 H=normalize(L+vV);float sp=pow(max(dot(n,H),0.),tone>2.5?90.:28.);
 // panel seams: a grid on the two axes facing the camera most, cells shaded a little differently
 vec3 an=abs(n);vec2 uv=an.x>an.y&&an.x>an.z?vP.zy:(an.y>an.z?vP.xz:vP.xy);uv*=vec2(3.,4.5);
 vec2 g=abs(fract(uv)-.5);float cell=h3(vec3(floor(uv),tone));
 float seam=smoothstep(.485,.495,g.x)*step(.4,h3(vec3(floor(uv)+.5,1.)))+smoothstep(.485,.495,g.y)*step(.3,cell);
+// second, finer level of panel lines inside some of the big panels, plus small hatches and grime
+vec2 uv2=uv*2.6;vec2 g2=abs(fract(uv2)-.5);float c2=h3(vec3(floor(uv2),tone+3.));
+float seam2=(smoothstep(.47,.49,g2.x)*step(.55,c2)+smoothstep(.47,.49,g2.y)*step(.62,h3(vec3(floor(uv2)+.3,2.))))*step(.35,cell);
+vec2 f2=fract(uv2)-.5;float hatch=step(.93,c2)*step(abs(f2.x),.28)*step(abs(f2.y),.18)*step(.5,fract((f2.x+.28)*9.));
+float grime=n3(vP*7.)*.6+n3(vP*23.)*.4;
+// panel edges catch the light on one side and fall in shadow on the other (fake bevel)
+float bev=(smoothstep(.43,.485,g.x)-smoothstep(.485,.5,g.x))*sign(fract(uv.x)-.5)+(smoothstep(.43,.485,g.y)-smoothstep(.485,.5,g.y))*sign(fract(uv.y)-.5);
 vec3 alb=tone<.5?uTone[0]:(tone<1.5?uTone[1]:(tone<2.5?uTone[2]:vec3(.03,.05,.08)));
-alb*=.94+.1*cell;if(tone<2.5)alb*=1.-min(seam,1.)*.3;
-vec3 amb=mix(vec3(.10,.11,.14),vec3(.30,.33,.38),n.y*.5+.5)*mix(uBase*2.,vec3(1.),.6);
-vec3 c=alb*(amb+vec3(1.,.97,.92)*d*.95+vec3(.35,.45,.6)*d2*.35)*uLight;
+alb*=.93+.12*cell;
+if(tone<2.5){alb*=1.-min(seam,1.)*.42;alb*=1.-min(seam2,1.)*.22;alb*=1.-hatch*.35;alb*=.9+.14*grime;alb*=1.+bev*.06;}
+vec3 amb=mix(vec3(.22,.23,.26),vec3(.30,.33,.38),n.y*.5+.5)*mix(uBase*2.,vec3(1.),.6);
+vec3 c=alb*(amb+vec3(1.,.97,.92)*d*.95+vec3(.55,.6,.7)*d2*.75)*uLight;
+c+=alb*max(dot(n,vV),0.)*.32*uLight; // soft headlight so every angle reads, underside included
 c+=vec3(1.)*sp*(tone>2.5?.9:.22)*uLight;
 c+=uA*fr*(tone>2.5?.25:.35)*uOn;
 vec4 p=part(pk);

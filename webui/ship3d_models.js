@@ -20,24 +20,71 @@
     });
     M.box(0, -.45, .2, .3, .1, .6, S3P.pwr); M.box(0, .4, -1.2, .25, .08, .5, S3P.qdrv);
   }},
-  avenger: {label: "Aegis Avenger", match: /avenger/, colors: ["#dedede", "#24282c", "#3a7bd5"], build(M){
-    // Delta-winged light fighter: dark spine and belly, white wings that rise gently to the tips and end in
-    // upturned winglets, and two tall canted tail fins on top at the back.
-    M.loft([[-4.3, .55, .5, .25], [-2.5, .6, .75, .3], [.5, .55, .8, .35], [2.6, .45, .55, .15], [3.8, .3, .3, -.1], [4.3, .08, .1, -.2]], S3P.hull, {k: .5});
-    M.with("dark", () => M.loft([[-4.0, .45, .3, -.1], [-1.0, .5, .4, -.2], [2.0, .35, .3, -.2], [3.4, .15, .15, -.2]], S3P.hull, {k: .5}));
-    M.with("glass", () => M.loft([[2.2, .32, .2, .75], [3.4, .3, .22, .45], [4.0, .12, .1, .1]], S3P.radr));
+  avenger: {label: "Aegis Avenger", match: /avenger/, colors: ["#e2e2e0", "#464a50", "#3a7bd5"], build(M){
+    // Aegis light fighter, detailed: a blended delta lifting body (white on top, dark underneath, dark rim all the
+    // way round), a raised spine with a long framed canopy and a dark ridge behind it, dark intake slots each side
+    // of the spine, two canted tail fins, upturned wingtips, wing guns underneath and a cargo bay box in the belly.
+    // planform half-width by z (nose +z), from the top reference
+    const PL = [[-4.4, .55], [-3.6, .95], [-3.0, 2.0], [-2.7, 3.05], [-2.3, 3.2], [-1.0, 2.75], [0, 2.3], [1.0, 1.8], [2.0, 1.3], [3.0, .85], [3.8, .5], [4.3, .15]];
+    const top = z => -.12 + .06 * Math.max(0, 1 - Math.abs(z + 1.2) / 3.6);
+    const hw = z => { for(let q = 0; q < PL.length - 1; q++) if(z >= PL[q][0] && z <= PL[q + 1][0]) return PL[q][1] + (PL[q + 1][1] - PL[q][1]) * (z - PL[q][0]) / (PL[q + 1][0] - PL[q][0]); return .1; };
+    const hh = z => .16 * (1 - .5 * Math.abs(z + 1.2) / 5.6), E = 1.51;
+    // height of the upper skin at (x, z), so surface details sit on it
+    const sy = (x, z) => top(z) + .08 + hh(z) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / (hw(z) * .985)), E)), 1 / E);
+    // depth of the belly skin at (x, z)
+    const by = (x, z) => top(z) - .06 - .1 * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / (hw(z) * .97)), E)), 1 / E);
+    // upper body (light) and belly (dark), both lofted from the same planform
+    M.loft(PL.map(([z, w]) => [z, w * .985, hh(z), top(z) + .08]), S3P.hull, {k: .18});
+    M.with("dark", () => M.loft(PL.map(([z, w]) => [z, w * .97, .1, top(z) - .06]), S3P.hull, {k: .18}));
+    M.with("dark", () => M.loft([[-4.3, .4, .22, -.2], [-3.0, .55, .35, -.32], [-1.0, .62, .42, -.4], [1.0, .55, .4, -.38], [2.8, .4, .32, -.33], [3.9, .25, .22, -.28], [4.4, .08, .08, -.25]], S3P.hull, {k: .45}));
+    // dark rim round the edge
+    M.with("dark", () => M.loft(PL.map(([z, w]) => [z, w + .07, .06, top(z) - .02]), S3P.shld, {k: .1}));
+    // raised fuselage / spine
+    M.loft([[-4.45, .5, .35, .25], [-3.0, .7, .6, .35], [-1.0, .72, .62, .3], [1.0, .62, .52, .15], [2.5, .5, .42, .0], [3.6, .32, .3, -.12], [4.4, .08, .1, -.22]], S3P.hull, {k: .55});
+        // canopy, frame hoops and dark ridge behind it
+    M.with("glass", () => M.loft([[1.2, .22, .14, .55], [2.2, .3, .2, .42], [3.2, .28, .17, .22], [3.9, .14, .08, .02]], S3P.radr, {k: .7}));
+    M.with("dark", () => { for(const [z, w, y] of [[1.6, .27, .55], [2.5, .31, .44], [3.3, .26, .26]]) M.loft([[z - .04, w, .2, y - .05], [z + .04, w, .2, y - .05]], S3P.radr, {k: .7}); });
+    M.with("dark", () => M.bar([0, .64, 2.2], [0, .43, 3.6], .03, .03, S3P.radr));
+    M.with("dark", () => M.loft([[-3.4, .12, .05, .84], [-2.0, .22, .08, .9], [.0, .2, .08, .9], [1.0, .14, .06, .76]], S3P.hull, {k: .6}));
+    M.with("dark", () => { M.cyl(0, .95, .2, .16, .03, S3P.radr, {axis: "y", n: 16}); M.cyl(0, .98, .2, .08, .03, S3P.radr, {axis: "y", n: 12}); });
+    for(let k = 0; k < 4; k++) M.with("stripe", () => M.box(0, .96, -.45 - k * .14, .13, .015, .03, S3P.hull));
     M.mirror(() => {
-      M.plate([[.3, .1, 4.0], [3.1, .45, -2.9], [3.0, .45, -3.2], [.55, .1, -4.3]], .12, S3P.hull);
-      M.with("dark", () => M.plate([[.5, .32, 1.0], [1.6, .4, -1.3], [1.6, .4, -3.3], [.5, .32, -3.8]], .12, S3P.cool));
-      M.with("dark", () => M.bar([1.0, .25, 1.6], [2.9, .5, -2.6], .1, .14, S3P.hull));
-      M.hex([[2.9, .4, -2.4], [3.4, 1.1, -2.9], [3.4, 1.1, -3.3], [2.9, .4, -3.25], [2.98, .4, -2.4], [3.48, 1.1, -2.9], [3.48, 1.1, -3.3], [2.98, .4, -3.25]], S3P.hull);
-      M.with("stripe", () => M.bar([3.0, .55, -2.6], [3.4, 1.05, -3.0], .05, .05, S3P.hull));
-      M.hex([[.3, .85, -2.0], [.95, 2.0, -3.3], [.95, 2.0, -3.8], [.3, .8, -3.9], [.4, .85, -2.0], [1.05, 2.0, -3.3], [1.05, 2.0, -3.8], [.4, .8, -3.9]], S3P.shld);
-      M.cyl(1.4, -.2, .3, .08, .6, S3P.wpn, {n: 6});
-      M.with("dark", () => M.cyl(.35, .3, -4.3, .22, .15, S3P.thr));
+      // dark intake slot angled out from the spine, with louvres
+      M.with("dark", () => M.hex([[.55, sy(.55, .8) - .05, .8], [1.15, sy(1.15, -.2) - .05, -.2], [1.25, sy(1.25, -1.6) - .05, -1.6], [.6, sy(.6, -.6) - .05, -.6], [.55, sy(.55, .8) + .03, .8], [1.15, sy(1.15, -.2) + .03, -.2], [1.25, sy(1.25, -1.6) + .03, -1.6], [.6, sy(.6, -.6) + .03, -.6]], S3P.cool));
+      for(let k = 0; k < 5; k++) M.with("dark", () => M.box(.75 + k * .1, sy(.75 + k * .1, -.15 - k * .2) + .045, -.15 - k * .2, .12, .02, .03, S3P.cool));
+      // panel ridges on the wing (raised strips that follow the leading edge)
+      M.bar([.8, sy(.8, 2.2) + .01, 2.2], [2.5, sy(2.5, -1.4) + .01, -1.4], .08, .03, S3P.hull);
+      M.with("dark", () => M.bar([1.1, sy(1.1, .9) + .005, .9], [2.9, sy(2.9, -2.2) + .005, -2.2], .025, .02, S3P.hull));
+      // upturned wingtip with dark edge and nav light
+      M.hex([[2.85, .02, -1.9], [3.35, .55, -2.35], [3.3, .55, -2.75], [2.75, .02, -2.8], [2.93, .02, -1.9], [3.43, .55, -2.35], [3.38, .55, -2.75], [2.83, .02, -2.8]], S3P.hull);
+      M.with("dark", () => M.bar([2.87, .03, -1.9], [3.39, .57, -2.35], .05, .05, S3P.shld));
+      M.with("stripe", () => M.box(3.4, .58, -2.55, .03, .03, .18, S3P.radr));
+      // canted tail fin: white with a dark leading edge and dark root
+      M.hex([[.45, .45, -2.3], [1.05, 1.15, -3.25], [1.05, 1.15, -3.85], [.45, .45, -4.1], [.55, .45, -2.3], [1.15, 1.15, -3.25], [1.15, 1.15, -3.85], [.55, .45, -4.1]], S3P.shld);
+      M.with("dark", () => M.bar([.5, .47, -2.3], [1.1, 1.17, -3.25], .06, .06, S3P.shld));
+      M.with("dark", () => M.box(.5, .42, -3.2, .12, .06, .9, S3P.shld));
+      // rear deck vents and small sensor domes
+      M.with("dark", () => { for(let k = 0; k < 3; k++) M.box(1.95, sy(1.95, -1.3 - k * .1) + .01, -1.3 - k * .1, .22, .015, .025, S3P.cool); });
+      M.with("dark", () => M.cyl(2.35, sy(2.35, -1.25) + .01, -1.25, .09, .02, S3P.radr, {axis: "y", n: 12}));
+      M.with("dark", () => M.cyl(.75, sy(.75, 2.75) + .01, 2.75, .1, .02, S3P.radr, {axis: "y", n: 12}));
+      // underside: two guns per wing on pylons
+      for(const [x, z] of [[1.35, .3], [2.1, -.6]]) {
+        M.with("dark", () => M.box(x, by(x, z) - .04, z, .05, .05, .5, S3P.wpn));
+        M.with("dark", () => { M.cyl(x, by(x, z) - .13, z + .3, .06, .55, S3P.wpn, {n: 8}); M.cyl(x, by(x, z) - .13, z + .9, .035, .2, S3P.wpn, {n: 6}); });
+      }
+      // white AEGIS panels under the wingtips
+      M.hex([[2.3, by(2.3, -1.7) - .02, -1.7], [3.0, by(3.0, -2.35) - .02, -2.35], [2.85, by(2.85, -2.75) - .02, -2.75], [2.2, by(2.2, -2.6) - .02, -2.6], [2.3, by(2.3, -1.7) + .01, -1.7], [3.0, by(3.0, -2.35) + .01, -2.35], [2.85, by(2.85, -2.75) + .01, -2.75], [2.2, by(2.2, -2.6) + .01, -2.6]], S3P.hull);
+      M.with("dark", () => { for(const z of [-.6, -1.4, -2.2]) M.cyl(1.0, by(1.0, z) - .005, z, .09, .015, S3P.radr, {axis: "y", n: 12}); });
+      // engines: twin nozzles in the tail with inner rings
+      M.with("dark", () => M.cyl(.28, .2, -4.3, .2, .2, S3P.thr, {n: 16}));
+      M.with("stripe", () => M.cyl(.28, .2, -4.52, .14, .02, S3P.thr, {n: 16}));
+      M.with("stripe", () => M.box(.4, .05, 4.05, .03, .03, .03, S3P.radr));
     });
-    M.with("dark", () => M.cyl(0, -.5, 1.0, .25, .1, S3P.wpn, {axis: "y", n: 12}));
-    M.box(0, -.45, -1, .4, .08, .9, S3P.pwr); M.box(0, .95, -1, .3, .1, .7, S3P.qdrv);
+    // belly: cargo bay box and keel, nose gun
+    M.with("dark", () => M.prism([[-.7, -3.4], [.7, -3.4], [.7, -1.6], [-.7, -1.6]], -.5, -.32, S3P.pwr, .05));
+    M.with("dark", () => M.box(0, -.58, .5, .22, .06, 1.8, S3P.hull));
+    M.with("dark", () => { M.cyl(0, -.32, 4.2, .07, .35, S3P.wpn, {n: 8}); M.cyl(0, -.32, 4.6, .04, .1, S3P.wpn, {n: 6}); });
+    M.box(0, .74, -2.9, .22, .05, .35, S3P.qdrv);
   }},
 
   /* ---------- Consolidated Outland ---------- */
