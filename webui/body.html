@@ -185,7 +185,7 @@
       </div>
       <div class="pnl s3p" data-page="SHIP3D">
         <div class="lab">Ship <em id="s3pName">no data</em></div>
-        <div class="s3pst" id="s3pStage"><small class="s3hint">Drag to turn · tap for details</small></div>
+        <div class="s3pst" id="s3pStage"></div>
         <div class="s3pk" id="s3pK"></div>
         <div class="s3pl" id="s3pLog"></div>
       </div>
@@ -407,7 +407,7 @@
           <option value="#ffab1f">Drake amber</option><option value="#eef4ff">Origin white</option>
           <option value="#1ee8ff">RSI cyan</option><option value="#5b9dff">Crusader blue</option>
           <option value="#ff5a36">Kruger red</option><option value="#c06bff">Esperia violet</option><option value="#9cff3d">MISC lime</option></select></div>
-        <div class="field one"><label><input type="checkbox" id="s3Toggle"> 3D ship in the shield panel (tap it for full ship status)</label></div>
+        <div class="field one"><label><input type="checkbox" id="s3Toggle"> Ship picture with its shield on the Flight screen (tap it for full ship status)</label></div>
         <div class="field"><label>Power plant pips</label><input type="number" min="1" max="60" id="pTotal"></div>
         <table>
           <thead><tr><th>System</th><th>Show</th><th>Min</th><th>Max</th><th>After reset</th></tr></thead>
@@ -506,17 +506,17 @@
 <div class="scrim" id="s3"><div class="sheet s3s">
   <div class="h"><b>SHIP STATUS</b><span class="lab" id="s3Name">No ship</span></div>
   <div class="s3b">
-    <div class="s3stage" id="s3Stage"><div class="s3v" id="s3Views">
-      <button class="mini" data-v="-0.75,0.4">3/4</button><button class="mini" data-v="1.5708,0.02">SIDE</button><button class="mini" data-v="0.0001,1.45">TOP</button><button class="mini" data-v="3.1416,0.05">REAR</button></div>
-      <small class="s3hint">Drag to turn</small></div>
+    <div class="s3stage" id="s3Stage"></div>
     <div class="s3side">
       <div class="s3k"><span class="lab">Hull</span><b class="num" id="s3Hull">—</b></div>
       <div class="lab sec">Shield faces</div><div class="s3f" id="s3Faces"></div>
+      <div class="lab sec">Hull &amp; armor <em class="s3ae">ratings from the game files, not live</em></div><div class="s3ar" id="s3Arm"></div>
       <div class="lab sec">Systems</div><div class="s3sys" id="s3Sys"></div>
       <div class="lab sec">Hits</div><div class="s3log" id="s3Log"></div>
-      <div class="field s3m"><label>Model <em id="s3Auto"></em></label><select id="s3Type"></select></div>
+      <div class="field s3m"><label>Ship <em id="s3Auto"></em></label><select id="s3Type"></select></div>
+      <div class="grid g2 s3pb"><button class="mini" id="s3Turn">Turn picture</button><button class="mini" id="s3Refetch">Get picture again</button></div>
     </div>
   </div>
-  <p class="note s3n">Hull is one overall number from the game, so scorching shows how hurt the ship is, not where. The hit side comes from which shield face dropped. Ships are simplified models made for this app.</p>
+  <p class="note s3n">The shield is drawn as the game shows it: blue when full, turning red, shrinking and fading as it drops. Ships with one bubble flash all over when hit (the game doesn't say where); ships with four sides show which side took it. Hull is one overall number. Ship pictures come from the Star Citizen Wiki and are kept on your PC only; ships without one show a model made for this app. Star Citizen® and its ships are trademarks and copyright of Cloud Imperium Rights LLC; this is an unofficial fan-made tool.</p>
 </div></div>
 <div class="toast" id="toast"></div>

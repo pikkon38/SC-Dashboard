@@ -249,3 +249,11 @@ html:not(.s3en) .s3p{display:none!important}
   html.s3en #d-flight>[data-page=VIEW] .grid [data-a=wipe_visor]{grid-column:auto!important}
   html.s3en #d-flight>[data-page=VIEW] .lab.sec{display:none}
 }
+
+/* 2.3 top-down ship picture */
+.s3top{cursor:pointer}.s3pst{cursor:pointer}
+.s3pb{gap:6px}.s3pb .mini{min-height:34px;font-size:11px}
+.s3ar{display:flex;flex-direction:column;gap:3px;font-size:13px}.s3ar div{display:flex;justify-content:space-between;gap:10px}.s3ar span{color:var(--dim)}
+.s3ae{font-style:normal;color:var(--dim);font-size:10px;letter-spacing:.04em;text-transform:none;margin-left:6px}
+.s3pk .arm b{color:var(--dim)}
+.s3pk .arm small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:-1px}

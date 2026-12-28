@@ -857,6 +857,255 @@ class ShipView {
 }
 
 /* ---------- wiring ---------- */
+/* ---------- 2.3 top-down ship picture inside its shield ----------
+   The ship panel shows the real ship from above. Its picture is a screenshot owned by Cloud Imperium, so it is
+   never shipped with the app: the PC app downloads it from the Star Citizen Wiki into your data folder on first
+   use, this page cuts the ship out of the background and sends the cut-out back to the PC to keep. Ships with no
+   picture show the hand-made model from above instead. The shield is drawn the way the game shows it: blue
+   turning red as it drops, shrinking and fading away until nothing is left at 0%. One bubble, or a part per
+   side, as the ship really has (the number of sides comes from the game's live data). */
+// Wiki pictures from above have the nose on the left, so they're turned a quarter clockwise. These ones differ.
+const S3_PIC_TURN = {syulen: -90, apollo: -90};
+const s3PicTurn = store.get("shipPicTurn", {});
+const s3Pics = new Map();
+// Ratings from the game files per ship class: [hull HP, armor HP, physical damage taken x, energy damage taken x,
+// physical deflection, energy deflection, 1 = four-sided shield]. The game's live data has no armor value, only
+// one overall hull health, so these are the ship's ratings, not what's left.
+const S3_STATS = /*@STATS@*/{};
+const s3Stats = cls => S3_STATS[cls] || S3_STATS[Object.keys(S3_STATS).find(k => k.toLowerCase() === (cls || "").toLowerCase())] || null;
+const s3K = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
+function s3Cut(img){
+  const big = Math.max(img.naturalWidth, img.naturalHeight), sc = Math.min(1, 1400 / big);
+  const w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
+  const cv = Object.assign(document.createElement("canvas"), {width: w, height: h}), cx = cv.getContext("2d", {willReadFrequently: true});
+  cx.drawImage(img, 0, 0, w, h);
+  const id = cx.getImageData(0, 0, w, h), px = id.data, N = w * h;
+  const lum = new Float32Array(N); for(let i = 0; i < N; i++) lum[i] = .3 * px[i * 4] + .59 * px[i * 4 + 1] + .11 * px[i * 4 + 2];
+  // The background is what touches the picture's edge: dark space (stars are skipped around) or a plain backdrop.
+  const edge = []; for(let x = 0; x < w; x += 3) edge.push(x, (h - 1) * w + x); for(let y = 0; y < h; y += 3) edge.push(y * w, y * w + w - 1);
+  const el = edge.map(i => lum[i]).sort((a, b) => a - b), med = el[el.length >> 1];
+  const ec = [0, 1, 2].map(c => edge.map(i => px[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
+  const dark = med < 60, T = Math.min(60, Math.max(20, med + 16));
+  const isBg = i => dark ? lum[i] < T : Math.abs(px[i * 4] - ec[0]) + Math.abs(px[i * 4 + 1] - ec[1]) + Math.abs(px[i * 4 + 2] - ec[2]) < 60;
+  const bg = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+  for(const i of edge) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  for(let x = 0; x < w; x++) for(const i of [x, (h - 1) * w + x]) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  for(let y = 0; y < h; y++) for(const i of [y * w, y * w + w - 1]) if(!bg[i] && isBg(i)){ bg[i] = 1; q[qt++] = i; }
+  while(qh < qt){ const i = q[qh++], x = i % w;
+    for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if(j >= 0 && j < N && !bg[j] && isBg(j)){ bg[j] = 1; q[qt++] = j; } }
+  // Peel off the dark glow and shadow hugging the outline (a few pixels deep, dark pixels only).
+  for(let k = 0; k < 7; k++){ const peel = [];
+    for(let i = w; i < N - w; i++){ if(bg[i] || lum[i] > T + 22) continue;
+      if(bg[i - 1] || bg[i + 1] || bg[i - w] || bg[i + w]) peel.push(i); }
+    if(!peel.length) break; for(const i of peel) bg[i] = 1; }
+  // Keep the biggest piece (the ship); stars and specks go.
+  const lab = new Int32Array(N); let best = 0, bestN = 0, n = 0;
+  for(let s = 0; s < N; s++){ if(bg[s] || lab[s]) continue; n++; let c = 0; qh = qt = 0; q[qt++] = s; lab[s] = n;
+    while(qh < qt){ const i = q[qh++], x = i % w; c++;
+      for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if(j >= 0 && j < N && !bg[j] && !lab[j]){ lab[j] = n; q[qt++] = j; } }
+    if(c > bestN){ bestN = c; best = n; } }
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  const a = new Uint8Array(N);
+  for(let i = 0; i < N; i++) if(lab[i] === best){ a[i] = 255; const x = i % w, y = (i / w) | 0; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+  for(let i = 0; i < N; i++){ // soft 1 px edge
+    if(!a[i]) { px[i * 4 + 3] = 0; continue; }
+    const x = i % w, nb = (x > 0 && !a[i - 1]) + (x < w - 1 && !a[i + 1]) + (i >= w && !a[i - w]) + (i + w < N && !a[i + w]);
+    px[i * 4 + 3] = nb ? 150 : 255; }
+  cx.putImageData(id, 0, 0);
+  const out = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1});
+  out.getContext("2d").drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+const s3Turn = (src, deg) => {
+  deg = ((deg % 360) + 360) % 360; if(!deg) return src;
+  const side = deg % 180 !== 0, o = Object.assign(document.createElement("canvas"), {width: side ? src.height : src.width, height: side ? src.width : src.height});
+  const c = o.getContext("2d"); c.translate(o.width / 2, o.height / 2); c.rotate(deg * Math.PI / 180); c.drawImage(src, -src.width / 2, -src.height / 2); return o;
+};
+// The ship's cut-out from above, nose up. Resolves to null when there's no picture (no PC link, or the wiki has none).
+function s3Pic(key, name){
+  if(!key || S3_TYPES[key]) return Promise.resolve(null);
+  if(s3Pics.has(key)) return s3Pics.get(key);
+  const pr = (async () => {
+    const pin = encodeURIComponent(store.get("pin", ""));
+    const r = await fetch(`/api/shippic?key=${key}&name=${encodeURIComponent(name || "")}&pin=${pin}`).catch(() => null);
+    if(!r || !r.ok) return null;
+    const blob = await r.blob(), url = URL.createObjectURL(blob);
+    const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; });
+    URL.revokeObjectURL(url);
+    if(!img) return null;
+    if(r.headers.get("X-Cutout") === "1"){ const c = Object.assign(document.createElement("canvas"), {width: img.naturalWidth, height: img.naturalHeight}); c.getContext("2d").drawImage(img, 0, 0); return c; }
+    const cut = s3Turn(s3Cut(img), S3_PIC_TURN[key] ?? 90);
+    cut.toBlob(b => b && fetch(`/api/shippic?key=${key}&pin=${pin}`, {method: "POST", body: b}).catch(() => {}), "image/png");
+    return cut;
+  })().catch(() => null);
+  s3Pics.set(key, pr);
+  pr.then(c => { if(!c) setTimeout(() => s3Pics.delete(key), 60000); });   // try again later (PC app may come up)
+  return pr;
+}
+// Fallback: the hand-made model from straight above, drawn once into a picture.
+const s3Snaps = {};
+function s3Snap(type){
+  if(s3Snaps[type] !== undefined) return s3Snaps[type];
+  const host = document.createElement("div"); host.style.cssText = "position:fixed;left:-2000px;top:0;width:700px;height:700px";
+  document.body.appendChild(host);
+  let out = null;
+  try{
+    const v = new ShipView(host, {spin: 0, zoom: 1.1});
+    if(v.ok){ v.vis = false; v.setType(type); v.yaw = Math.PI; v.pitch = 1.5; v.draw(0);
+      const c = Object.assign(document.createElement("canvas"), {width: v.cv.width, height: v.cv.height}), x = c.getContext("2d", {willReadFrequently: true});
+      x.drawImage(v.cv, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+      for(let y = 0; y < c.height; y++) for(let i = 0; i < c.width; i++) if(d[(y * c.width + i) * 4 + 3] > 20){ if(i < x0) x0 = i; if(i > x1) x1 = i; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      if(x1 > x0){ out = Object.assign(document.createElement("canvas"), {width: x1 - x0 + 1, height: y1 - y0 + 1}); out.getContext("2d").drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height); }
+      v.gl.getExtension("WEBGL_lose_context")?.loseContext(); }
+  }catch(e){ console.warn("ship model snapshot:", e); }
+  host.remove();
+  return s3Snaps[type] = out;
+}
+class ShipTop {
+  constructor(host, o = {}){
+    this.host = host; this.small = !!o.small; this.ok = true;
+    this.cv = document.createElement("canvas"); this.cv.className = "s3cv s3top"; host.appendChild(this.cv);
+    this.x = this.cv.getContext("2d");
+    this.st = {faces: null, level: null, health: null, ann: {}, on: true};
+    this.hit = [0, 0, 0, 0]; this.whole = 0; this.hull = 0; this.ring = 9; this.ringAt = 0;
+    this.shown = [null, null, null, null]; this.img = null; this.key = null; this.type = null;
+    this.vis = true;
+    if("IntersectionObserver" in window) new IntersectionObserver(es => { this.vis = es.some(e => e.isIntersecting); if(this.vis) this.kick(); }).observe(host);
+    if("ResizeObserver" in window) new ResizeObserver(() => this.kick()).observe(host);
+    this.cv.addEventListener("click", () => this.onTap?.());
+    this.kick();
+  }
+  setType(t, name){
+    const key = t + "|" + (name || "");
+    if(key === this.key) return;
+    this.key = key; this.type = t; this.img = null; this.isPic = false;
+    const model = () => { if(this.type === t && !this.isPic){ this.img = s3Snap(t); this.kick(); } };
+    model();
+    s3Pic(t, name).then(c => { if(this.type !== t || !c) return; this.img = s3Turn(c, s3PicTurn[t] || 0); this.isPic = true; this.kick(); });
+  }
+  turn(){ this.img = this.img && s3Turn(this.img, 90); this.kick(); }
+  update(s){
+    const p = this.st;
+    const n = s.faces?.length || 0;
+    if(n && p.faces?.length === n) s.faces.forEach((f, i) => { if((p.faces[i] ?? f) - f > .015){ if(n === 1) this.whole = 1; else this.hit[i] = 1; } });
+    if(s.health != null && p.health != null && s.health < p.health - .002){ this.hull = 1; if(!n || s.faces.every(f => f < .02)) this.whole = Math.max(this.whole, .6); }
+    if(this.whole === 1){ this.ring = 0; }
+    this.st = s; this.kick();
+  }
+  kick(){ if(!this.raf) this.raf = requestAnimationFrame(t => this.frame(t)); }
+  frame(t){
+    this.raf = 0;
+    if(document.hidden || !this.vis || !this.cv.isConnected) return;
+    if(this.last && t - this.last < 40){ this.kick(); return; }
+    const dt = Math.min(.1, (t - (this.last || t)) / 1000); this.last = t;
+    for(let i = 0; i < 4; i++) this.hit[i] = Math.max(0, this.hit[i] - dt * 1.4);
+    this.whole = Math.max(0, this.whole - dt * 1.4); this.hull = Math.max(0, this.hull - dt * 2); this.ring += dt;
+    const moving = this.draw(t / 1000, dt);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(moving || this.hit.some(h => h > 0) || this.whole > 0 || this.hull > 0 || (!reduce && !this.small)) this.kick();
+  }
+  // Level -> colour: blue when full, through violet to red as it drops (as the game's shield display does).
+  static col(l){ const a = [70, 180, 255], b = [255, 50, 60], k = Math.pow(1 - l, 1.3); return a.map((v, i) => Math.round(v + (b[i] - v) * k)); }
+  hexTex(rw, rh){
+    const k = rw + "x" + rh;
+    if(this.hexK === k) return this.hexC;
+    const c = Object.assign(document.createElement("canvas"), {width: Math.ceil(rw * 2), height: Math.ceil(rh * 2)}), x = c.getContext("2d");
+    const s = Math.max(9, Math.min(rw, rh) / 7), hw = s * Math.sqrt(3) / 2;
+    x.strokeStyle = "#fff"; x.lineWidth = Math.max(1, s / 14); x.beginPath();
+    for(let row = -1, y = 0; y < c.height + s * 2; row++, y = row * s * 1.5) for(let col = -1; col * hw * 2 < c.width + hw * 2; col++){
+      const cx = col * hw * 2 + (row & 1 ? hw : 0), cy = y;
+      for(let j = 0; j < 6; j++){ const a = Math.PI / 3 * j + Math.PI / 6, X = cx + Math.cos(a) * s, Y = cy + Math.sin(a) * s; j ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.closePath(); }
+    x.stroke();
+    // brighter towards the edge, like looking through the side of a bubble
+    x.globalCompositeOperation = "destination-in"; x.save(); x.translate(rw, rh); x.scale(1, rh / rw);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, rw); g.addColorStop(0, "rgba(255,255,255,.04)"); g.addColorStop(.55, "rgba(255,255,255,.18)"); g.addColorStop(.9, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,.95)");
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, rw, 0, Math.PI * 2); x.fill(); x.restore();
+    this.hexK = k; return this.hexC = c;
+  }
+  draw(time, dt){
+    const cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(cv.clientWidth * dpr)), H = Math.max(1, Math.round(cv.clientHeight * dpr));
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const x = this.x; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+    const st = this.st, img = this.img, on = st.on !== false;
+    const faces = st.faces?.length ? st.faces.map(f => Math.max(0, Math.min(1, f ?? 0))) : st.level != null ? [Math.max(0, Math.min(1, st.level))] : null;
+    const n = faces ? ([1, 2, 4].includes(faces.length) ? faces.length : 1) : 0;
+    // ease the drawn level towards the real one so drops read as the shield shrinking
+    let moving = false;
+    const lv = faces ? faces.slice(0, n).map((f, i) => { const s = this.shown[i] ?? f; const v = s + (f - s) * Math.min(1, dt * 5); if(Math.abs(v - f) > .002) moving = true; return this.shown[i] = v; }) : [];
+    const lab = this.small ? 0 : 30 * dpr;
+    const cx = W / 2, cy = H / 2 + (n === 1 && lab ? -lab * .35 : 0);
+    const maxRx = W / 2 - (n > 1 ? lab * 1.6 : lab * .4) - 4 * dpr, maxRy = H / 2 - (n === 1 ? lab * 1.1 : lab) - 4 * dpr;
+    // ship size so its full shield has plenty of room around it
+    if(maxRx < 12 || maxRy < 12) return false;
+    const iw = img?.width || 1, ih = img?.height || 2;
+    const sc = img ? Math.min(maxRy / (ih / 2 * 1.45), maxRx / Math.max(iw / 2 * 1.45, ih / 2 * 1.45 * .72)) : 1;
+    const sw = iw * sc, sh = ih * sc;
+    const RY = sh / 2 * 1.45, RX = Math.max(sw / 2 * 1.45, RY * .72);
+    // the shield at 0% would sit on the ship's outline
+    const minX = sw / 2 * 1.05, minY = sh / 2 * 1.04;
+    const T = n === 4 ? [[0, 0], [180, 1], [270, 2], [90, 3]] : n === 2 ? [[0, 0], [180, 1]] : [[0, 0]];   // [screen angle, face index]
+    const span = n === 4 ? 90 : n === 2 ? 180 : 360, gap = n > 1 ? 2.5 : 0;
+    const tex = this.hexTex(RX, RY);
+    const sector = (a0, a1, rx, ry) => { x.beginPath(); if(span < 360) x.moveTo(cx, cy); x.ellipse(cx, cy, rx, ry, 0, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180); x.closePath(); };
+    const shield = () => { if(!n) return; for(const [ang, i] of T){
+      const v = lv[i], h = n === 1 ? this.whole : this.hit[i];
+      if(v <= .005 && h <= 0) continue;
+      const c = ShipTop.col(v), rgb = c.join(","), k = on ? 1 : .45;
+      const rx = minX + (RX - minX) * Math.sqrt(v), ry = minY + (RY - minY) * Math.sqrt(v);
+      const flick = v < .25 ? .75 + .25 * Math.sin(time * 23 + i * 2) * Math.sin(time * 7.3) : 1;
+      const al = Math.min(1, (.2 + .8 * Math.pow(v, .8)) * flick * k);
+      const a0 = ang - span / 2 + gap, a1 = ang + span / 2 - gap;
+      x.save(); sector(a0, a1, rx, ry); x.clip();
+      // inner glow
+      x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
+      const g = x.createRadialGradient(0, 0, rx * .45, 0, 0, rx); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(.75, `rgba(${rgb},${.1 * al})`); g.addColorStop(1, `rgba(${rgb},${.42 * al + .4 * h})`);
+      x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
+      // hex energy pattern, tinted
+      x.globalAlpha = Math.min(1, al * (.55 + .12 * Math.sin(time * 1.7 + i)) + h * .8);
+      x.drawImage(tex, cx - rx, cy - ry, rx * 2, ry * 2);
+      x.globalCompositeOperation = "source-atop"; x.globalAlpha = 1; x.fillStyle = h > .05 ? `rgb(${c.map(u => Math.round(u + (255 - u) * h * .7)).join(",")})` : `rgb(${rgb})`;
+      x.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+      x.restore();
+      // rim
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, (a0 - 90) * Math.PI / 180, (a1 - 90) * Math.PI / 180);
+      x.strokeStyle = `rgba(${h > .05 ? "255,255,255" : rgb},${Math.min(1, al + h)})`; x.lineWidth = (1 + 3 * v + 3 * h) * dpr * (this.small ? .6 : 1);
+      x.shadowColor = `rgba(${rgb},${al})`; x.shadowBlur = (6 + 14 * v + 20 * h) * dpr * (this.small ? .5 : 1); x.stroke(); x.restore();
+      // a hit on a side: rings spreading from where it struck
+      if(h > 0 && n > 1){ const r = (1 - h), px = cx + Math.sin(ang * Math.PI / 180) * rx, py = cy - Math.cos(ang * Math.PI / 180) * ry;
+        x.save(); sector(a0, a1, rx * 1.02, ry * 1.02); x.clip();
+        for(let j = 0; j < 3; j++){ const rr = (r + j * .12) * Math.min(rx, ry) * .9; if(rr <= 0) continue;
+          x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${h * (1 - j * .3) * .8})`; x.lineWidth = 2.5 * dpr; x.stroke(); }
+        x.restore(); }
+    }
+    // a hit on a one-bubble ship: the whole bubble flashes and a ring runs out from the middle (no side is known)
+    if(n === 1 && this.whole > 0 && lv[0] > .005){ const v = lv[0], rx = minX + (RX - minX) * Math.sqrt(v), ry = minY + (RY - minY) * Math.sqrt(v), k = Math.min(1, this.ring / .7);
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx * (.55 + .45 * k), ry * (.55 + .45 * k), 0, 0, Math.PI * 2); x.strokeStyle = `rgba(255,255,255,${this.whole * .7})`; x.lineWidth = 3 * dpr; x.shadowColor = "#fff"; x.shadowBlur = 16 * dpr; x.stroke(); x.restore(); }
+    };
+    // shield first, the ship on top
+    x.globalAlpha = 1; shield();
+    if(img){
+      x.save(); x.globalAlpha = on ? 1 : .6;
+      if(this.hull > 0){ x.shadowColor = `rgba(255,60,60,${this.hull})`; x.shadowBlur = 30 * dpr * this.hull; }
+      x.drawImage(img, cx - sw / 2, cy - sh / 2, sw, sh); x.restore();
+      if(this.hull > 0){ x.save(); x.globalAlpha = this.hull * .35; x.globalCompositeOperation = "source-atop"; x.fillStyle = "#ff3030"; x.fillRect(cx - sw / 2, cy - sh / 2, sw, sh); x.restore(); }
+    }
+    // labels: the level of each side next to it, or the one bubble's level under it
+    if(lab && n){
+      x.save(); x.font = `700 ${Math.round(17 * dpr)}px Inter, system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+      for(const [ang, i] of T){ const v = faces[i], c = ShipTop.col(v);
+        const rx = Math.max(minX + (RX - minX), RX), ry = RY, d = 18 * dpr;
+        let px = cx + Math.sin(ang * Math.PI / 180) * (rx + d * 1.6), py = cy - Math.cos(ang * Math.PI / 180) * (ry + d);
+        if(n === 1){ px = cx; py = cy + RY + d * 1.1; }
+        x.fillStyle = v <= .005 ? "rgba(255,80,80,.9)" : `rgb(${c.join(",")})`;
+        x.fillText(v <= .005 ? (n === 1 ? "SHIELD DOWN" : "DOWN") : (n === 1 ? "SHIELD " : "") + Math.round(v * 100) + "%", px, py); }
+      x.restore();
+    }
+    return moving;
+  }
+}
+
 // Per-ship override of the stand-in model, keyed by class name. "auto" = guess from the name.
 const S3_ALL = {...S3_SHIPS, ...S3_TYPES};
 const s3Over = store.get("ship3dType", {});
@@ -868,16 +1117,15 @@ function s3Setup(){
   const bub = $(".rail .bub");
   if(s3On && !s3Rail && bub){
     const host = document.createElement("div"); host.className = "s3h"; bub.insertBefore(host, $(".core", bub));
-    s3Rail = new ShipView(host, {spin: 1});
+    s3Rail = new ShipTop(host, {small: true});
     if(!s3Rail.ok){ host.remove(); s3Rail = null; }
   }
   if(!s3On && s3Rail){ s3Rail.host.remove(); s3Rail = null; }
   // The big view on the right of the Flight screen. While it's on screen the rail's small bubble steps aside.
   const st = $("#s3pStage");
   if(s3On && !s3Main && st){
-    s3Main = new ShipView(st, {big: true, drag: true, spin: .5, zoom: 1.22});
-    if(!s3Main.ok){ s3Main.cv?.remove(); s3Main = null; }
-    else { s3Main.onTap = () => s3Open();
+    s3Main = new ShipTop(st);
+    { s3Main.onTap = () => s3Open();
       if("IntersectionObserver" in window) new IntersectionObserver(es => root.classList.toggle("s3vis", !!s3Main && es.some(e => e.isIntersecting))).observe(st); }
   }
   if(!s3On && s3Main){ s3Main.cv.remove(); s3Main = null; root.classList.remove("s3vis"); }
@@ -887,8 +1135,7 @@ function s3Setup(){
 }
 function s3Open(){
   if(!s3Big){
-    s3Big = new ShipView($("#s3Stage"), {big: true, drag: true, spin: .6});
-    if(!s3Big.ok){ $("#s3Stage").innerHTML = `<p class="note">This browser can't draw 3D (WebGL is off).</p>`; }
+    s3Big = new ShipTop($("#s3Stage"));
   }
   $("#s3").classList.add("on");
   s3Paint(); s3Big.kick?.();
@@ -900,6 +1147,14 @@ function s3Paint(){
   $("#s3Name").textContent = v ? v.name || v.class_name : "No ship";
   $("#s3Hull").textContent = v?.health != null ? pct(v.health) : "—";
   $("#s3Hull").className = "num " + (v?.health == null ? "" : v.health <= .25 ? "bad" : v.health <= .5 ? "warn" : "");
+  const r = s3Stats(v?.class_name), f = x => x == null ? "—" : Math.round(x).toLocaleString();
+  $("#s3Arm").innerHTML = r ? [
+      ["Hull now", v?.health != null && r[0] ? `${f(v.health * r[0])} of ${f(r[0])} HP` : f(r[0]) + " HP"],
+      ["Armor rating", f(r[1]) + " HP"],
+      ["Damage through armor", `physical ×${r[2] ?? "—"} · energy ×${r[3] ?? "—"}`],
+      ["Deflects shots under", `physical ${f(r[4])} · energy ${f(r[5])}`],
+      ["Shield", r[6] ? "four sides" : "one bubble"]].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")
+    : `<div><span>${v ? "No ratings for this ship" : "No ship"}</span></div>`;
   const fl = sh?.faces || [], names = fl.length === 4 ? ["Front", "Back", "Left", "Right"] : fl.length === 2 ? ["Front", "Back"] : ["Bubble"];
   $("#s3Faces").innerHTML = fl.length ? fl.map((f, i) => `<div class="${f <= .25 ? "bad" : f <= .5 ? "warn" : ""}"><span class="lab">${names[i] || i + 1}</span><b class="num">${Math.round(f * 100)}</b></div>`).join("")
     : `<div><span class="lab">${v ? "No shields" : "No data"}</span><b class="num">—</b></div>`;
@@ -916,7 +1171,9 @@ function s3PaintMain(v){
   const cls = f => f == null ? "" : f <= .25 ? "bad" : f <= .5 ? "warn" : "";
   $("#s3pName").textContent = v ? v.name || v.class_name : "no data";
   const cells = [["Hull", v?.health, true], ...(fl.length ? fl.map((f, i) => [names[i], f]) : [["Shield", sh?.level]])];
-  $("#s3pK").innerHTML = cells.map(([l, f, hull]) => `<div class="${cls(f)}${hull ? " hull" : ""}"><span class="lab">${l}</span><b class="num">${f == null ? "—" : Math.round(f * 100) + (hull ? "%" : "")}</b></div>`).join("");
+  const r = s3Stats(v?.class_name);
+  $("#s3pK").innerHTML = cells.map(([l, f, hull]) => `<div class="${hull ? cls(f) + " hull" : ""}"><span class="lab">${l}</span><b class="num"${!hull && f != null ? ` style="color:rgb(${ShipTop.col(Math.max(0, Math.min(1, f))).join(",")})"` : ""}>${f == null ? "—" : Math.round(f * 100) + (hull ? "%" : "")}</b></div>`).join("")
+    + (r && r[1] ? `<div class="arm" title="The ship's armor rating from the game files. The game doesn't send how much armor is left."><span class="lab">Armor</span><b class="num">${s3K(r[1])}</b><small>rating</small></div>` : "");
   const h = s3Log[0];
   $("#s3pLog").innerHTML = h ? `<span class="num">${h.t}</span>${esc(h.txt)}` : `<span class="none">${v ? "No hits yet" : "Board a ship to see it here"}</span>`;
 }
@@ -943,7 +1200,7 @@ function s3Live(){
   s3Prev = s;
   $(".rail .bub")?.classList.toggle("s3d", !!s3Rail && !!v);
   const t = s3Type();
-  for(const view of [s3Rail, s3Big, s3Main]) if(view?.ok){ view.setType(t); view.update(s); }
+  for(const view of [s3Rail, s3Big, s3Main]) if(view?.ok){ view.setType(t, v?.name || ""); view.update(s); }
   s3Paint(); s3PaintMain(v);
 }
 if($("#s3")){
@@ -956,6 +1213,11 @@ if($("#s3")){
     if(e.target.value === "auto") delete s3Over[s3Cls]; else s3Over[s3Cls] = e.target.value;
     store.set("ship3dType", s3Over); s3Live(); });
   $("#s3Toggle")?.addEventListener("change", e => { s3On = e.target.checked; store.set("ship3d", s3On); s3Setup(); s3Live(); });
-  $$("#s3Views button").forEach(b => b.addEventListener("click", () => { if(!s3Big?.ok) return;
-    const [y, p] = b.dataset.v.split(",").map(Number); s3Big.yaw = y; s3Big.pitch = p; s3Big.idleAt = performance.now(); s3Big.kick(); }));
+  // The picture sits nose-up; if one comes out turned, a tap fixes it for good (kept on this device, per ship).
+  $("#s3Turn")?.addEventListener("click", () => { const t = s3Type(); if(!s3Main?.isPic && !s3Big?.isPic) return toast("This ship has no picture: it shows the model.");
+    s3PicTurn[t] = ((s3PicTurn[t] || 0) + 90) % 360; store.set("shipPicTurn", s3PicTurn); for(const view of [s3Rail, s3Big, s3Main]) view?.isPic && view.turn(); });
+  $("#s3Refetch")?.addEventListener("click", async () => { const t = s3Type(), pin = encodeURIComponent(store.get("pin", ""));
+    await fetch(`/api/shippic?key=${t}&forget=1&pin=${pin}`).catch(() => {}); s3Pics.delete(t);
+    for(const view of [s3Rail, s3Big, s3Main]) if(view) view.key = null; s3Live(); toast("Getting the picture again"); });
 }
+
