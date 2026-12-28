@@ -1634,20 +1634,22 @@
     });
     M.box(0, -2.3, -1.0, .8, .06, 1.5, S3P.pwr); M.box(0, 2.3, -1.0, .6, .06, 1.0, S3P.qdrv);
   }},
-  nova: {label: "Tumbril Nova", match: /tmbl_nova/, colors: ["#6d7059", "#2b2d2f", "#c9a227"], build(M){
-    // Tank: angular armoured hull on two big tracks, a turret with a long main gun well forward.
-    const y0 = -1.4;
-    M.box(0, y0 + 1.1, -.3, 1.5, .7, 3.6, S3P.hull, {fw: .8, fh: .8});
+  nova: {label: "Tumbril Nova", match: /tmbl_nova/, colors: ["#5e6a48", "#2a2d26", "#a89a70"], build(M){
+    // Tank: a low hull with a long sloped glacis plate at the front, two tracks with raked ends, a wide flat turret
+    // set back on the hull with a long main gun and a missile pod on top.
+    const g = -1.5, H = (x0, x1, y0, y1, zf, zb, sl) => M.hex([[x0, y0, zb], [x1, y0, zb], [x1, y0, zf - sl], [x0, y0, zf - sl], [x0, y1, zb + .3], [x1, y1, zb + .3], [x1, y1, zf - sl - 1.6], [x0, y1, zf - sl - 1.6]], S3P.hull);
+    H(-1.6, 1.6, g + .5, g + 1.5, 4.0, -4.0, 0);
+    M.with("dark", () => M.prism([[-1.4, -3.6], [1.4, -3.6], [1.4, 1.8], [-1.4, 1.8]], g + 1.5, g + 1.6, S3P.cool, .05));
     M.mirror(() => {
-      M.with("dark", () => M.box(2.0, y0 + .5, -.3, .55, .55, 3.9, S3P.thr, {fw: .9, fh: .7}));
-      for(const z of [-3.2, -1.6, 0, 1.6, 3.0]) M.with("dark", () => M.cyl(2.6, y0 + .45, z - .3, .42, .05, S3P.thr, {axis: "x", n: 14}));
-      M.with("stripe", () => M.box(1.52, y0 + 1.3, 1.0, .03, .15, 1.5, S3P.hull));
-      M.with("dark", () => M.box(1.0, y0 + 1.85, -2.6, .3, .1, .5, S3P.cool));
+      M.with("dark", () => M.hex([[1.55, g, -3.7], [2.45, g, -3.7], [2.45, g, 3.7], [1.55, g, 3.7], [1.55, g + 1.05, -4.2], [2.45, g + 1.05, -4.2], [2.45, g + 1.05, 4.3], [1.55, g + 1.05, 4.3]], S3P.thr));
+      for(const z of [-2.8, -1.4, 0, 1.4, 2.8]) M.with("dark", () => M.cyl(2.47, g + .45, z, .4, .03, S3P.thr, {axis: "x", n: 14}));
+      M.with("stripe", () => M.box(1.62, g + 1.2, .8, .02, .15, 1.6, S3P.hull));
     });
-    M.box(0, y0 + 2.3, -.6, 1.1, .5, 1.4, S3P.wpn, {fw: .75, fh: .8});
-    M.with("dark", () => M.cyl(0, y0 + 2.35, 2.2, .14, 1.6, S3P.wpn, {n: 10}));
-    M.with("glass", () => M.box(.6, y0 + 2.82, -.4, .25, .05, .25, S3P.radr));
-    M.box(0, y0 + .38, -.3, 1.0, .05, 2.5, S3P.pwr); M.box(0, y0 + 1.82, -3.0, .6, .05, .4, S3P.qdrv); M.box(0, y0 + 1.82, 2.6, .8, .05, .6, S3P.shld);
+    M.prism([[-1.4, -2.9], [1.4, -2.9], [1.5, -.4], [1.1, .7], [-1.1, .7], [-1.5, -.4]], g + 1.6, g + 2.4, S3P.wpn, .08);
+    M.with("dark", () => { M.cyl(0, g + 2.0, 3.0, .15, 2.4, S3P.wpn, {n: 12}); M.cyl(0, g + 2.0, 5.3, .22, .2, S3P.wpn, {n: 12}); });
+    M.with("dark", () => M.box(.9, g + 2.65, -2.2, .4, .25, .45, S3P.wpn));
+    M.with("glass", () => M.box(-.7, g + 2.45, .1, .2, .06, .2, S3P.radr));
+    M.box(0, g + .45, -.3, 1.2, .05, 2.5, S3P.pwr); M.box(0, g + 1.62, -3.3, .6, .05, .3, S3P.qdrv); M.box(0, g + 1.55, 3.0, .8, .05, .4, S3P.shld);
   }},
   storm: {label: "Tumbril Storm", match: /tmbl_storm/, colors: ["#6d7059", "#2b2d2f", "#c9a227"], build(M){
     // Light tank: low wedge hull on four big track pods, small turret with twin guns.
