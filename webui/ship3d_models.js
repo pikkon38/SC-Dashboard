@@ -1849,15 +1849,23 @@
     });
     M.box(0, -.42, 0, .3, .04, 1.2, S3P.pwr); M.box(0, -.3, -3.0, .25, .04, .5, S3P.qdrv);
   }},
-  santok: {label: "Aopoa San'tok.yai", match: /santok/, colors: ["#b8c060", "#20241a", "#e0e8a0"], build(M){
-    // Xi'an medium fighter: smooth central body, four big curved blade wings in an X, engines at the wing roots.
-    M.loft([[-4.5, .6, .6, 0], [-2.0, 1.0, 1.0, 0], [1.0, .9, .9, 0], [3.0, .6, .6, 0], [4.5, .12, .12, 0]], S3P.hull, {k: .75});
-    M.with("glass", () => M.loft([[1.5, .4, .25, .75], [2.8, .35, .22, .55], [3.6, .12, .08, .3]], S3P.radr, {k: .6}));
-    for(const s of [1, -1]) M.mirror(() => {
-      M.plate([[.6, .6 * s, 2.0], [3.0, 3.0 * s, .5], [4.2, 4.2 * s, -2.5], [.6, .6 * s, -2.8]], .2, S3P.hull, "y", .5);
-      M.with("stripe", () => M.plate([[3.0, 3.0 * s, .5], [4.3, 4.3 * s, -.5], [4.3, 4.3 * s, -2.6], [4.0, 4.0 * s, -2.4]], .14, S3P.shld, "y", .3));
-      M.cyl(1.1, 1.1 * s, -3.0, .4, .9, S3P.thr); M.with("dark", () => M.cyl(1.1, 1.1 * s, -3.95, .3, .06, S3P.thr));
-      M.with("dark", () => M.cyl(2.2, 2.2 * s, 1.0, .08, .8, S3P.wpn, {n: 8}));
+  santok: {label: "Aopoa San'tok.yai", match: /santok/, colors: ["#8a9a50", "#2a2e26", "#c8d080"], build(M){
+    // Xi'an medium fighter: a pointed body with a round cockpit ring near the bow and a long needle tail, four big
+    // swept blade wings in an X around the middle, and a round engine pod sitting on each wing.
+    M.loft([[-4.5, .04, .04, 0], [-2.8, .15, .15, 0], [-1.6, .45, .35, 0], [0, .9, .6, 0], [1.8, .95, .65, -.1], [3.0, .6, .5, -.2], [4.45, .08, .08, -.3]], S3P.hull, {k: .45});
+    M.with("dark", () => M.cyl(0, -.2, 3.3, .55, .15, S3P.radr, {n: 24}));
+    M.with("glass", () => M.cyl(0, -.2, 3.3, .42, .17, S3P.radr, {n: 24}));
+    M.with("stripe", () => M.cyl(0, -.2, 3.3, .6, .08, S3P.radr, {n: 24, r2: .58}));
+    for(const sy of [1, -1]) M.mirror(() => {
+      const d = [Math.SQRT1_2, Math.SQRT1_2 * sy], n = [-d[1] * .14, d[0] * .14];
+      const P = (r, z, k) => [d[0] * r + n[0] * k, d[1] * r + n[1] * k, z];
+      M.hex([P(.8, 1.0, -1), P(7.0, -1.7, -.4), P(7.0, -2.2, -.4), P(.8, -2.1, -1), P(.8, 1.0, 1), P(7.0, -1.7, .4), P(7.0, -2.2, .4), P(.8, -2.1, 1)], S3P.shld);
+      M.with("stripe", () => M.hex([P(4.8, -.9, -1.05), P(6.8, -1.65, -.5), P(6.8, -1.8, -.5), P(4.8, -1.3, -1.05), P(4.8, -.9, 1.05), P(6.8, -1.65, .5), P(6.8, -1.8, .5), P(4.8, -1.3, 1.05)], S3P.shld));
+      const e = P(3.9, 0, 0);
+      M.with("dark", () => M.cyl(e[0], e[1], -.1, .62, .9, S3P.thr, {n: 20}));
+      M.with("dark", () => M.cyl(e[0], e[1], -1.05, .45, .05, S3P.thr));
+      M.cyl(e[0], e[1], .85, .5, .08, S3P.thr, {n: 20});
     });
-    M.box(0, -.95, 0, .4, .04, 1.2, S3P.pwr); M.box(0, .95, -1.5, .3, .04, .6, S3P.qdrv); M.box(0, 0, -4.4, .4, .4, .15, S3P.cool);
+    M.mirror(() => M.with("dark", () => M.cyl(1.0, -.6, 2.0, .07, .9, S3P.wpn, {n: 8})));
+    M.box(0, -.6, 0, .5, .04, 1.2, S3P.pwr); M.box(0, .62, .5, .4, .04, .8, S3P.qdrv); M.box(0, 0, -1.8, .25, .25, .3, S3P.cool);
   }},
