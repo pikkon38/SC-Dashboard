@@ -1069,19 +1069,26 @@
     M.box(0, -.48, -1.5, .8, .04, 1.6, S3P.pwr); M.box(0, 1.1, -.3, .4, .04, .6, S3P.qdrv);
   }},
   aurora2: {label: "RSI Aurora Mk II", match: /aurora_mk2|aurora mk ii/, colors: ["#7f9fb8", "#1f2a33", "#d0b050"], build(M){
-    // Starter: slim body ending in a U-shaped frame, two pairs of long swept wings, the upper pair raked up and back.
-    M.loft([[-.5, .8, .55, 0], [1.5, .75, .6, 0], [3.0, .7, .5, -.05], [4.0, .4, .3, -.15], [4.45, .12, .1, -.2]], S3P.hull, {k: .62});
-    M.with("glass", () => M.loft([[2.2, .32, .2, .5], [3.4, .32, .22, .35], [4.2, .12, .08, .05]], S3P.radr, {k: .6}));
+    // Starter: a slim pointed body widening to armoured shoulders, a U-shaped open frame behind it, and two pairs
+    // of long wings swept far back: the upper pair rises to the tips, the shorter lower pair sits low and flat.
+    M.loft([[-.6, 1.0, .5, -.35], [.8, 1.5, .55, -.35], [2.2, 1.0, .5, -.4], [3.4, .55, .38, -.5], [4.45, .12, .1, -.6]], S3P.hull, {k: .4});
+    M.with("glass", () => M.loft([[1.2, .35, .2, .2], [2.6, .35, .22, .1], [3.6, .15, .1, -.2]], S3P.radr, {k: .6}));
+    M.with("dark", () => M.box(0, -.95, 1.6, .5, .08, 1.4, S3P.hull));
     M.mirror(() => {
-      M.box(.75, 0, -.4, .15, .4, .6, S3P.hull);
-      M.plate([[.8, -.1, 2.3], [3.35, -.25, -.5], [3.35, -.25, -.9], [.8, -.1, .6]], .07, S3P.hull);
-      M.with("stripe", () => M.plate([[1.6, -.15, 1.4], [2.6, -.2, .3], [2.6, -.2, .1], [1.6, -.15, .9]], .08, S3P.hull));
-      M.plate([[.6, .45, 1.0], [3.0, 1.6, -3.6], [3.0, 1.6, -4.2], [.6, .45, -.5]], .06, S3P.shld);
-      M.with("dark", () => M.cyl(.4, .1, -.95, .25, .2, S3P.thr));
-      M.with("dark", () => M.cyl(1.5, -.4, 2.0, .05, .4, S3P.wpn, {n: 8}));
-      M.box(.6, .4, 1.2, .15, .1, .4, S3P.cool);
+      // U frame rails
+      M.prism([[1.0, -.5], [1.6, -.7], [1.6, -3.4], [1.3, -3.7], [1.0, -3.4]].map(([x, z]) => [x, z]), -.6, -.1, S3P.hull, .1);
+      M.with("dark", () => M.cyl(1.3, -.35, -3.4, .14, .5, S3P.thr, {n: 10}));
+      // upper wing: root on the shoulder, tip far back and up
+      M.hex([[1.5, -.1, .9], [5.4, .95, -4.4], [5.3, .95, -4.6], [1.5, -.1, -.3], [1.5, .02, .9], [5.4, 1.03, -4.4], [5.3, 1.03, -4.6], [1.5, .02, -.3]], S3P.shld);
+      M.with("stripe", () => M.hex([[2.6, .35, -.6], [3.3, .6, -1.6], [3.2, .58, -1.9], [2.5, .32, -1.0], [2.6, .45, -.6], [3.3, .7, -1.6], [3.2, .68, -1.9], [2.5, .42, -1.0]], S3P.shld));
+      // lower wing: shorter and low
+      M.hex([[1.4, -.75, .2], [4.3, -1.05, -2.9], [4.15, -1.05, -3.1], [1.4, -.75, -.9], [1.4, -.65, .2], [4.3, -.97, -2.9], [4.15, -.97, -3.1], [1.4, -.65, -.9]], S3P.hull);
+      M.with("dark", () => M.cyl(1.5, -.85, -1.2, .14, .45, S3P.thr, {n: 10}));
+      M.with("dark", () => M.cyl(2.0, -.2, 1.4, .05, .4, S3P.wpn, {n: 8}));
+      M.with("dark", () => M.box(1.1, -.1, .2, .2, .12, .5, S3P.cool));
     });
-    M.box(0, -.55, 1.5, .35, .04, .9, S3P.pwr); M.box(0, .55, .5, .3, .04, .5, S3P.qdrv);
+    M.prism([[-1.6, -3.5], [1.6, -3.5], [1.4, -3.8], [-1.4, -3.8]], -.6, -.1, S3P.hull, .1);
+    M.box(0, -1.05, .5, .35, .04, .6, S3P.pwr); M.box(0, .2, -.2, .3, .04, .4, S3P.qdrv);
   }},
   mantis: {label: "RSI Mantis", match: /mantis/, colors: ["#d8d8d8", "#2a2c2e", "#5a5e62"], build(M){
     // Interdictor: slim body, big angular side blocks tapering to long rear spikes, engine pods up high at the back.
